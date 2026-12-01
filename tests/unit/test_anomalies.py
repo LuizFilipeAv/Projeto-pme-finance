@@ -4,10 +4,9 @@ from __future__ import annotations
 
 from datetime import date
 
-from tests.factories import balances, build_connection, expense, invoice
-
 from pme_finance_mcp.analytics.anomalies import detect_anomalies
 from pme_finance_mcp.data.schema import Client
+from tests.factories import balances, build_connection, expense, invoice
 
 
 def test_expense_spike_planted_and_mild_not_flagged() -> None:

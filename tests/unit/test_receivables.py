@@ -2,11 +2,11 @@ from datetime import date, timedelta
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, invoice
 
 from pme_finance_mcp.analytics.receivables import receivables_aging
 from pme_finance_mcp.data.schema import Client
 from pme_finance_mcp.models import PeriodOutOfRangeError
+from tests.factories import balances, build_connection, invoice
 
 AS_OF = date(2025, 1, 31)
 CLIENTS = tuple(

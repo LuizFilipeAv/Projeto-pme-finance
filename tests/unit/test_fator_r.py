@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, invoice, partner
 
 from pme_finance_mcp.analytics.fator_r import fator_r_report
 from pme_finance_mcp.data.schema import PriorHistory
 from pme_finance_mcp.models import PeriodOutOfRangeError
+from tests.factories import balances, build_connection, invoice, partner
 
 
 @pytest.fixture

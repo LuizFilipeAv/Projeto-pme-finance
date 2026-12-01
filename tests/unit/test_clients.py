@@ -3,10 +3,10 @@ from decimal import Decimal
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, employee, expense, invoice, partner
 
 from pme_finance_mcp.analytics.clients import margin_by_client
 from pme_finance_mcp.data.schema import Client
+from tests.factories import balances, build_connection, employee, expense, invoice, partner
 
 MONTHS = ("2025-01", "2025-02", "2025-03")
 CLIENTS = tuple(
