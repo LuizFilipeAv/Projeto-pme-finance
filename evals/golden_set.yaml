@@ -518,7 +518,7 @@
   expected_tools:
   - simulate_scenario
   rubric: Gives the change in result (negative), noting payroll was kept in the simulation.
-  smoke: true
+  smoke: false
 - id: q036
   category: scenario
   question: Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026, qual seria o resultado
@@ -568,7 +568,7 @@
   - get_income_statement
   - get_cash_flow
   rubric: Gives both numbers from the tools and comments on whether withdrawals exceed profit.
-  smoke: true
+  smoke: false
 - id: q039
   category: multi_step
   question: Em fevereiro de 2026 o caixa ficou baixo. Qual foi a maior categoria de despesa daquele mês,

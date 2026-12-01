@@ -16,7 +16,7 @@ def test_golden_set_shape() -> None:
     assert len(items) >= 40
     assert len({item.id for item in items}) == len(items)
     smoke = [item for item in items if item.smoke]
-    assert sorted(Counter(item.category for item in smoke).values()) == [1] * 10
+    assert sorted(Counter(item.category for item in smoke).values()) == [1] * 8
     for item in items:
         if item.category == "refusal":
             assert item.values == {}

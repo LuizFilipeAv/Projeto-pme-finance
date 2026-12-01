@@ -434,7 +434,6 @@ def build(conn: duckdb.DuckDBPyConnection) -> list[GoldenItem]:
         {"result_difference_brl": brl(drop.result_difference.cents, "simulated minus actual")},
         ["simulate_scenario"],
         "Gives the change in result (negative), noting payroll was kept in the simulation.",
-        smoke=True,
     )
     price = simulate_scenario(
         conn, "2026-01", "2026-06", ScenarioChanges(price_change_pct=Decimal(5))
@@ -473,7 +472,6 @@ def build(conn: duckdb.DuckDBPyConnection) -> list[GoldenItem]:
         },
         ["get_income_statement", "get_cash_flow"],
         "Gives both numbers from the tools and comments on whether withdrawals exceed profit.",
-        smoke=True,
     )
     feb = expense_breakdown(conn, "2026-02").categories[0]
     add(
