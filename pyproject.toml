@@ -18,6 +18,7 @@ dependencies = [
     "pydantic>=2.9",
     "typer>=0.12",
     "structlog>=24.1",
+    "mcp>=2.3",
 ]
 
 [project.scripts]
