@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Literal
 
 import duckdb
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 from pme_finance_mcp.analytics.cashflow import cash_flow
 from pme_finance_mcp.analytics.clients import margin_by_client
@@ -25,303 +26,321 @@ AnomalyType = Literal[
     "overdue_concentration",
 ]
 Severity = Literal["high", "medium", "low"]
+SensitivityLevel = Literal["low", "medium", "high"]
+
+
+@dataclass(frozen=True)
+class SensitivityParams:
+    """Thresholds of the expense spike rule for one sensitivity level."""
+
+    k: Decimal
+    min_increase_pct: Decimal
+
+
+SENSITIVITY: dict[SensitivityLevel, SensitivityParams] = {
+    "low": SensitivityParams(k=Decimal("3"), min_increase_pct=Decimal("1.00")),
+    "medium": SensitivityParams(k=Decimal("2"), min_increase_pct=Decimal("0.75")),
+    "high": SensitivityParams(k=Decimal("1.5"), min_increase_pct=Decimal("0.50")),
+}
+
+SPIKE_HISTORY_MONTHS = 6
+SPIKE_MIN_HISTORY = 3
+SPIKE_MIN_INCREASE_CENTS = Decimal("50000")
+SPIKE_HIGH_RATIO = Decimal("2")
+SPIKE_MEDIUM_RATIO = Decimal("1")
+
+DUPLICATE_WINDOW_DAYS = 3
+
+CONCENTRATION_MEDIUM_PCT = Decimal("30")
+CONCENTRATION_HIGH_PCT = Decimal("40")
+NEGATIVE_MARGIN_HIGH_PCT = Decimal("-20")
+MARGIN_CLIENTS_TOP_N = 50
+
+RUNWAY_THRESHOLD_MONTHS = Decimal("1")
+RUNWAY_HIGH_MONTHS = Decimal("0.5")
+
+OVERDUE_DAYS = 30
+OVERDUE_HIGH_DAYS = 60
+OVERDUE_MIN_INVOICES = 2
+
+_SEVERITY_RANK: dict[Severity, int] = {"high": 0, "medium": 1, "low": 2}
+_ONE = Decimal("1")
 
 
 class Anomaly(BaseModel):
-    type: AnomalyType
-    severity: Severity
-    month: str | None
-    client_id: str | None
-    category: str | None
-    impact: Money
-    description: str
-    evidence: dict[str, str | int]
+    model_config = ConfigDict(frozen=True)
+
+    type: AnomalyType = Field(description="Rule that raised the anomaly.")
+    severity: Severity = Field(description="How urgent the anomaly is: high, medium or low.")
+    month: str | None = Field(description="Month (YYYY-MM) the anomaly refers to, if any.")
+    client_id: str | None = Field(description="Client the anomaly refers to, if any.")
+    category: str | None = Field(description="Expense category the anomaly refers to, if any.")
+    impact: Money = Field(description="Estimated financial impact of the anomaly.")
+    description: str = Field(description="One-line human-readable explanation.")
+    evidence: dict[str, str | int] = Field(description="The numbers that justify the anomaly.")
 
 
 class Anomalies(AnalyticsResult):
+    model_config = ConfigDict(frozen=True)
+
     start: str
     end: str
-    sensitivity: Literal["low", "medium", "high"]
+    sensitivity: SensitivityLevel
     anomalies: list[Anomaly]
     counts_by_type: dict[str, int]
 
 
-def _severity_rank(sev: Severity) -> int:
-    return {"high": 0, "medium": 1, "low": 2}[sev]
+def _round_cents(value: Decimal) -> int:
+    return int(value.quantize(_ONE, rounding=ROUND_HALF_EVEN))
 
 
-def _format_brl_cents(cents: int) -> str:
-    # simple BRL format like R$ 1.000,00 using money().brl
-    return money(cents).brl
+def _spike_severity(increase: Decimal, mean: Decimal) -> Severity:
+    if mean == 0:
+        return "high"
+    ratio = increase / mean
+    if ratio >= SPIKE_HIGH_RATIO:
+        return "high"
+    if ratio >= SPIKE_MEDIUM_RATIO:
+        return "medium"
+    return "low"
 
 
-def detect_anomalies(  # noqa: PLR0912, PLR0915
-    conn: duckdb.DuckDBPyConnection,
-    start: str,
-    end: str,
-    sensitivity: Literal["low", "medium", "high"] = "medium",
-) -> Anomalies:
-    months = require_range(conn, start, end)
-    anomalies: list[Anomaly] = []
-
-    # params
-    if sensitivity == "low":
-        k = Decimal("3")
-        min_increase_pct = Decimal("1.00")  # 100%
-    elif sensitivity == "medium":
-        k = Decimal("2")
-        min_increase_pct = Decimal("0.75")  # 75% (fraction)
-    else:  # high
-        k = Decimal("1.5")
-        min_increase_pct = Decimal("0.50")  # 50%
-
-    # 1) expense_spike
-    cat_months = monthly_category_totals(conn)
-    avail = set(available_months(conn))
-    for category, month_map in cat_months.items():
-        for m in months:
-            history_vals: list[int] = []
-            for offset in range(1, 7):
-                hm = add_months(m, -offset)
-                if hm in avail:
-                    history_vals.append(month_map.get(hm, 0))
-            if len(history_vals) < 3:
+def _expense_spikes(
+    conn: duckdb.DuckDBPyConnection, months: list[str], params: SensitivityParams
+) -> list[Anomaly]:
+    found: list[Anomaly] = []
+    totals = monthly_category_totals(conn)
+    available = set(available_months(conn))
+    for category, month_map in totals.items():
+        for month in months:
+            history = [
+                month_map.get(past, 0)
+                for past in (add_months(month, -o) for o in range(1, SPIKE_HISTORY_MONTHS + 1))
+                if past in available
+            ]
+            if len(history) < SPIKE_MIN_HISTORY:
                 continue
-            n = Decimal(len(history_vals))
-            mean_dec = Decimal(sum(history_vals)) / n
-            var_sum = Decimal("0")
-            for v in history_vals:
-                diff = Decimal(v) - mean_dec
-                var_sum += diff * diff
-            pop_var = var_sum / n
-            pop_std = pop_var.sqrt() if pop_var >= 0 else Decimal("0")
-            total_m = month_map.get(m, 0)
-            increase = Decimal(total_m) - mean_dec
+            n = Decimal(len(history))
+            mean = Decimal(sum(history)) / n
+            std = (sum((Decimal(v) - mean) ** 2 for v in history) / n).sqrt()
+            month_total = month_map.get(month, 0)
+            increase = Decimal(month_total) - mean
             if increase <= 0:
                 continue
-            cond_std = increase > 0 if pop_std == 0 else increase > (k * pop_std)
-            cond_pct = increase > 0 if mean_dec == 0 else increase >= (min_increase_pct * mean_dec)
-            cond_abs = increase >= Decimal("50000")
-            if cond_std and cond_pct and cond_abs:
-                impact_cents = int(increase.quantize(Decimal("1"), rounding=ROUND_HALF_EVEN))
-                if mean_dec == 0:
-                    severity: Severity = "high"
-                else:
-                    ratio = increase / mean_dec
-                    if ratio >= Decimal("2"):
-                        severity = "high"
-                    elif ratio >= Decimal("1"):
-                        severity = "medium"
-                    else:
-                        severity = "low"
-                mean_c = int(mean_dec.quantize(Decimal("1"), rounding=ROUND_HALF_EVEN))
-                desc = (
-                    f"Expense spike in {category} for {m}: "
-                    f"{_format_brl_cents(total_m)} is {_format_brl_cents(impact_cents)} "
-                    f"above mean {_format_brl_cents(mean_c)}."
+            beats_std = increase > 0 if std == 0 else increase > params.k * std
+            beats_pct = increase > 0 if mean == 0 else increase >= params.min_increase_pct * mean
+            if not (beats_std and beats_pct and increase >= SPIKE_MIN_INCREASE_CENTS):
+                continue
+            impact_cents = _round_cents(increase)
+            mean_cents = _round_cents(mean)
+            found.append(
+                Anomaly(
+                    type="expense_spike",
+                    severity=_spike_severity(increase, mean),
+                    month=month,
+                    client_id=None,
+                    category=category,
+                    impact=money(impact_cents),
+                    description=(
+                        f"Expense spike in {category} for {month}: "
+                        f"{money(month_total).brl} is {money(impact_cents).brl} "
+                        f"above mean {money(mean_cents).brl}."
+                    ),
+                    evidence={
+                        "month_total_cents": month_total,
+                        "mean_6m_cents": mean_cents,
+                        "std_6m_cents": _round_cents(std),
+                        "history_months": len(history),
+                    },
                 )
-                anomalies.append(
-                    Anomaly(
-                        type="expense_spike",
-                        severity=severity,
-                        month=m,
-                        client_id=None,
-                        category=category,
-                        impact=money(impact_cents),
-                        description=desc,
-                        evidence={
-                            "month_total_cents": total_m,
-                            "mean_6m_cents": mean_c,
-                            "std_6m_cents": int(
-                                pop_std.quantize(Decimal("1"), rounding=ROUND_HALF_EVEN)
-                            ),
-                            "history_months": len(history_vals),
-                        },
-                    )
-                )
+            )
+    return found
 
-    # 2) duplicate_expense (same vendor+amount, |date diff|<=3, one in range)
+
+def _duplicate_expenses(conn: duckdb.DuckDBPyConnection, start: str, end: str) -> list[Anomaly]:
     rows = conn.execute(
         """
         SELECT expense_id, date, category, vendor, amount_cents
         FROM expenses
-        WHERE category NOT IN ('taxes','profit_distribution')
+        WHERE category NOT IN ('taxes', 'profit_distribution')
         ORDER BY vendor, amount_cents, date
-        """,
+        """
     ).fetchall()
-    nrows = len(rows)
-    for i in range(nrows):
-        eid1, d1, _cat1, v1, a1 = rows[i]
-        for j in range(i + 1, nrows):
-            eid2, d2, _cat2, v2, a2 = rows[j]
-            if str(v1) != str(v2):
+    found: list[Anomaly] = []
+    for i, (id1, date1, _cat1, vendor1, amount1) in enumerate(rows):
+        for id2, date2, _cat2, vendor2, amount2 in rows[i + 1 :]:
+            if str(vendor1) != str(vendor2):
                 break
-            if int(a1) != int(a2):
+            if int(amount1) != int(amount2) or abs((date2 - date1).days) > DUPLICATE_WINDOW_DAYS:
                 continue
-            if abs((d2 - d1).days) > 3:
+            month1 = date1.strftime("%Y-%m")
+            month2 = date2.strftime("%Y-%m")
+            if not (start <= month1 <= end or start <= month2 <= end):
                 continue
-            m1 = d1.strftime("%Y-%m") if hasattr(d1, "strftime") else str(d1)[:7]
-            m2 = d2.strftime("%Y-%m") if hasattr(d2, "strftime") else str(d2)[:7]
-            if (m1 >= start and m1 <= end) or (m2 >= start and m2 <= end):
-                impact_cents = int(a1)
-                desc = (
-                    f"Possible duplicate expense: {v1} "
-                    f"{_format_brl_cents(impact_cents)} on {d1} and {d2}."
-                )
-                anomalies.append(
-                    Anomaly(
-                        type="duplicate_expense",
-                        severity="medium",
-                        month=m2,
-                        client_id=None,
-                        category=None,
-                        impact=money(impact_cents),
-                        description=desc,
-                        evidence={
-                            "expense_ids": f"{eid1},{eid2}",
-                            "vendor": str(v1),
-                            "amount_cents": int(a1),
-                            "date1": str(d1),
-                            "date2": str(d2),
-                        },
-                    )
-                )
-    # 3) revenue_concentration, 4) negative_margin_client via margin_by_client
-    mbc = margin_by_client(conn, start, end, top_n=50)
-    for c in mbc.clients:
-        # revenue_concentration: clients with revenue_share_pct > 30
-        if c.revenue_share_pct is not None and c.revenue_share_pct > Decimal("30"):
-            sev: Severity = "high" if c.revenue_share_pct > Decimal("40") else "medium"
-            desc = (
-                f"Revenue concentration: {c.name} ({c.client_id}) has "
-                f"{c.revenue_share_pct:.2f}% of revenue "
-                f"({_format_brl_cents(c.revenue.cents)})."
-            )
-            anomalies.append(
+            cents = int(amount1)
+            found.append(
                 Anomaly(
-                    type="revenue_concentration",
-                    severity=sev,
-                    month=None,
-                    client_id=c.client_id,
+                    type="duplicate_expense",
+                    severity="medium",
+                    month=month2,
+                    client_id=None,
                     category=None,
-                    impact=c.revenue,
-                    description=desc,
+                    impact=money(cents),
+                    description=(
+                        f"Possible duplicate expense: {vendor1} "
+                        f"{money(cents).brl} on {date1} and {date2}."
+                    ),
                     evidence={
-                        "revenue_share_pct": str(c.revenue_share_pct),
-                        "revenue_cents": c.revenue.cents,
+                        "expense_ids": f"{id1},{id2}",
+                        "vendor": str(vendor1),
+                        "amount_cents": cents,
+                        "date1": str(date1),
+                        "date2": str(date2),
                     },
                 )
             )
-    for c in mbc.negative_margin_clients:
-        # impact = -margin (positive cents lost)
-        impact_cents = -c.margin.cents
-        sev2: Severity = (
-            "high" if (c.margin_pct is not None and c.margin_pct < Decimal("-20")) else "medium"
-        )
-        desc = (
-            f"Negative margin client: {c.name} ({c.client_id}) margin "
-            f"{_format_brl_cents(c.margin.cents)} "
-            f"({c.margin_pct if c.margin_pct is not None else 'n/a'}%)."
-        )
-        anomalies.append(
+    return found
+
+
+def _client_anomalies(conn: duckdb.DuckDBPyConnection, start: str, end: str) -> list[Anomaly]:
+    found: list[Anomaly] = []
+    report = margin_by_client(conn, start, end, top_n=MARGIN_CLIENTS_TOP_N)
+    for c in report.clients:
+        share = c.revenue_share_pct
+        if share is None or share <= CONCENTRATION_MEDIUM_PCT:
+            continue
+        found.append(
             Anomaly(
-                type="negative_margin_client",
-                severity=sev2,
+                type="revenue_concentration",
+                severity="high" if share > CONCENTRATION_HIGH_PCT else "medium",
                 month=None,
                 client_id=c.client_id,
                 category=None,
-                impact=money(impact_cents),
-                description=desc,
+                impact=c.revenue,
+                description=(
+                    f"Revenue concentration: {c.name} ({c.client_id}) has "
+                    f"{share:.2f}% of revenue ({money(c.revenue.cents).brl})."
+                ),
+                evidence={"revenue_share_pct": str(share), "revenue_cents": c.revenue.cents},
+            )
+        )
+    for c in report.negative_margin_clients:
+        pct = c.margin_pct
+        found.append(
+            Anomaly(
+                type="negative_margin_client",
+                severity="high" if pct is not None and pct < NEGATIVE_MARGIN_HIGH_PCT else "medium",
+                month=None,
+                client_id=c.client_id,
+                category=None,
+                impact=money(-c.margin.cents),
+                description=(
+                    f"Negative margin client: {c.name} ({c.client_id}) margin "
+                    f"{money(c.margin.cents).brl} ({pct if pct is not None else 'n/a'}%)."
+                ),
                 evidence={
                     "margin_cents": c.margin.cents,
-                    "margin_pct": str(c.margin_pct) if c.margin_pct is not None else "n/a",
+                    "margin_pct": str(pct) if pct is not None else "n/a",
                 },
             )
         )
+    return found
 
-    # 5) low_runway from cash_flow
-    cf = cash_flow(conn, start, end)
-    for mrow in cf.months:
-        if mrow.runway_months is not None and mrow.runway_months < Decimal("1"):
-            sev3: Severity = "high" if mrow.runway_months < Decimal("0.5") else "medium"
-            # impact = fixed_cost_avg_3m - closing_balance (shortfall to 1 month)
-            impact_cents = mrow.fixed_cost_avg_3m.cents - mrow.closing_balance.cents
-            impact_cents = max(impact_cents, 0)
-            desc = (
-                f"Low runway in {mrow.month}: {mrow.runway_months:.2f} months "
-                f"(closing {_format_brl_cents(mrow.closing_balance.cents)}, "
-                f"avg fixed {_format_brl_cents(mrow.fixed_cost_avg_3m.cents)})."
-            )
-            anomalies.append(
-                Anomaly(
-                    type="low_runway",
-                    severity=sev3,
-                    month=mrow.month,
-                    client_id=None,
-                    category=None,
-                    impact=money(impact_cents),
-                    description=desc,
-                    evidence={
-                        "runway_months": str(mrow.runway_months),
-                        "closing_balance_cents": mrow.closing_balance.cents,
-                        "fixed_cost_avg_3m_cents": mrow.fixed_cost_avg_3m.cents,
-                    },
-                )
-            )
 
-    # 6) overdue_concentration: >=2 invoices >30d overdue at as_of = end
-    as_of_date = last_day(end)
-    rows2 = conn.execute(
+def _low_runway(conn: duckdb.DuckDBPyConnection, start: str, end: str) -> list[Anomaly]:
+    found: list[Anomaly] = []
+    for row in cash_flow(conn, start, end).months:
+        runway = row.runway_months
+        if runway is None or runway >= RUNWAY_THRESHOLD_MONTHS:
+            continue
+        closing = row.closing_balance.cents
+        fixed_avg = row.fixed_cost_avg_3m.cents
+        found.append(
+            Anomaly(
+                type="low_runway",
+                severity="high" if runway < RUNWAY_HIGH_MONTHS else "medium",
+                month=row.month,
+                client_id=None,
+                category=None,
+                impact=money(max(fixed_avg - closing, 0)),
+                description=(
+                    f"Low runway in {row.month}: {runway:.2f} months "
+                    f"(closing {money(closing).brl}, avg fixed {money(fixed_avg).brl})."
+                ),
+                evidence={
+                    "runway_months": str(runway),
+                    "closing_balance_cents": closing,
+                    "fixed_cost_avg_3m_cents": fixed_avg,
+                },
+            )
+        )
+    return found
+
+
+def _overdue_concentration(conn: duckdb.DuckDBPyConnection, end: str) -> list[Anomaly]:
+    as_of = last_day(end)
+    rows = conn.execute(
         """
         SELECT invoice_id, client_id, amount_cents, due_date
         FROM invoices
         WHERE issue_date <= ? AND (paid_date IS NULL OR paid_date > ?)
         """,
-        [as_of_date, as_of_date],
+        [as_of, as_of],
     ).fetchall()
-    client_overdue30: dict[str, list[tuple[str, int, int]]] = defaultdict(
-        list
-    )  # client -> list of (inv_id, days_overdue, amount)
-    for inv_id, cid, amt, due_d in rows2:
-        days_overdue = (as_of_date - due_d).days
-        if days_overdue > 30:
-            client_overdue30[str(cid)].append((str(inv_id), days_overdue, int(amt)))
-    for cid, invs in client_overdue30.items():
-        if len(invs) >= 2:
-            total_overdue_cents = sum(a for _, _, a in invs)
-            has_over60 = any(d > 60 for _, d, _ in invs)
-            sev4: Severity = "high" if has_over60 else "medium"
-            # get client name
-            cname_row = conn.execute(
-                "SELECT name FROM clients WHERE client_id = ?", [cid]
-            ).fetchone()
-            cname = str(cname_row[0]) if cname_row else cid
-            desc = (
-                f"Overdue concentration: {cname} ({cid}) has "
-                f"{len(invs)} invoices > 30 days overdue "
-                f"(total {_format_brl_cents(total_overdue_cents)})."
-            )
-            anomalies.append(
-                Anomaly(
-                    type="overdue_concentration",
-                    severity=sev4,
-                    month=None,
-                    client_id=cid,
-                    category=None,
-                    impact=money(total_overdue_cents),
-                    description=desc,
-                    evidence={
-                        "overdue_invoices_count_gt30": len(invs),
-                        "total_overdue_cents": total_overdue_cents,
-                        "max_days_overdue": max(d for _, d, _ in invs),
-                    },
-                )
-            )
+    overdue: dict[str, list[tuple[int, int]]] = defaultdict(list)  # client -> (days, cents)
+    for _inv_id, client_id, amount, due_date in rows:
+        days = (as_of - due_date).days
+        if days > OVERDUE_DAYS:
+            overdue[str(client_id)].append((days, int(amount)))
 
-    # sort by severity, impact desc, type, month, client_id
+    client_rows = conn.execute("SELECT client_id, name FROM clients").fetchall()
+    names = {str(cid): str(name) for cid, name in client_rows}
+    found: list[Anomaly] = []
+    for client_id, invoices in overdue.items():
+        if len(invoices) < OVERDUE_MIN_INVOICES:
+            continue
+        total = sum(cents for _, cents in invoices)
+        max_days = max(days for days, _ in invoices)
+        found.append(
+            Anomaly(
+                type="overdue_concentration",
+                severity="high" if max_days > OVERDUE_HIGH_DAYS else "medium",
+                month=None,
+                client_id=client_id,
+                category=None,
+                impact=money(total),
+                description=(
+                    f"Overdue concentration: {names.get(client_id, client_id)} ({client_id}) has "
+                    f"{len(invoices)} invoices > {OVERDUE_DAYS} days overdue "
+                    f"(total {money(total).brl})."
+                ),
+                evidence={
+                    "overdue_invoices_count_gt30": len(invoices),
+                    "total_overdue_cents": total,
+                    "max_days_overdue": max_days,
+                },
+            )
+        )
+    return found
+
+
+def detect_anomalies(
+    conn: duckdb.DuckDBPyConnection,
+    start: str,
+    end: str,
+    sensitivity: SensitivityLevel = "medium",
+) -> Anomalies:
+    months = require_range(conn, start, end)
+    anomalies = [
+        *_expense_spikes(conn, months, SENSITIVITY[sensitivity]),
+        *_duplicate_expenses(conn, start, end),
+        *_client_anomalies(conn, start, end),
+        *_low_runway(conn, start, end),
+        *_overdue_concentration(conn, end),
+    ]
     anomalies.sort(
         key=lambda a: (
-            _severity_rank(a.severity),
+            _SEVERITY_RANK[a.severity],
             -a.impact.cents,
             a.type,
             a.month or "",
