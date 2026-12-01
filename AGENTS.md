@@ -6,18 +6,41 @@
 - analytics/ functions are pure: (connection, validated params) -> Pydantic model. No MCP/LLM imports there.
 - Every tool output includes `provenance`.
 - Synthetic data only. Never add real company data. Do not copy code from other projects.
+- Portfolio project: simple, but well made.
+
+## Zero-cost rules
+- No required step may need a paid API key. Server, data, analytics, tests, CI and the web site use no LLM.
+- Evals go through `evals/llm/` providers: `ollama` (default, local), `gemini` (free tier, Flash-Lite),
+  `anthropic`/`openai` (optional, off by default). No test, script or CI job may depend on a paid provider.
+- Keys only from environment variables (`GEMINI_API_KEY`). With no key at all, everything runs on Ollama.
+- Dev machine: 8 GB RAM, no GPU, Windows. Local models up to ~4B parameters, 4-bit, one loaded at a time;
+  Ollama runs natively on Windows (not Docker). Generous timeouts. Every model call is cached by hash
+  (question + provider + model + tools version) and never repeated.
+- Tests use fake providers. Never call a real model from a test.
 
 ## Commands
-- Install: uv sync
+- Install: uv sync --all-groups
 - Lint/format: uv run ruff check . && uv run ruff format .
 - Types: uv run mypy
 - Tests: uv run pytest
 - Generate demo data: uv run pme-finance-mcp generate --seed 42
-- Evals (costs money): uv run evals/run.py --subset smoke
+- Tool catalog: uv run pme-finance-mcp catalog
+- Site data: uv run pme-finance-mcp export-site
+- Evals (free): uv run python -m evals.run --provider ollama --subset smoke [--resume]
+- Web: cd web && npm ci && npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Conventions
 - Python 3.12, mypy --strict, Pydantic v2.
-- English for code, docs and commits (Conventional Commits).
-- One card = one branch = one small PR.
+- English for code, docs and commits (Conventional Commits). The site's copy may be Portuguese (pt-BR).
+- One card = one branch = one small PR. Inside a card, make small commits: one logical step per commit,
+  each one passing its checks (e.g. scaffold, then a component, then its tests).
 - Tests check hand-computed values, not just "no exception".
+- Write files with editor tools: UTF-8, LF, no BOM.
 - The full specification lives in docs/SPEC.md (Portuguese). Read the section of your card before starting.
+
+## Frontend (web/)
+- Vite + React + TypeScript (strict), static site for GitHub Pages, hash routing.
+- Read PRODUCT.md and DESIGN.md before any UI work; they are the design contract (impeccable skill).
+- Data comes only from JSON in web/public/data/ produced by `pme-finance-mcp export-site`. The site never
+  computes business numbers and never shows invented figures: missing data gets an honest empty state.
+- Accessible (WCAG AA contrast, keyboard focus, semantic HTML), responsive down to 360 px.

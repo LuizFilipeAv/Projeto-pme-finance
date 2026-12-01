@@ -27,6 +27,15 @@ O Luiz é dev full stack e quer se posicionar como **AI Engineer / Forward Deplo
 ### 1.2 Regra de ouro
 **Este projeto é 100% do Luiz.** Não copiar código, nomes, telas, regras ou dados do One CFO (Cria Digital) nem do CodeGuard (UniRitter). Os dados são sintéticos e as regras tributárias vêm da legislação pública. Se algum agente sugerir algo "igual ao CFO", descarte.
 
+### 1.2.1 Custo zero (premissa obrigatória)
+O projeto inteiro roda com **custo zero**. Nenhuma etapa obrigatória pode exigir chave de API paga.
+- Servidor MCP, dados, analytics, testes e CI de checagens não usam LLM.
+- O teste manual das tools é feito conectando o servidor no Claude Code ou no Claude Desktop (assinatura do Luiz), sem chave de API.
+- Os evals usam a camada `evals/llm/` com provedores intercambiáveis e a mesma interface (chat + tool calling): `ollama` (**padrão**, modelo local pequeno), `gemini` (plano gratuito, **Gemini Flash-Lite**: modelo de comparação e juiz) e `anthropic`/`openai` (opcionais, desligados por padrão; nenhum teste, script ou job do CI depende deles).
+- Chaves só por variável de ambiente (`GEMINI_API_KEY`). Sem chave nenhuma, tudo roda com o Ollama.
+- Máquina de desenvolvimento: Ryzen 7, 8 GB de RAM, sem GPU, Windows. Só modelos locais de até ~4B parâmetros quantizados em 4 bits, nunca dois carregados ao mesmo tempo; Ollama nativo no Windows; timeouts generosos; cache obrigatório.
+- Modelo local sugerido: `qwen3:4b` (tool calling mais estável nessa faixa, thinking desligado); alternativa mais leve: `llama3.2:3b`.
+
 ### 1.3 A ideia em uma frase
 Um servidor MCP que dá a qualquer cliente compatível (Claude Desktop, Claude Code, Cursor etc.) ferramentas para analisar as finanças de uma pequena empresa: DRE, fluxo de caixa, margem por cliente, inadimplência, anomalias, Fator R do Simples Nacional e simulações. **As contas são feitas em código determinístico. O modelo só escolhe as ferramentas, compõe a resposta e explica.**
 
@@ -48,8 +57,10 @@ Esse número (X% → Y%) é o entregável mais importante do projeto. Tudo foi d
 - CI no GitHub Actions.
 - README de portfólio, 4 ADRs, vídeo curto de demo.
 
+- Site estático de portfólio (`web/`, GitHub Pages): visão geral, painel financeiro da empresa fictícia, resultados dos evals e catálogo das tools. Lê JSON exportado pelos analytics; não chama LLM nem backend.
+
 ### 2.2 Fora do escopo (v1)
-- Conectar em ERP ou banco real, autenticação multiusuário, interface web própria.
+- Conectar em ERP ou banco real, autenticação multiusuário, interface web com backend próprio.
 - Emissão de guias ou cálculo oficial de impostos. Avisar no README: **"educational, not tax advice"**.
 - Reforma tributária (IBS/CBS). Citar como limitação conhecida.
 
@@ -145,8 +156,9 @@ Simplificações aceitas (documentar no README): sem repartição por tributo, s
 - DuckDB, Pydantic v2, Typer (CLI), structlog (logs JSON)
 - Testes: pytest, hypothesis (testes de propriedade), pytest-cov
 - Qualidade: ruff (lint e format), mypy `--strict`, pre-commit
-- Evals: SDK `anthropic` (modelo principal); opcionalmente `openai` para comparar modelos
-- Observabilidade nos evals: Langfuse (opcional, com flag) ou um JSONL próprio de traces
+- Evals: camada própria `evals/llm/` com provedores `ollama` (padrão, local), `gemini` (Flash-Lite, plano gratuito) e `anthropic`/`openai` opcionais. Limites por minuto e por dia em `evals/providers.yaml`, rate limiter e `--resume`
+- Observabilidade nos evals: JSONL próprio de traces; Langfuse só na versão self-hosted gratuita, opcional
+- Frontend (`web/`): Vite + React + TypeScript, site estático no GitHub Pages, dados em JSON gerados por `pme-finance-mcp export-site`
 
 ### 4.2 Estrutura do repositório
 ```
@@ -189,7 +201,10 @@ pme-finance-mcp/
 │   ├── unit/
 │   ├── property/
 │   └── integration/          # sobe o servidor e chama as tools via cliente MCP
+├── web/                      # site estático de portfólio (Vite + React + TS)
 └── evals/
+    ├── llm/                  # provedores: ollama (padrão), gemini, anthropic/openai opcionais
+    ├── providers.yaml        # modelos, timeouts e limites por minuto/dia
     ├── golden_set.yaml
     ├── build_golden_set.py   # gera as respostas esperadas a partir do ground truth
     ├── run.py
@@ -271,7 +286,9 @@ Distribuição sugerida: 6 DRE, 5 caixa, 6 clientes, 4 recebíveis, 4 despesas, 
 4. **LLM-as-judge** (`judge.py`): um modelo avalia a explicação de 1 a 5 com a `rubric`. O juiz recebe a pergunta, a resposta e as saídas das tools, **não** o raciocínio do modelo avaliado. Calibrar o juiz: o Luiz avalia 10 respostas à mão e o relatório mostra a concordância entre ele e o juiz.
 
 ### 6.3 Baseline sem ferramentas
-`baseline_no_tools.py`: mesmas perguntas, mesmo modelo, mas com as tabelas relevantes despejadas no contexto como CSV (até caber) e **sem tools**. Mede a correção numérica e conta os números inventados. É isso que gera o "X% → Y%" do post.
+`baseline_no_tools.py`: mesmas perguntas, mesmo modelo, mas **sem tools** e com os dados no contexto. Mede a correção numérica e conta os números inventados. É isso que gera o "X% → Y%" do post.
+- **Modelo local:** contexto limitado (~8k tokens), só com as tabelas da pergunta já agregadas por mês.
+- **Gemini:** janela grande, recebe as tabelas completas em CSV.
 
 ### 6.4 Métricas do relatório
 Para cada execução, gerar `evals/reports/<data>-<modelo>.md` e `.json` com:
@@ -279,14 +296,16 @@ Para cada execução, gerar `evals/reports/<data>-<modelo>.md` e `.json` com:
 - taxa de números inventados
 - acerto na seleção de ferramentas e média de chamadas por pergunta
 - nota média do juiz e concordância com a avaliação humana
-- tokens de entrada e de saída, **custo em US$ por pergunta**, latência p50 e p95
-- comparação lado a lado: baseline × com tools, e modelo A × modelo B (ex.: um modelo menor e um maior, para discutir custo × qualidade)
+- tokens de entrada e de saída, latência p50 e p95
+- custo real (zero) e **custo estimado se fosse pago**, calculado com a tabela de preços de um modelo pago equivalente e marcado como estimativa
+- comparação principal: baseline × com tools, e modelo local gratuito × Gemini gratuito
 
 ### 6.5 Execução
-- `uv run evals/run.py --model <id> --subset smoke|full --repeat 3`
-- `smoke` = 8 perguntas (uma por categoria). É o que roda no CI.
+- `uv run python -m evals.run --provider ollama|gemini --model <id> --subset smoke|full --repeat 3 [--resume]`
+- `smoke` = 8 perguntas (categorias dre, cashflow, clients, receivables, expenses, anomalies, fator_r e refusal). É o que roda no CI.
 - `--repeat 3`: LLM não é determinístico. Reportar a média e a variação.
-- Respostas cacheadas por hash (pergunta + modelo + versão das tools) para não gastar à toa durante o desenvolvimento.
+- Respostas cacheadas por hash (pergunta + provedor + modelo + versão das tools), obrigatório: nunca refazer chamadas.
+- `--resume`: ao bater o limite diário do plano gratuito, a execução para limpa e continua no dia seguinte do ponto onde parou.
 - Chave de API só por variável de ambiente. Nunca no repositório.
 
 ---
@@ -302,7 +321,9 @@ Para cada execução, gerar `evals/reports/<data>-<modelo>.md` e `.json` com:
 
 ### 7.2 CI (`.github/workflows/ci.yml`)
 - Em todo PR: `ruff check`, `ruff format --check`, `mypy --strict`, `pytest` e build do pacote.
-- Job `evals-smoke`: roda só quando o PR tem o label `run-evals` ou no merge na `main` (custa dinheiro). Falha se a acurácia ficar abaixo do limite do arquivo `evals/thresholds.yaml` ou se aparecer qualquer número inventado.
+- Job `evals-smoke`: instala o Ollama no runner (repositório público: 4 vCPU, 16 GB de RAM, 14 GB de disco, gratuito), baixa o modelo com cache do Actions e roda as 8 perguntas do smoke. Roda com o label `run-evals` e no merge na `main`. Falha se a acurácia ficar abaixo do limite de `evals/thresholds.yaml` ou se aparecer número inventado.
+- Job `evals-full` (manual, `workflow_dispatch`): golden set inteiro com o modelo local; relatório salvo como artefato.
+- Job `pages`: build do `web/` e publicação no GitHub Pages.
 - Release por tag `v*`: publica no PyPI (trusted publishing) e a imagem no GHCR.
 
 ### 7.3 Como o usuário instala (vai no README)
@@ -317,7 +338,7 @@ docker run -i ghcr.io/luizfilipeav/pme-finance-mcp serve --demo
 
 ### 7.4 Observabilidade
 - Log estruturado (JSON) de cada chamada de tool: nome, parâmetros, duração em ms, tamanho da saída, erro.
-- Nos evals: um trace por pergunta (mensagens, tool calls, tokens, custo), salvo em JSONL e, se `LANGFUSE_*` estiver configurado, enviado ao Langfuse.
+- Nos evals: um trace por pergunta (mensagens, tool calls, tokens, latência, custo estimado), salvo em JSONL próprio. Langfuse só self-hosted e opcional.
 
 ---
 
@@ -349,13 +370,24 @@ Cada tarefa é um **card**: o OpenCode implementa numa branch própria, o Claude
 - **T3.3** Testes de integração via cliente MCP e geração de `docs/tools.md`.
 - **T3.4** Teste manual no Claude Desktop ou no Claude Code com as perguntas do golden set. Anotar as falhas das descrições das tools e corrigir.
 
-### Fase 4 — Evals (dias 13–17)
-- **T4.1** `build_golden_set.py` e as 40 perguntas.
-- **T4.2** `run.py`: cliente MCP + loop de tool use do modelo, cache e coleta de tokens, custo e latência.
-- **T4.3** Checagens numérica, de proveniência e de seleção de ferramentas.
-- **T4.4** Juiz com rubrica e calibração contra 10 avaliações humanas.
-- **T4.5** Baseline sem ferramentas.
-- **T4.6** Relatório Markdown e JSON, `thresholds.yaml` e job `evals-smoke` no CI.
+### Fase 4 — Evals (dias 13–17, custo zero)
+- **T4.1** `build_golden_set.py` e as 42 perguntas (feito).
+- **T4.2a** `evals/llm/`: interface comum (chat + tool calling) e provedores `ollama`, `gemini` e `anthropic`/`openai` opcionais; `providers.yaml`, rate limiter por minuto e por dia, timeouts.
+- **T4.2b** `run.py` independente de provedor: cliente MCP + loop de tool use, cache por hash, `--resume`, tokens e latência.
+- **T4.3** Checagens numérica, de proveniência e de seleção de ferramentas (feito).
+- **T4.4** Juiz com rubrica (Gemini Flash-Lite; sem chave, juiz pulado com aviso) e calibração contra 10 avaliações humanas.
+- **T4.5** Baseline sem ferramentas (contexto agregado de ~8k tokens no modelo local, completo no Gemini).
+- **T4.6** Relatório Markdown e JSON com custo estimado, comparação local × Gemini e `thresholds.yaml`.
+- **T4.7** CI: jobs `evals-smoke` (Ollama no runner) e `evals-full` (manual).
+
+### Fase 4b — Frontend de portfólio (`web/`)
+Simples e bem feito. Cada tela é um card de um agente OpenCode, em commits pequenos. Design: skill `impeccable`, com `PRODUCT.md` e `DESIGN.md` na raiz.
+- **T6.0** `pme-finance-mcp export-site`: exporta JSON dos analytics (e do último relatório de evals, se houver) para `web/public/data/`.
+- **T6.1** Esqueleto: Vite + React + TS, tokens de design, layout, navegação, roteamento (hash) e build no GitHub Pages.
+- **T6.2** Tela Visão geral: a tese, como funciona, instalação.
+- **T6.3** Tela Painel: DRE, caixa e runway, margem por cliente, aging e Fator R da empresa fictícia.
+- **T6.4** Tela Evals: baseline × tools, local × Gemini, por categoria, números inventados e explorador de traces. Sem relatório ainda: estado vazio honesto, nunca números fictícios.
+- **T6.5** Tela Tools: catálogo das 9 tools, resources e prompts, com exemplo de saída e `provenance`.
 
 ### Fase 5 — Entrega (dias 18–20)
 - **T5.1** Dockerfile, publicação no PyPI e no GHCR.
@@ -465,7 +497,7 @@ Coloque também esta especificação no repositório como `docs/SPEC.md`, para o
 ## 11. Como isso vai para o perfil
 
 **Linha no currículo (preencher com os números reais):**
-> **pme-finance-mcp** — Open-source MCP server for SME financial analysis (Python, DuckDB). 9 deterministic tools (P&L, cash flow, client margin, Brazil's Simples Nacional "Fator R"); LLM orchestrates, code computes. 40-question golden set with provenance checks and LLM-as-judge: accuracy **X% → Y%** vs. raw-data baseline, **0 hallucinated figures**, $0.00Z per query. Evals gated in CI; published on PyPI and Docker.
+> **pme-finance-mcp** — Open-source MCP server for SME financial analysis (Python, DuckDB). 9 deterministic tools (P&L, cash flow, client margin, Brazil's Simples Nacional "Fator R"); LLM orchestrates, code computes. 40-question golden set with provenance checks and LLM-as-judge: accuracy **X% → Y%** vs. raw-data baseline, **0 hallucinated figures**, run at zero cost on a local 4B model (est. $0.00Z/query on a paid API). Evals gated in CI; published on PyPI and Docker.
 
 **Competências para adicionar no LinkedIn:** Model Context Protocol (MCP), Python, DuckDB, LLM Evaluation, Function Calling, GitHub Actions, Docker.
 
