@@ -5,7 +5,9 @@ from pathlib import Path
 
 import duckdb
 import pytest
+from typer.testing import CliRunner
 
+from pme_finance_mcp.cli import app
 from pme_finance_mcp.data.loader import load_metadata
 from pme_finance_mcp.server.app import build_server
 from pme_finance_mcp.site_export import (
@@ -133,6 +135,33 @@ def test_export_evals_reads_the_latest_report_and_repeat_zero_traces(tmp_path: P
         {"name": "get_margin_by_client", "arguments": {"start": "2025-01"}}
     ]
     assert len(entry["final_text"]) == 4000
+
+
+def test_export_site_writes_every_file_byte_identically(tmp_path: Path) -> None:
+    runner = CliRunner()
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    for out in (first, second):
+        result = runner.invoke(app, ["export-site", "--out", str(out)])
+        assert result.exit_code == 0, result.output
+        assert "11 files" in result.stdout
+
+    expected = {
+        "meta.json",
+        "income_monthly.json",
+        "income_yearly.json",
+        "cash_flow.json",
+        "clients.json",
+        "aging.json",
+        "fator_r.json",
+        "anomalies.json",
+        "catalog.json",
+        "tool_examples.json",
+        "evals.json",
+    }
+    assert {path.name for path in first.iterdir()} == expected
+    for name in expected:
+        assert (first / name).read_bytes() == (second / name).read_bytes(), name
 
 
 def test_write_site_data_is_deterministic(
