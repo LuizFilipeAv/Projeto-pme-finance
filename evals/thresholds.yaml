@@ -1,0 +1,6 @@
+# Gate for the evals-smoke CI job (tools mode). The job fails if any limit is broken.
+# Values for the small local model (qwen3:4b via Ollama). Tune after the first full run.
+min_numeric_accuracy_pct: 60      # keys answered within tolerance, over all smoke questions
+max_invented_figures: 0           # R$ / % figures in answers that no tool returned
+min_tool_selection_pct: 75        # questions where every expected tool was called
+min_judge_score: 3.0              # mean LLM-judge score (1-5), only when the Gemini judge runs
