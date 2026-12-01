@@ -1,0 +1,112 @@
+{
+  "as_of": "2026-12-31",
+  "clients": [
+    {
+      "client_id": "C11",
+      "d1_30": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "d31_60": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "d61_90": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "d90_plus": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "name": "Moda Brisa",
+      "not_due": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "oldest_days_overdue": 106,
+      "overdue_invoice_ids": [
+        "INV-202609-018",
+        "INV-202609-019",
+        "INV-202610-018",
+        "INV-202610-019",
+        "INV-202611-018",
+        "INV-202611-019"
+      ],
+      "overdue_invoices": 6,
+      "total_open": {
+        "brl": "R$ 24.000,00",
+        "cents": 2400000
+      },
+      "total_overdue": {
+        "brl": "R$ 24.000,00",
+        "cents": 2400000
+      }
+    },
+    {
+      "client_id": "C05",
+      "d1_30": {
+        "brl": "R$ 1.890,00",
+        "cents": 189000
+      },
+      "d31_60": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "d61_90": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "d90_plus": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "name": "Escola Caminhos do Saber",
+      "not_due": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "oldest_days_overdue": 6,
+      "overdue_invoice_ids": [
+        "INV-202612-009"
+      ],
+      "overdue_invoices": 1,
+      "total_open": {
+        "brl": "R$ 1.890,00",
+        "cents": 189000
+      },
+      "total_overdue": {
+        "brl": "R$ 1.890,00",
+        "cents": 189000
+      }
+    }
+  ],
+  "d1_30": {
+    "brl": "R$ 1.890,00",
+    "cents": 189000
+  },
+  "d31_60": {
+    "brl": "R$ 8.000,00",
+    "cents": 800000
+  },
+  "d61_90": {
+    "brl": "R$ 8.000,00",
+    "cents": 800000
+  },
+  "d90_plus": {
+    "brl": "R$ 8.000,00",
+    "cents": 800000
+  },
+  "not_due": {
+    "brl": "R$ 0,00",
+    "cents": 0
+  },
+  "total_open": {
+    "brl": "R$ 25.890,00",
+    "cents": 2589000
+  },
+  "total_overdue": {
+    "brl": "R$ 25.890,00",
+    "cents": 2589000
+  }
+}

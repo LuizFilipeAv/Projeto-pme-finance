@@ -11,10 +11,17 @@ from pme_finance_mcp import __version__
 from pme_finance_mcp.config import ensure_demo_data, resolve_data_dir
 from pme_finance_mcp.data.generator import generate as generate_dataset
 from pme_finance_mcp.data.generator import write_dataset
+from pme_finance_mcp.data.loader import connect, load_metadata
 from pme_finance_mcp.data.scenarios import build_ground_truth, validate, write_ground_truth
 from pme_finance_mcp.server.app import build_server
 from pme_finance_mcp.server.catalog import render_catalog
 from pme_finance_mcp.server.runtime import configure_logging
+from pme_finance_mcp.site_export import (
+    export_analytics,
+    export_evals,
+    export_server,
+    write_site_data,
+)
 
 DEFAULT_PERIOD = ("2025-01", 24)
 
@@ -89,6 +96,24 @@ def catalog(
     with out.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
     typer.echo(f"Wrote {out}.")
+
+
+@app.command("export-site")
+def export_site(
+    out: Annotated[Path, typer.Option(help="Output directory.")] = Path("web/public/data"),
+) -> None:
+    """Export the JSON files the static portfolio site reads (demo dataset)."""
+    data_dir = ensure_demo_data()
+    metadata = load_metadata(data_dir)
+    conn = connect(data_dir)
+    try:
+        payloads = export_analytics(conn, metadata)
+    finally:
+        conn.close()
+    payloads.update(anyio.run(export_server, build_server(data_dir)))
+    payloads["evals.json"] = export_evals(Path("evals"))
+    write_site_data(out, payloads)
+    typer.echo(f"Wrote {len(payloads)} files to {out}: {', '.join(sorted(payloads))}.")
 
 
 if __name__ == "__main__":

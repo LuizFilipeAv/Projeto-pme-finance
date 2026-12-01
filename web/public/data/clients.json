@@ -1,0 +1,591 @@
+{
+  "clients": [
+    {
+      "allocated_cost": {
+        "brl": "R$ 229.380,17",
+        "cents": 22938017
+      },
+      "client_id": "C01",
+      "direct_expenses": {
+        "brl": "R$ 138.541,00",
+        "cents": 13854100
+      },
+      "hours": 4984,
+      "labor_cost": {
+        "brl": "R$ 90.839,17",
+        "cents": 9083917
+      },
+      "margin": {
+        "brl": "R$ 609.069,83",
+        "cents": 60906983
+      },
+      "margin_pct": "72.64",
+      "name": "Atlântica Logística S.A.",
+      "revenue": {
+        "brl": "R$ 838.450,00",
+        "cents": 83845000
+      },
+      "revenue_share_pct": "30.37"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 41.175,70",
+        "cents": 4117570
+      },
+      "client_id": "C08",
+      "direct_expenses": {
+        "brl": "R$ 6.300,00",
+        "cents": 630000
+      },
+      "hours": 1381,
+      "labor_cost": {
+        "brl": "R$ 34.875,70",
+        "cents": 3487570
+      },
+      "margin": {
+        "brl": "R$ 161.864,30",
+        "cents": 16186430
+      },
+      "margin_pct": "79.72",
+      "name": "Moura & Lins Advocacia",
+      "revenue": {
+        "brl": "R$ 203.040,00",
+        "cents": 20304000
+      },
+      "revenue_share_pct": "7.35"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 50.451,22",
+        "cents": 5045122
+      },
+      "client_id": "C05",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 2303,
+      "labor_cost": {
+        "brl": "R$ 50.451,22",
+        "cents": 5045122
+      },
+      "margin": {
+        "brl": "R$ 129.128,78",
+        "cents": 12912878
+      },
+      "margin_pct": "71.91",
+      "name": "Escola Caminhos do Saber",
+      "revenue": {
+        "brl": "R$ 179.580,00",
+        "cents": 17958000
+      },
+      "revenue_share_pct": "6.50"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 24.228,89",
+        "cents": 2422889
+      },
+      "client_id": "C11",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 1400,
+      "labor_cost": {
+        "brl": "R$ 24.228,89",
+        "cents": 2422889
+      },
+      "margin": {
+        "brl": "R$ 152.171,11",
+        "cents": 15217111
+      },
+      "margin_pct": "86.26",
+      "name": "Moda Brisa",
+      "revenue": {
+        "brl": "R$ 176.400,00",
+        "cents": 17640000
+      },
+      "revenue_share_pct": "6.39"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 40.709,18",
+        "cents": 4070918
+      },
+      "client_id": "C10",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 1765,
+      "labor_cost": {
+        "brl": "R$ 40.709,18",
+        "cents": 4070918
+      },
+      "margin": {
+        "brl": "R$ 129.440,82",
+        "cents": 12944082
+      },
+      "margin_pct": "76.07",
+      "name": "Imobiliária Horizonte",
+      "revenue": {
+        "brl": "R$ 170.150,00",
+        "cents": 17015000
+      },
+      "revenue_share_pct": "6.16"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 43.959,75",
+        "cents": 4395975
+      },
+      "client_id": "C15",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 2025,
+      "labor_cost": {
+        "brl": "R$ 43.959,75",
+        "cents": 4395975
+      },
+      "margin": {
+        "brl": "R$ 115.940,25",
+        "cents": 11594025
+      },
+      "margin_pct": "72.51",
+      "name": "Laboratório BioAnálise",
+      "revenue": {
+        "brl": "R$ 159.900,00",
+        "cents": 15990000
+      },
+      "revenue_share_pct": "5.79"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 43.179,01",
+        "cents": 4317901
+      },
+      "client_id": "C03",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 1977,
+      "labor_cost": {
+        "brl": "R$ 43.179,01",
+        "cents": 4317901
+      },
+      "margin": {
+        "brl": "R$ 111.800,99",
+        "cents": 11180099
+      },
+      "margin_pct": "72.14",
+      "name": "Clínica Sorriso Pleno",
+      "revenue": {
+        "brl": "R$ 154.980,00",
+        "cents": 15498000
+      },
+      "revenue_share_pct": "5.61"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 35.853,74",
+        "cents": 3585374
+      },
+      "client_id": "C02",
+      "direct_expenses": {
+        "brl": "R$ 5.400,00",
+        "cents": 540000
+      },
+      "hours": 1611,
+      "labor_cost": {
+        "brl": "R$ 30.453,74",
+        "cents": 3045374
+      },
+      "margin": {
+        "brl": "R$ 110.066,26",
+        "cents": 11006626
+      },
+      "margin_pct": "75.43",
+      "name": "Verde Vale Orgânicos",
+      "revenue": {
+        "brl": "R$ 145.920,00",
+        "cents": 14592000
+      },
+      "revenue_share_pct": "5.29"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 11.760,52",
+        "cents": 1176052
+      },
+      "client_id": "C04",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 629,
+      "labor_cost": {
+        "brl": "R$ 11.760,52",
+        "cents": 1176052
+      },
+      "margin": {
+        "brl": "R$ 89.714,48",
+        "cents": 8971448
+      },
+      "margin_pct": "88.41",
+      "name": "Ferragens Nordeste",
+      "revenue": {
+        "brl": "R$ 101.475,00",
+        "cents": 10147500
+      },
+      "revenue_share_pct": "3.68"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 15.989,97",
+        "cents": 1598997
+      },
+      "client_id": "C06",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 900,
+      "labor_cost": {
+        "brl": "R$ 15.989,97",
+        "cents": 1598997
+      },
+      "margin": {
+        "brl": "R$ 79.950,03",
+        "cents": 7995003
+      },
+      "margin_pct": "83.33",
+      "name": "Pousada Maré Alta",
+      "revenue": {
+        "brl": "R$ 95.940,00",
+        "cents": 9594000
+      },
+      "revenue_share_pct": "3.47"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 14.861,71",
+        "cents": 1486171
+      },
+      "client_id": "C09",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 837,
+      "labor_cost": {
+        "brl": "R$ 14.861,71",
+        "cents": 1486171
+      },
+      "margin": {
+        "brl": "R$ 73.698,29",
+        "cents": 7369829
+      },
+      "margin_pct": "83.22",
+      "name": "Café Grão Nobre",
+      "revenue": {
+        "brl": "R$ 88.560,00",
+        "cents": 8856000
+      },
+      "revenue_share_pct": "3.21"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 1.829,52",
+        "cents": 182952
+      },
+      "client_id": "C12",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 88,
+      "labor_cost": {
+        "brl": "R$ 1.829,52",
+        "cents": 182952
+      },
+      "margin": {
+        "brl": "R$ 82.170,48",
+        "cents": 8217048
+      },
+      "margin_pct": "97.82",
+      "name": "Construtora Pedra Firme",
+      "revenue": {
+        "brl": "R$ 84.000,00",
+        "cents": 8400000
+      },
+      "revenue_share_pct": "3.04"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 13.547,12",
+        "cents": 1354712
+      },
+      "client_id": "C13",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 766,
+      "labor_cost": {
+        "brl": "R$ 13.547,12",
+        "cents": 1354712
+      },
+      "margin": {
+        "brl": "R$ 67.632,88",
+        "cents": 6763288
+      },
+      "margin_pct": "83.31",
+      "name": "Pet Shop Amigo Fiel",
+      "revenue": {
+        "brl": "R$ 81.180,00",
+        "cents": 8118000
+      },
+      "revenue_share_pct": "2.94"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 9.461,88",
+        "cents": 946188
+      },
+      "client_id": "C14",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 507,
+      "labor_cost": {
+        "brl": "R$ 9.461,88",
+        "cents": 946188
+      },
+      "margin": {
+        "brl": "R$ 69.463,12",
+        "cents": 6946312
+      },
+      "margin_pct": "88.01",
+      "name": "Ótica Visão Clara",
+      "revenue": {
+        "brl": "R$ 78.925,00",
+        "cents": 7892500
+      },
+      "revenue_share_pct": "2.86"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 103.417,62",
+        "cents": 10341762
+      },
+      "client_id": "C07",
+      "direct_expenses": {
+        "brl": "R$ 57.600,00",
+        "cents": 5760000
+      },
+      "hours": 2581,
+      "labor_cost": {
+        "brl": "R$ 45.817,62",
+        "cents": 4581762
+      },
+      "margin": {
+        "brl": "-R$ 34.537,62",
+        "cents": -3453762
+      },
+      "margin_pct": "-50.14",
+      "name": "Studio Pilates Equilíbrio",
+      "revenue": {
+        "brl": "R$ 68.880,00",
+        "cents": 6888000
+      },
+      "revenue_share_pct": "2.49"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 4.604,18",
+        "cents": 460418
+      },
+      "client_id": "C16",
+      "direct_expenses": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "hours": 292,
+      "labor_cost": {
+        "brl": "R$ 4.604,18",
+        "cents": 460418
+      },
+      "margin": {
+        "brl": "R$ 25.395,82",
+        "cents": 2539582
+      },
+      "margin_pct": "84.65",
+      "name": "Academia Força Total",
+      "revenue": {
+        "brl": "R$ 30.000,00",
+        "cents": 3000000
+      },
+      "revenue_share_pct": "1.09"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 22.878,03",
+        "cents": 2287803
+      },
+      "client_id": "C19",
+      "direct_expenses": {
+        "brl": "R$ 9.000,00",
+        "cents": 900000
+      },
+      "hours": 597,
+      "labor_cost": {
+        "brl": "R$ 13.878,03",
+        "cents": 1387803
+      },
+      "margin": {
+        "brl": "R$ 7.121,97",
+        "cents": 712197
+      },
+      "margin_pct": "23.74",
+      "name": "Rota Certa Tecnologia",
+      "revenue": {
+        "brl": "R$ 30.000,00",
+        "cents": 3000000
+      },
+      "revenue_share_pct": "1.09"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 20.713,72",
+        "cents": 2071372
+      },
+      "client_id": "C18",
+      "direct_expenses": {
+        "brl": "R$ 8.100,00",
+        "cents": 810000
+      },
+      "hours": 567,
+      "labor_cost": {
+        "brl": "R$ 12.613,72",
+        "cents": 1261372
+      },
+      "margin": {
+        "brl": "R$ 6.286,28",
+        "cents": 628628
+      },
+      "margin_pct": "23.28",
+      "name": "Hotel Vista Mar",
+      "revenue": {
+        "brl": "R$ 27.000,00",
+        "cents": 2700000
+      },
+      "revenue_share_pct": "0.98"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 17.238,03",
+        "cents": 1723803
+      },
+      "client_id": "C20",
+      "direct_expenses": {
+        "brl": "R$ 7.200,00",
+        "cents": 720000
+      },
+      "hours": 433,
+      "labor_cost": {
+        "brl": "R$ 10.038,03",
+        "cents": 1003803
+      },
+      "margin": {
+        "brl": "R$ 6.761,97",
+        "cents": 676197
+      },
+      "margin_pct": "28.17",
+      "name": "Cervejaria Lúpulo Sul",
+      "revenue": {
+        "brl": "R$ 24.000,00",
+        "cents": 2400000
+      },
+      "revenue_share_pct": "0.87"
+    },
+    {
+      "allocated_cost": {
+        "brl": "R$ 17.195,62",
+        "cents": 1719562
+      },
+      "client_id": "C17",
+      "direct_expenses": {
+        "brl": "R$ 6.750,00",
+        "cents": 675000
+      },
+      "hours": 469,
+      "labor_cost": {
+        "brl": "R$ 10.445,62",
+        "cents": 1044562
+      },
+      "margin": {
+        "brl": "R$ 5.304,38",
+        "cents": 530438
+      },
+      "margin_pct": "23.58",
+      "name": "Restaurante Sabor da Serra",
+      "revenue": {
+        "brl": "R$ 22.500,00",
+        "cents": 2250000
+      },
+      "revenue_share_pct": "0.81"
+    }
+  ],
+  "concentration_risk": true,
+  "end": "2026-12",
+  "largest_client_id": "C01",
+  "largest_revenue_share_pct": "30.37",
+  "negative_margin_clients": [
+    {
+      "allocated_cost": {
+        "brl": "R$ 103.417,62",
+        "cents": 10341762
+      },
+      "client_id": "C07",
+      "direct_expenses": {
+        "brl": "R$ 57.600,00",
+        "cents": 5760000
+      },
+      "hours": 2581,
+      "labor_cost": {
+        "brl": "R$ 45.817,62",
+        "cents": 4581762
+      },
+      "margin": {
+        "brl": "-R$ 34.537,62",
+        "cents": -3453762
+      },
+      "margin_pct": "-50.14",
+      "name": "Studio Pilates Equilíbrio",
+      "revenue": {
+        "brl": "R$ 68.880,00",
+        "cents": 6888000
+      },
+      "revenue_share_pct": "2.49"
+    }
+  ],
+  "start": "2025-01",
+  "total_allocated_cost": {
+    "brl": "R$ 762.435,58",
+    "cents": 76243558
+  },
+  "total_revenue": {
+    "brl": "R$ 2.760.880,00",
+    "cents": 276088000
+  },
+  "truncated": false,
+  "unallocated_cost": {
+    "brl": "R$ 782.689,42",
+    "cents": 78268942
+  }
+}

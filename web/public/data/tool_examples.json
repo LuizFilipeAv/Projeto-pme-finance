@@ -1,0 +1,1278 @@
+[
+  {
+    "arguments": {},
+    "output": {
+      "clients": [
+        {
+          "client_id": "C01",
+          "name": "Atlântica Logística S.A.",
+          "segment": "logistics",
+          "status": "active"
+        },
+        {
+          "client_id": "C02",
+          "name": "Verde Vale Orgânicos",
+          "segment": "food",
+          "status": "active"
+        },
+        {
+          "client_id": "C03",
+          "name": "Clínica Sorriso Pleno",
+          "segment": "health",
+          "status": "active"
+        },
+        {
+          "client_id": "C04",
+          "name": "Ferragens Nordeste",
+          "segment": "retail",
+          "status": "active"
+        },
+        {
+          "client_id": "C05",
+          "name": "Escola Caminhos do Saber",
+          "segment": "education",
+          "status": "active"
+        },
+        {
+          "client_id": "C06",
+          "name": "Pousada Maré Alta",
+          "segment": "hospitality",
+          "status": "active"
+        },
+        {
+          "client_id": "C07",
+          "name": "Studio Pilates Equilíbrio",
+          "segment": "fitness",
+          "status": "active"
+        },
+        {
+          "client_id": "C08",
+          "name": "Moura & Lins Advocacia",
+          "segment": "legal",
+          "status": "active"
+        },
+        {
+          "client_id": "C09",
+          "name": "Café Grão Nobre",
+          "segment": "food",
+          "status": "active"
+        },
+        {
+          "client_id": "C10",
+          "name": "Imobiliária Horizonte",
+          "segment": "real_estate",
+          "status": "active"
+        },
+        {
+          "client_id": "C11",
+          "name": "Moda Brisa",
+          "segment": "fashion",
+          "status": "churned"
+        },
+        {
+          "client_id": "C12",
+          "name": "Construtora Pedra Firme",
+          "segment": "construction",
+          "status": "churned"
+        },
+        {
+          "client_id": "C13",
+          "name": "Pet Shop Amigo Fiel",
+          "segment": "pets",
+          "status": "active"
+        },
+        {
+          "client_id": "C14",
+          "name": "Ótica Visão Clara",
+          "segment": "retail",
+          "status": "active"
+        },
+        {
+          "client_id": "C15",
+          "name": "Laboratório BioAnálise",
+          "segment": "health",
+          "status": "active"
+        },
+        {
+          "client_id": "C16",
+          "name": "Academia Força Total",
+          "segment": "fitness",
+          "status": "churned"
+        },
+        {
+          "client_id": "C17",
+          "name": "Restaurante Sabor da Serra",
+          "segment": "food",
+          "status": "churned"
+        },
+        {
+          "client_id": "C18",
+          "name": "Hotel Vista Mar",
+          "segment": "hospitality",
+          "status": "churned"
+        },
+        {
+          "client_id": "C19",
+          "name": "Rota Certa Tecnologia",
+          "segment": "technology",
+          "status": "churned"
+        },
+        {
+          "client_id": "C20",
+          "name": "Cervejaria Lúpulo Sul",
+          "segment": "food",
+          "status": "churned"
+        }
+      ],
+      "expense_categories": [
+        "accounting",
+        "bank_fees",
+        "contractors",
+        "equipment",
+        "marketing",
+        "office",
+        "rent",
+        "software",
+        "travel",
+        "utilities"
+      ],
+      "first_month": "2025-01",
+      "last_month": "2026-12",
+      "months": [
+        "2025-01",
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01",
+        "2026-02",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-09",
+        "2026-10",
+        "2026-11",
+        "2026-12"
+      ],
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {},
+        "tool": "list_available_periods"
+      }
+    },
+    "tool": "list_available_periods"
+  },
+  {
+    "arguments": {
+      "end": "2026-03",
+      "start": "2026-01"
+    },
+    "output": {
+      "end": "2026-03",
+      "group_by": "total",
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "end": "2026-03",
+          "group_by": "total",
+          "start": "2026-01"
+        },
+        "tool": "get_income_statement"
+      },
+      "rows": [
+        {
+          "annex": null,
+          "cost_of_services": {
+            "brl": "R$ 119.674,80",
+            "cents": 11967480
+          },
+          "gross_revenue": {
+            "brl": "R$ 312.765,00",
+            "cents": 31276500
+          },
+          "net_revenue": {
+            "brl": "R$ 252.457,89",
+            "cents": 25245789
+          },
+          "operating_expenses": {
+            "brl": "R$ 120.759,80",
+            "cents": 12075980
+          },
+          "operating_expenses_by_category": {
+            "accounting": {
+              "brl": "R$ 5.400,00",
+              "cents": 540000
+            },
+            "bank_fees": {
+              "brl": "R$ 567,00",
+              "cents": 56700
+            },
+            "equipment": {
+              "brl": "R$ 70.000,00",
+              "cents": 7000000
+            },
+            "marketing": {
+              "brl": "R$ 3.600,00",
+              "cents": 360000
+            },
+            "office": {
+              "brl": "R$ 1.067,00",
+              "cents": 106700
+            },
+            "rent": {
+              "brl": "R$ 21.318,00",
+              "cents": 2131800
+            },
+            "software": {
+              "brl": "R$ 12.115,80",
+              "cents": 1211580
+            },
+            "travel": {
+              "brl": "R$ 3.708,00",
+              "cents": 370800
+            },
+            "utilities": {
+              "brl": "R$ 2.984,00",
+              "cents": 298400
+            }
+          },
+          "operating_margin_pct": "3.84",
+          "operating_result": {
+            "brl": "R$ 12.023,29",
+            "cents": 1202329
+          },
+          "period": "total",
+          "simples_tax": {
+            "brl": "R$ 60.307,11",
+            "cents": 6030711
+          }
+        }
+      ],
+      "start": "2026-01"
+    },
+    "tool": "get_income_statement"
+  },
+  {
+    "arguments": {
+      "end": "2026-03",
+      "start": "2026-01"
+    },
+    "output": {
+      "end": "2026-03",
+      "lowest_runway_month": "2026-02",
+      "months": [
+        {
+          "closing_balance": {
+            "brl": "R$ 101.345,53",
+            "cents": 10134553
+          },
+          "distribution_outflow": {
+            "brl": "R$ 45.000,00",
+            "cents": 4500000
+          },
+          "fixed_cost_avg_3m": {
+            "brl": "R$ 56.755,73",
+            "cents": 5675573
+          },
+          "inflows": {
+            "brl": "R$ 96.620,00",
+            "cents": 9662000
+          },
+          "month": "2026-01",
+          "net_flow": {
+            "brl": "-R$ 21.990,17",
+            "cents": -2199017
+          },
+          "opening_balance": {
+            "brl": "R$ 123.335,70",
+            "cents": 12333570
+          },
+          "operating_outflow": {
+            "brl": "R$ 24.784,60",
+            "cents": 2478460
+          },
+          "payroll_outflow": {
+            "brl": "R$ 27.303,60",
+            "cents": 2730360
+          },
+          "runway_months": "1.79",
+          "tax_outflow": {
+            "brl": "R$ 21.521,97",
+            "cents": 2152197
+          },
+          "total_outflows": {
+            "brl": "R$ 118.610,17",
+            "cents": 11861017
+          }
+        },
+        {
+          "closing_balance": {
+            "brl": "R$ 35.752,34",
+            "cents": 3575234
+          },
+          "distribution_outflow": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "fixed_cost_avg_3m": {
+            "brl": "R$ 57.325,47",
+            "cents": 5732547
+          },
+          "inflows": {
+            "brl": "R$ 73.780,00",
+            "cents": 7378000
+          },
+          "month": "2026-02",
+          "net_flow": {
+            "brl": "-R$ 65.593,19",
+            "cents": -6559319
+          },
+          "opening_balance": {
+            "brl": "R$ 101.345,53",
+            "cents": 10134553
+          },
+          "operating_outflow": {
+            "brl": "R$ 95.359,60",
+            "cents": 9535960
+          },
+          "payroll_outflow": {
+            "brl": "R$ 27.303,60",
+            "cents": 2730360
+          },
+          "runway_months": "0.62",
+          "tax_outflow": {
+            "brl": "R$ 16.709,99",
+            "cents": 1670999
+          },
+          "total_outflows": {
+            "brl": "R$ 139.373,19",
+            "cents": 13937319
+          }
+        },
+        {
+          "closing_balance": {
+            "brl": "R$ 87.394,92",
+            "cents": 8739492
+          },
+          "distribution_outflow": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "fixed_cost_avg_3m": {
+            "brl": "R$ 55.219,87",
+            "cents": 5521987
+          },
+          "inflows": {
+            "brl": "R$ 139.795,00",
+            "cents": 13979500
+          },
+          "month": "2026-03",
+          "net_flow": {
+            "brl": "R$ 51.642,58",
+            "cents": 5164258
+          },
+          "opening_balance": {
+            "brl": "R$ 35.752,34",
+            "cents": 3575234
+          },
+          "operating_outflow": {
+            "brl": "R$ 23.415,60",
+            "cents": 2341560
+          },
+          "payroll_outflow": {
+            "brl": "R$ 42.267,60",
+            "cents": 4226760
+          },
+          "runway_months": "1.58",
+          "tax_outflow": {
+            "brl": "R$ 22.469,22",
+            "cents": 2246922
+          },
+          "total_outflows": {
+            "brl": "R$ 88.152,42",
+            "cents": 8815242
+          }
+        }
+      ],
+      "months_below_one_month_runway": [
+        "2026-02"
+      ],
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "end": "2026-03",
+          "start": "2026-01"
+        },
+        "tool": "get_cash_flow"
+      },
+      "start": "2026-01",
+      "total_inflows": {
+        "brl": "R$ 310.195,00",
+        "cents": 31019500
+      },
+      "total_outflows": {
+        "brl": "R$ 346.135,78",
+        "cents": 34613578
+      }
+    },
+    "tool": "get_cash_flow"
+  },
+  {
+    "arguments": {
+      "end": "2026-12",
+      "start": "2025-01",
+      "top_n": 3
+    },
+    "output": {
+      "clients": [
+        {
+          "allocated_cost": {
+            "brl": "R$ 229.380,17",
+            "cents": 22938017
+          },
+          "client_id": "C01",
+          "direct_expenses": {
+            "brl": "R$ 138.541,00",
+            "cents": 13854100
+          },
+          "hours": 4984,
+          "labor_cost": {
+            "brl": "R$ 90.839,17",
+            "cents": 9083917
+          },
+          "margin": {
+            "brl": "R$ 609.069,83",
+            "cents": 60906983
+          },
+          "margin_pct": "72.64",
+          "name": "Atlântica Logística S.A.",
+          "revenue": {
+            "brl": "R$ 838.450,00",
+            "cents": 83845000
+          },
+          "revenue_share_pct": "30.37"
+        },
+        {
+          "allocated_cost": {
+            "brl": "R$ 41.175,70",
+            "cents": 4117570
+          },
+          "client_id": "C08",
+          "direct_expenses": {
+            "brl": "R$ 6.300,00",
+            "cents": 630000
+          },
+          "hours": 1381,
+          "labor_cost": {
+            "brl": "R$ 34.875,70",
+            "cents": 3487570
+          },
+          "margin": {
+            "brl": "R$ 161.864,30",
+            "cents": 16186430
+          },
+          "margin_pct": "79.72",
+          "name": "Moura & Lins Advocacia",
+          "revenue": {
+            "brl": "R$ 203.040,00",
+            "cents": 20304000
+          },
+          "revenue_share_pct": "7.35"
+        },
+        {
+          "allocated_cost": {
+            "brl": "R$ 50.451,22",
+            "cents": 5045122
+          },
+          "client_id": "C05",
+          "direct_expenses": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "hours": 2303,
+          "labor_cost": {
+            "brl": "R$ 50.451,22",
+            "cents": 5045122
+          },
+          "margin": {
+            "brl": "R$ 129.128,78",
+            "cents": 12912878
+          },
+          "margin_pct": "71.91",
+          "name": "Escola Caminhos do Saber",
+          "revenue": {
+            "brl": "R$ 179.580,00",
+            "cents": 17958000
+          },
+          "revenue_share_pct": "6.50"
+        }
+      ],
+      "concentration_risk": true,
+      "end": "2026-12",
+      "largest_client_id": "C01",
+      "largest_revenue_share_pct": "30.37",
+      "negative_margin_clients": [
+        {
+          "allocated_cost": {
+            "brl": "R$ 103.417,62",
+            "cents": 10341762
+          },
+          "client_id": "C07",
+          "direct_expenses": {
+            "brl": "R$ 57.600,00",
+            "cents": 5760000
+          },
+          "hours": 2581,
+          "labor_cost": {
+            "brl": "R$ 45.817,62",
+            "cents": 4581762
+          },
+          "margin": {
+            "brl": "-R$ 34.537,62",
+            "cents": -3453762
+          },
+          "margin_pct": "-50.14",
+          "name": "Studio Pilates Equilíbrio",
+          "revenue": {
+            "brl": "R$ 68.880,00",
+            "cents": 6888000
+          },
+          "revenue_share_pct": "2.49"
+        }
+      ],
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "end": "2026-12",
+          "start": "2025-01",
+          "top_n": 3
+        },
+        "tool": "get_margin_by_client"
+      },
+      "start": "2025-01",
+      "total_allocated_cost": {
+        "brl": "R$ 762.435,58",
+        "cents": 76243558
+      },
+      "total_revenue": {
+        "brl": "R$ 2.760.880,00",
+        "cents": 276088000
+      },
+      "truncated": true,
+      "unallocated_cost": {
+        "brl": "R$ 782.689,42",
+        "cents": 78268942
+      }
+    },
+    "tool": "get_margin_by_client"
+  },
+  {
+    "arguments": {},
+    "output": {
+      "as_of": "2026-12-31",
+      "clients": [
+        {
+          "client_id": "C11",
+          "d1_30": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "d31_60": {
+            "brl": "R$ 8.000,00",
+            "cents": 800000
+          },
+          "d61_90": {
+            "brl": "R$ 8.000,00",
+            "cents": 800000
+          },
+          "d90_plus": {
+            "brl": "R$ 8.000,00",
+            "cents": 800000
+          },
+          "name": "Moda Brisa",
+          "not_due": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "oldest_days_overdue": 106,
+          "overdue_invoice_ids": [
+            "INV-202609-018",
+            "INV-202609-019",
+            "INV-202610-018",
+            "INV-202610-019",
+            "INV-202611-018",
+            "INV-202611-019"
+          ],
+          "overdue_invoices": 6,
+          "total_open": {
+            "brl": "R$ 24.000,00",
+            "cents": 2400000
+          },
+          "total_overdue": {
+            "brl": "R$ 24.000,00",
+            "cents": 2400000
+          }
+        },
+        {
+          "client_id": "C05",
+          "d1_30": {
+            "brl": "R$ 1.890,00",
+            "cents": 189000
+          },
+          "d31_60": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "d61_90": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "d90_plus": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "name": "Escola Caminhos do Saber",
+          "not_due": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "oldest_days_overdue": 6,
+          "overdue_invoice_ids": [
+            "INV-202612-009"
+          ],
+          "overdue_invoices": 1,
+          "total_open": {
+            "brl": "R$ 1.890,00",
+            "cents": 189000
+          },
+          "total_overdue": {
+            "brl": "R$ 1.890,00",
+            "cents": 189000
+          }
+        }
+      ],
+      "d1_30": {
+        "brl": "R$ 1.890,00",
+        "cents": 189000
+      },
+      "d31_60": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "d61_90": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "d90_plus": {
+        "brl": "R$ 8.000,00",
+        "cents": 800000
+      },
+      "not_due": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "as_of": null
+        },
+        "tool": "get_receivables_aging"
+      },
+      "total_open": {
+        "brl": "R$ 25.890,00",
+        "cents": 2589000
+      },
+      "total_overdue": {
+        "brl": "R$ 25.890,00",
+        "cents": 2589000
+      }
+    },
+    "tool": "get_receivables_aging"
+  },
+  {
+    "arguments": {
+      "period": "2026-05"
+    },
+    "output": {
+      "categories": [
+        {
+          "amount": {
+            "brl": "R$ 11.338,60",
+            "cents": 1133860
+          },
+          "category": "software",
+          "compare_amount": {
+            "brl": "R$ 4.038,60",
+            "cents": 403860
+          },
+          "delta": {
+            "brl": "R$ 7.300,00",
+            "cents": 730000
+          },
+          "delta_pct": "180.76"
+        },
+        {
+          "amount": {
+            "brl": "R$ 10.600,00",
+            "cents": 1060000
+          },
+          "category": "contractors",
+          "compare_amount": {
+            "brl": "R$ 10.600,00",
+            "cents": 1060000
+          },
+          "delta": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "delta_pct": "0.00"
+        },
+        {
+          "amount": {
+            "brl": "R$ 7.106,00",
+            "cents": 710600
+          },
+          "category": "rent",
+          "compare_amount": {
+            "brl": "R$ 7.106,00",
+            "cents": 710600
+          },
+          "delta": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "delta_pct": "0.00"
+        },
+        {
+          "amount": {
+            "brl": "R$ 1.800,00",
+            "cents": 180000
+          },
+          "category": "accounting",
+          "compare_amount": {
+            "brl": "R$ 1.800,00",
+            "cents": 180000
+          },
+          "delta": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "delta_pct": "0.00"
+        },
+        {
+          "amount": {
+            "brl": "R$ 1.200,00",
+            "cents": 120000
+          },
+          "category": "marketing",
+          "compare_amount": {
+            "brl": "R$ 1.200,00",
+            "cents": 120000
+          },
+          "delta": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "delta_pct": "0.00"
+        },
+        {
+          "amount": {
+            "brl": "R$ 949,00",
+            "cents": 94900
+          },
+          "category": "utilities",
+          "compare_amount": {
+            "brl": "R$ 952,00",
+            "cents": 95200
+          },
+          "delta": {
+            "brl": "-R$ 3,00",
+            "cents": -300
+          },
+          "delta_pct": "-0.32"
+        },
+        {
+          "amount": {
+            "brl": "R$ 357,00",
+            "cents": 35700
+          },
+          "category": "office",
+          "compare_amount": {
+            "brl": "R$ 590,00",
+            "cents": 59000
+          },
+          "delta": {
+            "brl": "-R$ 233,00",
+            "cents": -23300
+          },
+          "delta_pct": "-39.49"
+        },
+        {
+          "amount": {
+            "brl": "R$ 189,00",
+            "cents": 18900
+          },
+          "category": "bank_fees",
+          "compare_amount": {
+            "brl": "R$ 189,00",
+            "cents": 18900
+          },
+          "delta": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "delta_pct": "0.00"
+        },
+        {
+          "amount": {
+            "brl": "R$ 0,00",
+            "cents": 0
+          },
+          "category": "travel",
+          "compare_amount": {
+            "brl": "R$ 1.601,00",
+            "cents": 160100
+          },
+          "delta": {
+            "brl": "-R$ 1.601,00",
+            "cents": -160100
+          },
+          "delta_pct": "-100.00"
+        }
+      ],
+      "compare_to": "2026-04",
+      "compare_total": {
+        "brl": "R$ 28.076,60",
+        "cents": 2807660
+      },
+      "period": "2026-05",
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "compare_to": null,
+          "period": "2026-05"
+        },
+        "tool": "get_expense_breakdown"
+      },
+      "total": {
+        "brl": "R$ 33.539,60",
+        "cents": 3353960
+      },
+      "total_delta": {
+        "brl": "R$ 5.463,00",
+        "cents": 546300
+      },
+      "total_delta_pct": "19.46"
+    },
+    "tool": "get_expense_breakdown"
+  },
+  {
+    "arguments": {
+      "end": "2026-06",
+      "start": "2026-01"
+    },
+    "output": {
+      "anomalies": [
+        {
+          "category": "equipment",
+          "client_id": null,
+          "description": "Expense spike in equipment for 2026-02: R$ 70.000,00 is R$ 70.000,00 above mean R$ 0,00.",
+          "evidence": {
+            "history_months": 6,
+            "mean_6m_cents": 0,
+            "month_total_cents": 7000000,
+            "std_6m_cents": 0
+          },
+          "impact": {
+            "brl": "R$ 70.000,00",
+            "cents": 7000000
+          },
+          "month": "2026-02",
+          "severity": "high",
+          "type": "expense_spike"
+        },
+        {
+          "category": null,
+          "client_id": "C07",
+          "description": "Negative margin client: Studio Pilates Equilíbrio (C07) margin -R$ 7.723,65 (-43.78%).",
+          "evidence": {
+            "margin_cents": -772365,
+            "margin_pct": "-43.78"
+          },
+          "impact": {
+            "brl": "R$ 7.723,65",
+            "cents": 772365
+          },
+          "month": null,
+          "severity": "high",
+          "type": "negative_margin_client"
+        },
+        {
+          "category": null,
+          "client_id": "C01",
+          "description": "Revenue concentration: Atlântica Logística S.A. (C01) has 31.12% of revenue (R$ 208.950,00).",
+          "evidence": {
+            "revenue_cents": 20895000,
+            "revenue_share_pct": "31.12"
+          },
+          "impact": {
+            "brl": "R$ 208.950,00",
+            "cents": 20895000
+          },
+          "month": null,
+          "severity": "medium",
+          "type": "revenue_concentration"
+        },
+        {
+          "category": null,
+          "client_id": null,
+          "description": "Low runway in 2026-02: 0.62 months (closing R$ 35.752,34, avg fixed R$ 57.325,47).",
+          "evidence": {
+            "closing_balance_cents": 3575234,
+            "fixed_cost_avg_3m_cents": 5732547,
+            "runway_months": "0.62"
+          },
+          "impact": {
+            "brl": "R$ 21.573,13",
+            "cents": 2157313
+          },
+          "month": "2026-02",
+          "severity": "medium",
+          "type": "low_runway"
+        },
+        {
+          "category": "software",
+          "client_id": null,
+          "description": "Expense spike in software for 2026-05: R$ 11.338,60 is R$ 7.376,20 above mean R$ 3.962,40.",
+          "evidence": {
+            "history_months": 6,
+            "mean_6m_cents": 396240,
+            "month_total_cents": 1133860,
+            "std_6m_cents": 10776
+          },
+          "impact": {
+            "brl": "R$ 7.376,20",
+            "cents": 737620
+          },
+          "month": "2026-05",
+          "severity": "medium",
+          "type": "expense_spike"
+        }
+      ],
+      "counts_by_type": {
+        "expense_spike": 2,
+        "low_runway": 1,
+        "negative_margin_client": 1,
+        "revenue_concentration": 1
+      },
+      "end": "2026-06",
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "end": "2026-06",
+          "sensitivity": "medium",
+          "start": "2026-01"
+        },
+        "tool": "detect_anomalies"
+      },
+      "sensitivity": "medium",
+      "start": "2026-01"
+    },
+    "tool": "detect_anomalies"
+  },
+  {
+    "arguments": {
+      "reference_month": "2026-07"
+    },
+    "output": {
+      "annex": "III",
+      "annex_changes": [
+        {
+          "from_annex": "V",
+          "month": "2026-07",
+          "to_annex": "III"
+        }
+      ],
+      "annex_timeline": [
+        {
+          "annex": "V",
+          "fator_r_pct": "25.58",
+          "month": "2025-01"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "26.13",
+          "month": "2025-02"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "26.07",
+          "month": "2025-03"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "25.72",
+          "month": "2025-04"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "25.39",
+          "month": "2025-05"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.98",
+          "month": "2025-06"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.74",
+          "month": "2025-07"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.52",
+          "month": "2025-08"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.26",
+          "month": "2025-09"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.03",
+          "month": "2025-10"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "23.82",
+          "month": "2025-11"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "23.83",
+          "month": "2025-12"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.14",
+          "month": "2026-01"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.10",
+          "month": "2026-02"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "24.03",
+          "month": "2026-03"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "25.40",
+          "month": "2026-04"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "26.60",
+          "month": "2026-05"
+        },
+        {
+          "annex": "V",
+          "fator_r_pct": "27.93",
+          "month": "2026-06"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "29.11",
+          "month": "2026-07"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "30.52",
+          "month": "2026-08"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "31.84",
+          "month": "2026-09"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "32.99",
+          "month": "2026-10"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "34.15",
+          "month": "2026-11"
+        },
+        {
+          "annex": "III",
+          "fator_r_pct": "35.20",
+          "month": "2026-12"
+        }
+      ],
+      "difference_vs_other": {
+        "brl": "-R$ 6.393,68",
+        "cents": -639368
+      },
+      "effective_rate_pct": "13.43",
+      "fator_r_pct": "29.11",
+      "other_annex": "V",
+      "other_effective_rate_pct": "19.27",
+      "other_tax_month": {
+        "brl": "R$ 21.103,82",
+        "cents": 2110382
+      },
+      "payroll_12m": {
+        "brl": "R$ 403.677,60",
+        "cents": 40367760
+      },
+      "payroll_gap_to_threshold": {
+        "brl": "R$ 0,00",
+        "cents": 0
+      },
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "reference_month": "2026-07"
+        },
+        "tool": "compute_fator_r"
+      },
+      "rbt12": {
+        "brl": "R$ 1.386.570,00",
+        "cents": 138657000
+      },
+      "reference_month": "2026-07",
+      "revenue_month": {
+        "brl": "R$ 109.535,00",
+        "cents": 10953500
+      },
+      "tax_month": {
+        "brl": "R$ 14.710,14",
+        "cents": 1471014
+      },
+      "threshold_pct": "28.00",
+      "window_end": "2026-06",
+      "window_start": "2025-07"
+    },
+    "tool": "compute_fator_r"
+  },
+  {
+    "arguments": {
+      "end": "2026-06",
+      "price_change_pct": "5",
+      "start": "2026-01"
+    },
+    "output": {
+      "assumptions": [
+        "Accrual equals cash: the cash difference equals the operating result difference.",
+        "Dropping a client removes its revenue and direct expenses; payroll is unchanged.",
+        "Price changes apply to the monthly revenue total, rounded half-even to the cent.",
+        "Simples tax is recomputed month by month with the simulated RBT12 and payroll."
+      ],
+      "base": {
+        "cost_of_services": {
+          "brl": "R$ 278.277,60",
+          "cents": 27827760
+        },
+        "gross_revenue": {
+          "brl": "R$ 671.370,00",
+          "cents": 67137000
+        },
+        "last_month_annex": "V",
+        "last_month_fator_r_pct": "27.93",
+        "operating_expenses": {
+          "brl": "R$ 177.194,60",
+          "cents": 17719460
+        },
+        "operating_margin_pct": "12.88",
+        "operating_result": {
+          "brl": "R$ 86.474,41",
+          "cents": 8647441
+        },
+        "simples_tax": {
+          "brl": "R$ 129.423,39",
+          "cents": 12942339
+        }
+      },
+      "cash_difference": {
+        "brl": "R$ 27.012,24",
+        "cents": 2701224
+      },
+      "changes": {
+        "add_payroll_cents": null,
+        "cut_expense_category": null,
+        "drop_client_id": null,
+        "price_change_pct": "5"
+      },
+      "end": "2026-06",
+      "provenance": {
+        "computed_at": "2026-01-01T00:00:00+00:00",
+        "data_version": "3431744b4389",
+        "params": {
+          "add_monthly_payroll_reais": null,
+          "cut_expense_category": null,
+          "cut_expense_pct": null,
+          "drop_client_id": null,
+          "end": "2026-06",
+          "price_change_pct": "5",
+          "start": "2026-01"
+        },
+        "tool": "simulate_scenario"
+      },
+      "result_difference": {
+        "brl": "R$ 27.012,24",
+        "cents": 2701224
+      },
+      "simulated": {
+        "cost_of_services": {
+          "brl": "R$ 278.277,60",
+          "cents": 27827760
+        },
+        "gross_revenue": {
+          "brl": "R$ 704.938,50",
+          "cents": 70493850
+        },
+        "last_month_annex": "V",
+        "last_month_fator_r_pct": "27.38",
+        "operating_expenses": {
+          "brl": "R$ 177.194,60",
+          "cents": 17719460
+        },
+        "operating_margin_pct": "16.10",
+        "operating_result": {
+          "brl": "R$ 113.486,65",
+          "cents": 11348665
+        },
+        "simples_tax": {
+          "brl": "R$ 135.979,65",
+          "cents": 13597965
+        }
+      },
+      "start": "2026-01"
+    },
+    "tool": "simulate_scenario"
+  }
+]
