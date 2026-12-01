@@ -193,8 +193,9 @@ second year):
 | bank_fees | account_fees | Banco Horizonte | 189 | 1 | |
 
 **Variable expenses** (`is_recurring = false`):
-- `contractors/web_development`, vendor "Dev Sprint ME", R$ 4.500 on day 25 of each month of every
-  website project, allocated to the project's client.
+- `contractors/web_development`, vendor "Dev Sprint ME", 60% of the project's monthly fee (whole
+  reais) on day 25 of each month of every website project, allocated to the project's client.
+  Amounts differ per project, so overlapping projects never look like duplicate payments.
 - `office/supplies`: one per month, rng R$ 200–600 (whole reais), day rng 1–28, vendor from
   ["Papelaria Central", "Kalunga Express", "Mercado do Escritório"].
 - `travel/client_visit`: rng 0–2 per month, R$ 300–1.500 (whole reais), day rng 1–28, vendor
