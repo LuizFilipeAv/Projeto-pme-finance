@@ -220,7 +220,8 @@ def detect_anomalies(  # noqa: PLR0912, PLR0915
         )
         desc = (
             f"Negative margin client: {c.name} ({c.client_id}) margin "
-            f"{_format_brl_cents(c.margin.cents)} ({c.margin_pct if c.margin_pct is not None else 'n/a'}%)."
+            f"{_format_brl_cents(c.margin.cents)} "
+            f"({c.margin_pct if c.margin_pct is not None else 'n/a'}%)."
         )
         anomalies.append(
             Anomaly(
