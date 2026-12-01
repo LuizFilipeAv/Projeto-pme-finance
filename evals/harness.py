@@ -6,6 +6,8 @@ import hashlib
 import json
 import re
 import time
+from csv import writer
+from io import StringIO
 from pathlib import Path
 from typing import Any, Literal
 
@@ -82,10 +84,17 @@ def extract_answer_json(text: str) -> dict[str, Any] | None:
 
 
 def _csv(conn: duckdb.DuckDBPyConnection, title: str, sql: str) -> str:
-    return f"\n## {title}\n{conn.execute(sql).fetchdf().to_csv(index=False)}"
+    result = conn.execute(sql)
+    output = StringIO()
+    csv = writer(output, lineterminator="\n")
+    csv.writerow([column[0] for column in result.description])
+    csv.writerows(result.fetchall())
+    return f"\n## {title}\n{output.getvalue()}"
 
 
-def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -> tuple[str, bool]:
+def baseline_context(  # noqa: PLR0912
+    data_dir: Path, item: GoldenItem, max_tokens: int | None
+) -> tuple[str, bool]:
     header = (
         f"{BASELINE_SYSTEM}\nCompany: Ipê Studio Digital Ltda.; period: synthetic dataset; "
         f"money: integer cents.\n{ANSWER_RULES}"
@@ -108,10 +117,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
         ), False
     conn = duckdb.connect()
     for table in TABLES:
-        conn.execute(
-            f"CREATE VIEW {table} AS SELECT * FROM read_csv_auto(?)",
-            [str(data_dir / f"{table}.csv")],
-        )
+        source = str(data_dir / f"{table}.csv").replace("'", "''")
+        conn.execute(f"CREATE VIEW {table} AS SELECT * FROM read_csv_auto('{source}')")
     wanted = set(item.expected_tools)
     sections: list[str] = []
 
@@ -121,8 +128,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     if wanted & {"get_income_statement", "get_cash_flow", "compute_fator_r", "simulate_scenario"}:
         add(
             "revenue per month",
-            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month, "
-            "sum(amount_cents) revenue_cents FROM invoices GROUP BY 1 ORDER BY 1",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) AS month, "
+            "sum(amount_cents) AS revenue_cents FROM invoices GROUP BY 1 ORDER BY 1",
         )
     if wanted & {
         "get_income_statement",
@@ -133,8 +140,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     }:
         add(
             "expenses per month and category",
-            "SELECT substr(CAST(date AS VARCHAR),1,7) month, category, "
-            "sum(amount_cents) expense_cents FROM expenses GROUP BY 1,2 ORDER BY 1,2",
+            "SELECT substr(CAST(date AS VARCHAR),1,7) AS month, category, "
+            "sum(amount_cents) AS expense_cents FROM expenses GROUP BY 1,2 ORDER BY 1,2",
         )
     if wanted & {
         "get_income_statement",
@@ -146,18 +153,19 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
         add(
             "payroll per month",
             "SELECT month, sum(gross_salary_cents + employer_charges_cents + pro_labore_cents) "
-            "payroll_cents FROM payroll GROUP BY 1 ORDER BY 1",
+            "AS payroll_cents FROM payroll GROUP BY 1 ORDER BY 1",
         )
     if "get_margin_by_client" in wanted:
         add(
             "revenue per client and month",
-            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month, client_id, "
-            "sum(amount_cents) revenue_cents FROM invoices GROUP BY 1,2 ORDER BY 1,2",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) AS month, client_id, "
+            "sum(amount_cents) AS revenue_cents FROM invoices GROUP BY 1,2 ORDER BY 1,2",
         )
         add(
             "allocated expenses",
-            "SELECT substr(CAST(date AS VARCHAR),1,7) month, allocated_client_id client_id, "
-            "sum(amount_cents) expense_cents FROM expenses WHERE allocated_client_id IS NOT NULL "
+            "SELECT substr(CAST(date AS VARCHAR),1,7) AS month, allocated_client_id AS client_id, "
+            "sum(amount_cents) AS expense_cents FROM expenses "
+            "WHERE allocated_client_id IS NOT NULL "
             "GROUP BY 1,2 ORDER BY 1,2",
         )
     if "get_receivables_aging" in wanted:
@@ -174,9 +182,37 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
         )
     if wanted & {"get_cash_flow", "detect_anomalies"}:
         add("bank balance", "SELECT * FROM bank_balance ORDER BY date")
+    if "get_cash_flow" in wanted:
+        add(
+            "cash received per month",
+            "SELECT substr(CAST(paid_date AS VARCHAR), 1, 7) AS month, "
+            "sum(paid_amount_cents) AS cash_received_cents FROM invoices "
+            "WHERE paid_date IS NOT NULL "
+            "GROUP BY 1 ORDER BY 1",
+        )
+        add(
+            "recurring expenses per month",
+            "SELECT substr(CAST(date AS VARCHAR), 1, 7) AS month, category, "
+            "sum(amount_cents) AS expense_cents FROM expenses WHERE is_recurring GROUP BY 1, 2 "
+            "ORDER BY 1, 2",
+        )
+        add("opening balance", "SELECT * FROM bank_balance ORDER BY date LIMIT 1")
     if "compute_fator_r" in wanted:
         add("prior history", "SELECT * FROM prior_history ORDER BY month")
         sections.append(f"\n## tax tables\n{tax}\n## definitions\n{definitions}")
+    if "get_margin_by_client" in wanted:
+        add(
+            "payroll allocations",
+            "SELECT month, employee_id, gross_salary_cents + employer_charges_cents + "
+            "pro_labore_cents AS payroll_cents, monthly_hours, allocated_hours_by_client "
+            "FROM payroll ORDER BY 1, 2",
+        )
+    if "detect_anomalies" in wanted:
+        add(
+            "revenue per client",
+            "SELECT client_id, sum(amount_cents) AS revenue_cents "
+            "FROM invoices GROUP BY 1 ORDER BY 1",
+        )
     chosen = [header]
     truncated = False
     for section in sections:

@@ -7,7 +7,13 @@ import pytest
 from mcp.client import Client
 
 from evals.golden import load_golden
-from evals.harness import extract_answer_json, run_with_tools, tool_specs, user_prompt
+from evals.harness import (
+    baseline_context,
+    extract_answer_json,
+    run_with_tools,
+    tool_specs,
+    user_prompt,
+)
 from evals.llm.base import ChatResponse, Message, ToolCall, ToolSpec, Usage
 from pme_finance_mcp.server.app import build_server
 
@@ -83,3 +89,25 @@ def test_extract_answer_json_takes_the_last_valid_block() -> None:
     assert extract_answer_json(text) == {"x": 2}
     assert extract_answer_json("no block") is None
     assert extract_answer_json("```json\n{oops}\n```") is None
+
+
+def test_baseline_context_is_budgeted_and_has_fator_r_inputs(demo_dir: Path) -> None:
+    item = next(item for item in load_golden() if item.category == "fator_r")
+    context, truncated = baseline_context(demo_dir, item, 8_000)
+    assert len(context) <= 32_000
+    assert not truncated
+    assert "## prior history" in context
+    assert "## tax tables" in context
+    assert "## overdue invoices" not in context
+
+    tiny, was_truncated = baseline_context(demo_dir, item, 20)
+    assert was_truncated
+    assert len(tiny) < len(context)
+
+
+def test_baseline_context_is_full_for_gemini(demo_dir: Path) -> None:
+    item = load_golden()[0]
+    context, truncated = baseline_context(demo_dir, item, None)
+    assert not truncated
+    assert "## invoices.csv" in context
+    assert "## definitions" in context
