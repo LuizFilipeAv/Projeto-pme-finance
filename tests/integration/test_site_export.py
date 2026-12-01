@@ -1,5 +1,6 @@
 """The static site data follows docs/site-data.md and is deterministic."""
 
+import json
 from pathlib import Path
 
 import duckdb
@@ -10,6 +11,7 @@ from pme_finance_mcp.server.app import build_server
 from pme_finance_mcp.site_export import (
     COMPUTED_AT,
     export_analytics,
+    export_evals,
     export_server,
     write_site_data,
 )
@@ -83,6 +85,54 @@ async def test_server_payloads_follow_the_contract(demo_dir: Path) -> None:
         provenance = output["provenance"]
         assert isinstance(provenance, dict)
         assert provenance["computed_at"] == COMPUTED_AT
+
+
+def test_export_evals_without_reports_is_empty(tmp_path: Path) -> None:
+    assert export_evals(tmp_path) == {"status": "empty"}
+
+
+def test_export_evals_reads_the_latest_report_and_repeat_zero_traces(tmp_path: Path) -> None:
+    reports = tmp_path / "reports"
+    traces = tmp_path / "traces"
+    reports.mkdir()
+    traces.mkdir()
+    report = {"traces_file": "traces/fake.jsonl", "models": ["fake-model"]}
+    (reports / "20260101T000000Z.json").write_text(json.dumps(report), encoding="utf-8")
+    trace = {
+        "question_id": "q1",
+        "question": "What is the margin?",
+        "category": "clients",
+        "model": "fake-model",
+        "mode": "tools",
+        "repeat": 0,
+        "final_text": "x" * 5000,
+        "tool_calls": [{"name": "get_margin_by_client", "arguments": {"start": "2025-01"}}],
+        "numeric_correct": 2,
+        "numeric_total": 3,
+        "invented": ["R$ 1,00"],
+    }
+    repeat_one = {**trace, "repeat": 1, "final_text": "ignored"}
+    (traces / "fake.jsonl").write_text(
+        json.dumps(trace) + "\n" + json.dumps(repeat_one) + "\n", encoding="utf-8"
+    )
+
+    payload = export_evals(tmp_path)
+
+    assert payload["status"] == "ready"
+    assert payload["report"] == report
+    exported = payload["traces"]
+    assert isinstance(exported, list)
+    assert len(exported) == 1
+    entry = exported[0]
+    assert entry["question_id"] == "q1"
+    assert entry["question"] == "What is the margin?"
+    assert entry["category"] == "clients"
+    assert (entry["numeric_correct"], entry["numeric_total"]) == (2, 3)
+    assert entry["invented"] == ["R$ 1,00"]
+    assert entry["tool_calls"] == [
+        {"name": "get_margin_by_client", "arguments": {"start": "2025-01"}}
+    ]
+    assert len(entry["final_text"]) == 4000
 
 
 def test_write_site_data_is_deterministic(

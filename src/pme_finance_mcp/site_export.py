@@ -131,6 +131,94 @@ async def export_server(server: MCPServer) -> dict[str, object]:
     return {"catalog.json": catalog, "tool_examples.json": examples}
 
 
+def export_evals(evals_dir: Path) -> dict[str, object]:
+    """Export the newest eval report and its repeat-0 traces, or an honest empty state."""
+    reports = sorted((evals_dir / "reports").glob("*.json"))
+    if not reports:
+        return {"status": "empty"}
+
+    report_path = max(reports, key=lambda path: (path.stat().st_mtime, path.name))
+    report: object = json.loads(report_path.read_text(encoding="utf-8"))
+    report_payload = report if isinstance(report, dict) else {}
+    traces_path = _traces_path(evals_dir, report_payload)
+    traces = _load_traces(traces_path) if traces_path is not None else []
+    return {"status": "ready", "report": report_payload, "traces": traces}
+
+
+def _traces_path(evals_dir: Path, report: dict[str, object]) -> Path | None:
+    value = report.get("traces_file")
+    if isinstance(value, str) and value:
+        candidate = Path(value)
+        candidates = [candidate]
+        if not candidate.is_absolute():
+            candidates += [
+                evals_dir / candidate,
+                evals_dir.parent / candidate,
+                evals_dir / "traces" / candidate.name,
+            ]
+        for path in candidates:
+            if path.is_file():
+                return path
+    traces = sorted((evals_dir / "traces").glob("*.jsonl"))
+    if not traces:
+        return None
+    return max(traces, key=lambda path: (path.stat().st_mtime, path.name))
+
+
+def _load_traces(path: Path) -> list[dict[str, object]]:
+    selected: dict[tuple[str, str, str], dict[str, object]] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            raw: object = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(raw, dict) or _int(raw.get("repeat")) != 0:
+            continue
+        entry = _trace_entry(raw)
+        key = (str(entry["question_id"]), str(entry["model"]), str(entry["mode"]))
+        selected.setdefault(key, entry)
+    return [selected[key] for key in sorted(selected)]
+
+
+def _trace_entry(trace: dict[str, Any]) -> dict[str, object]:
+    tool_calls: list[dict[str, object]] = [
+        {
+            "name": str(call.get("name", "")),
+            "arguments": call.get("arguments") if isinstance(call.get("arguments"), dict) else {},
+        }
+        for call in trace.get("tool_calls", [])
+        if isinstance(call, dict)
+    ]
+    invented = trace.get("invented")
+    return {
+        "question_id": str(trace.get("question_id") or ""),
+        "question": str(trace.get("question") or ""),
+        "category": str(trace.get("category") or ""),
+        "model": str(trace.get("model") or ""),
+        "mode": str(trace.get("mode") or ""),
+        "final_text": str(trace.get("final_text") or "")[:4000],
+        "tool_calls": tool_calls,
+        "numeric_correct": _int(trace.get("numeric_correct")),
+        "numeric_total": _int(trace.get("numeric_total")),
+        "invented": invented if isinstance(invented, list) else [],
+    }
+
+
+def _int(value: object) -> int:
+    if isinstance(value, bool):
+        return int(value)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        try:
+            return int(value)
+        except ValueError:
+            return 0
+    return 0
+
+
 def _example_output(structured: dict[str, Any] | None) -> dict[str, object]:
     if structured is None:
         return {}
