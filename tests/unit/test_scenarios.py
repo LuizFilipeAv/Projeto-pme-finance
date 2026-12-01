@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, employee, expense, invoice
 
 from pme_finance_mcp.analytics.scenarios import CategoryCut, ScenarioChanges, simulate_scenario
 from pme_finance_mcp.data.schema import Client, PriorHistory
 from pme_finance_mcp.models import NotFoundError
+from tests.factories import balances, build_connection, employee, expense, invoice
 
 BASE_RESULT = 10_265_000
 

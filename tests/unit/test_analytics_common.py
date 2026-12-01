@@ -2,7 +2,6 @@ from datetime import date
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, expense, invoice, partner
 
 from pme_finance_mcp.analytics.common import (
     available_months,
@@ -13,6 +12,7 @@ from pme_finance_mcp.analytics.common import (
 )
 from pme_finance_mcp.data.schema import PriorHistory
 from pme_finance_mcp.models import PeriodOutOfRangeError
+from tests.factories import balances, build_connection, expense, invoice, partner
 
 
 @pytest.fixture

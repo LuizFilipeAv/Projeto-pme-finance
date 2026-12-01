@@ -3,10 +3,10 @@ from decimal import Decimal
 
 import duckdb
 import pytest
-from tests.factories import balances, build_connection, employee, expense, invoice
 
 from pme_finance_mcp.analytics.cashflow import cash_flow
 from pme_finance_mcp.models import PeriodOutOfRangeError
+from tests.factories import balances, build_connection, employee, expense, invoice
 
 
 @pytest.fixture

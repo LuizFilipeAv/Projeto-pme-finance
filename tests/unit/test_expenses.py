@@ -5,9 +5,8 @@ from __future__ import annotations
 from datetime import date
 from decimal import Decimal
 
-from tests.factories import balances, build_connection, expense
-
 from pme_finance_mcp.analytics.expenses import expense_breakdown, monthly_category_totals
+from tests.factories import balances, build_connection, expense
 
 
 def test_expense_breakdown_default_compare_to_and_categories() -> None:
