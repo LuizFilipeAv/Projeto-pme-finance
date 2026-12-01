@@ -4,14 +4,16 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
+import anyio
 import typer
 
 from pme_finance_mcp import __version__
-from pme_finance_mcp.config import resolve_data_dir
+from pme_finance_mcp.config import ensure_demo_data, resolve_data_dir
 from pme_finance_mcp.data.generator import generate as generate_dataset
 from pme_finance_mcp.data.generator import write_dataset
 from pme_finance_mcp.data.scenarios import build_ground_truth, validate, write_ground_truth
 from pme_finance_mcp.server.app import build_server
+from pme_finance_mcp.server.catalog import render_catalog
 from pme_finance_mcp.server.runtime import configure_logging
 
 DEFAULT_PERIOD = ("2025-01", 24)
@@ -75,6 +77,18 @@ def serve(
     except ValueError as exc:
         raise typer.BadParameter(str(exc)) from exc
     build_server(directory).run(transport.value)
+
+
+@app.command()
+def catalog(
+    out: Annotated[Path, typer.Option(help="Markdown file to write.")] = Path("docs/tools.md"),
+) -> None:
+    """Write the tool catalog rendered from the live server (demo dataset)."""
+    server = build_server(ensure_demo_data())
+    text = anyio.run(render_catalog, server)
+    with out.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(text)
+    typer.echo(f"Wrote {out}.")
 
 
 if __name__ == "__main__":
