@@ -1,0 +1,30 @@
+# Free-tier limits seen in Google AI Studio on 2026-12. Check your own project's
+# rate-limit page before running evals; limits can differ by account and change.
+ollama:
+  model: "qwen3:4b"
+  base_url: "http://localhost:11434"
+  timeout_s: 900
+  num_ctx: 16384
+  keep_alive: "10m"
+  rpm: null
+  rpd: null
+  estimate_price_as: "claude-haiku-5-5"
+  baseline_context_tokens: 8000
+
+gemini:
+  model: "gemini-3.5-flash-lite"
+  timeout_s: 120
+  rpm: 15
+  rpd: 500
+  estimate_price_as: "claude-haiku-5-5"
+  baseline_context_tokens: null
+
+anthropic:
+  enabled: false
+  model: "claude-haiku-5-5"
+  timeout_s: 120
+
+openai:
+  enabled: false
+  model: ""
+  timeout_s: 120
