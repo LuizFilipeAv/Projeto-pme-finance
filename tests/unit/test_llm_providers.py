@@ -8,7 +8,15 @@ from typing import Any
 import httpx
 import pytest
 
-from evals.llm.base import Message, ProviderUnavailableError, ToolCall, ToolSpec
+from evals.llm.base import (
+    Message,
+    ProviderError,
+    ProviderUnavailableError,
+    RateLimitedError,
+    ToolCall,
+    ToolSpec,
+)
+from evals.llm.gemini import GeminiProvider, to_gemini_schema
 from evals.llm.ollama import OllamaProvider
 
 SCHEMA = {
@@ -22,6 +30,75 @@ SCHEMA = {
         },
     },
     "required": ["start", "end"],
+}
+
+MCP_SCHEMA = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$defs": {
+        "Change": {
+            "type": "object",
+            "title": "Change",
+            "properties": {
+                "category": {"type": "string", "description": "Category."},
+                "pct": {
+                    "anyOf": [{"type": "number"}, {"type": "null"}],
+                    "description": "Percent.",
+                    "default": None,
+                },
+            },
+            "required": ["category"],
+            "additionalProperties": False,
+        }
+    },
+    "type": "object",
+    "title": "simulate_scenario input",
+    "properties": {
+        "start": {"type": "string", "description": "Start month."},
+        "since": {"type": "string", "format": "date-time", "description": "When."},
+        "uri": {"type": "string", "format": "uri", "description": "Ignored format."},
+        "changes": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/Change"},
+            "description": "Changes.",
+        },
+        "price_change_pct": {
+            "anyOf": [{"type": "number"}, {"type": "null"}],
+            "description": "Percent.",
+        },
+    },
+    "required": ["start"],
+    "additionalProperties": False,
+}
+
+GEMINI_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "start": {"type": "string", "description": "Start month."},
+        "since": {"type": "string", "description": "When.", "format": "date-time"},
+        "uri": {"type": "string", "description": "Ignored format."},
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string", "description": "Category."},
+                    "pct": {
+                        "type": "number",
+                        "description": "Percent.",
+                        "nullable": True,
+                    },
+                },
+                "required": ["category"],
+            },
+            "description": "Changes.",
+        },
+        "price_change_pct": {
+            "type": "number",
+            "description": "Percent.",
+            "nullable": True,
+        },
+    },
+    "required": ["start"],
 }
 
 
@@ -178,3 +255,167 @@ async def test_ollama_down_explains_how_to_start_it() -> None:
     assert "http://localhost:11434" in message
     assert "ollama serve" in message
     assert "ollama pull qwen3:4b" in message
+
+
+def test_to_gemini_schema_inlines_refs_and_drops_unsupported_keys() -> None:
+    assert to_gemini_schema(MCP_SCHEMA) == GEMINI_SCHEMA
+
+
+def test_to_gemini_schema_rejects_unsupported_unions() -> None:
+    schema = {"type": "object", "anyOf": [{"type": "string"}, {"type": "number"}]}
+    with pytest.raises(ProviderError, match="anyOf"):
+        to_gemini_schema(schema)
+
+
+@pytest.mark.anyio
+async def test_gemini_request_mapping_key_header_and_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/v1beta/models/gemini-3.5-flash-lite:generateContent"
+        assert request.headers["x-goog-api-key"] == "test-key"
+        assert "test-key" not in str(request.url)
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [
+                                {"text": "Done."},
+                                {
+                                    "functionCall": {
+                                        "id": "fc-1",
+                                        "name": "get_cash_flow",
+                                        "args": {"start": "2026-01"},
+                                    }
+                                },
+                            ],
+                        },
+                        "finishReason": "STOP",
+                    }
+                ],
+                "usageMetadata": {"promptTokenCount": 900, "candidatesTokenCount": 30},
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    messages = [
+        Message(role="system", content="rules"),
+        Message(role="user", content="q?"),
+        Message(
+            role="assistant",
+            content="",
+            tool_calls=[ToolCall(id="fc-0", name="get_dre", arguments={"month": "2026-01"})],
+        ),
+        Message(role="tool", content='{"revenue":12345}', name="get_dre", tool_call_id="fc-0"),
+    ]
+    tools = [
+        ToolSpec(name="simulate_scenario", description="What-if simulation.", parameters=MCP_SCHEMA)
+    ]
+
+    response = await provider.chat(messages, tools, max_tokens=777)
+    await client.aclose()
+
+    assert bodies == [
+        {
+            "contents": [
+                {"role": "user", "parts": [{"text": "q?"}]},
+                {
+                    "role": "model",
+                    "parts": [
+                        {
+                            "functionCall": {
+                                "name": "get_dre",
+                                "args": {"month": "2026-01"},
+                                "id": "fc-0",
+                            }
+                        }
+                    ],
+                },
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "functionResponse": {
+                                "name": "get_dre",
+                                "response": {"output": '{"revenue":12345}'},
+                                "id": "fc-0",
+                            }
+                        }
+                    ],
+                },
+            ],
+            "generationConfig": {"maxOutputTokens": 777, "temperature": 0},
+            "systemInstruction": {"parts": [{"text": "rules"}]},
+            "tools": [
+                {
+                    "functionDeclarations": [
+                        {
+                            "name": "simulate_scenario",
+                            "description": "What-if simulation.",
+                            "parameters": GEMINI_SCHEMA,
+                        }
+                    ]
+                }
+            ],
+        }
+    ]
+    assert response.text == "Done."
+    assert response.stop == "tool_calls"
+    assert (response.usage.input_tokens, response.usage.output_tokens) == (900, 30)
+    assert response.tool_calls == [
+        ToolCall(
+            id="fc-1",
+            name="get_cash_flow",
+            arguments={"start": "2026-01"},
+        )
+    ]
+    assert response.latency_s >= 0
+
+
+@pytest.mark.anyio
+async def test_gemini_429_reports_retry_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "code": 429,
+                    "message": "Quota exceeded",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "details": [{"@type": "google.rpc.RetryInfo", "retryDelay": "12s"}],
+                }
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    with pytest.raises(RateLimitedError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
+
+    assert raised.value.retry_after_s == 12.0
+
+
+@pytest.mark.anyio
+async def test_gemini_without_key_explains_how_to_set_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    provider = GeminiProvider()
+    with pytest.raises(ProviderUnavailableError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+
+    message = str(raised.value)
+    assert "GEMINI_API_KEY" in message
+    assert "Google AI Studio" in message
