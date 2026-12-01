@@ -74,7 +74,7 @@ _EQUIPMENT_VENDOR = "TecnoMaster Equipamentos"
 _DAS_VENDOR = "Receita Federal - DAS"
 _DISTRIBUTION_VENDOR = "Sócios - distribuição de lucros"
 _JITTER_SCALE = Decimal(10000)
-_DEV_SPRINT_SHARE = Decimal("0.6")
+_DEV_SPRINT_SHARE = Decimal("0.3")
 
 
 @dataclass(frozen=True, slots=True)
