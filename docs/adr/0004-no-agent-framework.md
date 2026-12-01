@@ -17,14 +17,17 @@ each run costs, so the abstraction choice is part of the evidence.
 
 ## Decision
 
-- The tool-use loop is written directly against the `anthropic` Python SDK. Tools are discovered and
-  invoked through the official `mcp` Python SDK client over stdio.
+- The tool-use loop is written directly against a thin provider interface (`evals/llm/`: one `chat`
+  call with messages and tool specs). Providers are plain HTTP adapters: Ollama (default, a local 4B
+  model, free) and the Gemini free tier; Anthropic and OpenAI are optional and off by default, so the
+  project runs at zero cost. Tools are discovered and invoked through the official `mcp` Python SDK
+  client.
 - Every message appended to the conversation is built explicitly, so the context at each step is the
   one the trace records.
-- Token usage is read from the `usage` field of each API response. Cost is computed from a price table
-  kept in the repository.
-- Traces are written as JSONL, one record per model call and per tool call. The optional Langfuse
-  export is an adapter over these records, not a dependency of the loop.
+- Token usage is read from each provider response. Real cost is zero; an "estimated cost if paid" is
+  computed from a price table kept in the repository.
+- Traces are written as JSONL, one record per question. The optional self-hosted Langfuse export
+  would be an adapter over these records, not a dependency of the loop.
 
 ## Consequences
 
