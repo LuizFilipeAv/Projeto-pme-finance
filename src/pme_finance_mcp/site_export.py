@@ -7,6 +7,8 @@ from pathlib import Path
 from typing import Any
 
 import duckdb
+from mcp.client import Client
+from mcp.server.mcpserver import MCPServer
 
 from pme_finance_mcp.analytics.anomalies import detect_anomalies
 from pme_finance_mcp.analytics.cashflow import cash_flow
@@ -18,6 +20,22 @@ from pme_finance_mcp.analytics.receivables import receivables_aging
 from pme_finance_mcp.data.loader import Metadata
 
 DISCLAIMER = "Fictitious company with synthetic data. Educational, not tax advice."
+COMPUTED_AT = "2026-01-01T00:00:00+00:00"
+
+TOOL_EXAMPLES: tuple[tuple[str, dict[str, object]], ...] = (
+    ("list_available_periods", {}),
+    ("get_income_statement", {"start": "2026-01", "end": "2026-03"}),
+    ("get_cash_flow", {"start": "2026-01", "end": "2026-03"}),
+    (
+        "get_margin_by_client",
+        {"start": "2025-01", "end": "2026-12", "top_n": 3},
+    ),
+    ("get_receivables_aging", {}),
+    ("get_expense_breakdown", {"period": "2026-05"}),
+    ("detect_anomalies", {"start": "2026-01", "end": "2026-06"}),
+    ("compute_fator_r", {"reference_month": "2026-07"}),
+    ("simulate_scenario", {"start": "2026-01", "end": "2026-06", "price_change_pct": "5"}),
+)
 
 
 def _dump(model: Any) -> dict[str, object]:
@@ -54,6 +72,73 @@ def export_analytics(conn: duckdb.DuckDBPyConnection, metadata: Metadata) -> dic
         "fator_r.json": _dump(fator_r_report(conn, last_month)),
         "anomalies.json": _dump(detect_anomalies(conn, first_month, last_month, "medium")),
     }
+
+
+async def export_server(server: MCPServer) -> dict[str, object]:
+    """Export the live catalog and one real call per tool, with a fixed timestamp."""
+    async with Client(server) as client:
+        tools = (await client.list_tools()).tools
+        resources = (await client.list_resources()).resources
+        prompts = (await client.list_prompts()).prompts
+        examples = [
+            {
+                "tool": name,
+                "arguments": arguments,
+                "output": _example_output(
+                    (await client.call_tool(name, arguments)).structured_content
+                ),
+            }
+            for name, arguments in TOOL_EXAMPLES
+        ]
+
+    catalog = {
+        "tools": [
+            {
+                "name": tool.name,
+                "title": tool.title,
+                "description": tool.description,
+                "input_schema": tool.input_schema,
+                "output_schema": tool.output_schema,
+                "read_only": tool.annotations is not None and bool(tool.annotations.read_only_hint),
+            }
+            for tool in tools
+        ],
+        "resources": [
+            {
+                "uri": str(resource.uri),
+                "name": resource.name,
+                "mime_type": resource.mime_type,
+                "description": resource.description,
+            }
+            for resource in resources
+        ],
+        "prompts": [
+            {
+                "name": prompt.name,
+                "description": prompt.description,
+                "arguments": [
+                    {
+                        "name": argument.name,
+                        "description": argument.description,
+                        "required": bool(argument.required),
+                    }
+                    for argument in (prompt.arguments or [])
+                ],
+            }
+            for prompt in prompts
+        ],
+    }
+    return {"catalog.json": catalog, "tool_examples.json": examples}
+
+
+def _example_output(structured: dict[str, Any] | None) -> dict[str, object]:
+    if structured is None:
+        return {}
+    output: dict[str, object] = json.loads(json.dumps(structured))
+    provenance = output.get("provenance")
+    if isinstance(provenance, dict):
+        provenance["computed_at"] = COMPUTED_AT
+    return output
 
 
 def write_site_data(out: Path, payloads: dict[str, object]) -> None:

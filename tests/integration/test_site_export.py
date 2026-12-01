@@ -6,7 +6,13 @@ import duckdb
 import pytest
 
 from pme_finance_mcp.data.loader import load_metadata
-from pme_finance_mcp.site_export import export_analytics, write_site_data
+from pme_finance_mcp.server.app import build_server
+from pme_finance_mcp.site_export import (
+    COMPUTED_AT,
+    export_analytics,
+    export_server,
+    write_site_data,
+)
 
 
 @pytest.fixture
@@ -55,6 +61,28 @@ def test_analytics_payloads_follow_the_contract(
     for name, payload in payloads.items():
         assert isinstance(payload, dict), name
         assert "provenance" not in payload, name
+
+
+@pytest.mark.anyio
+async def test_server_payloads_follow_the_contract(demo_dir: Path) -> None:
+    payloads = await export_server(build_server(demo_dir))
+
+    catalog = payloads["catalog.json"]
+    assert isinstance(catalog, dict)
+    assert len(catalog["tools"]) == 9
+    assert len(catalog["resources"]) == 3
+    assert len(catalog["prompts"]) == 2
+
+    examples = payloads["tool_examples.json"]
+    assert isinstance(examples, list)
+    assert len(examples) == 9
+    for example in examples:
+        assert set(example) == {"tool", "arguments", "output"}
+        output = example["output"]
+        assert isinstance(output, dict)
+        provenance = output["provenance"]
+        assert isinstance(provenance, dict)
+        assert provenance["computed_at"] == COMPUTED_AT
 
 
 def test_write_site_data_is_deterministic(
