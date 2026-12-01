@@ -63,7 +63,7 @@ async def mcp(demo_dir: Path) -> AsyncIterator[Client]:
 async def test_loop_runs_tools_and_records_usage(mcp: Client) -> None:
     item = next(i for i in load_golden() if i.category == "fator_r")
     answer = '{"month": "2026-07", "tax_difference_brl": -6393.68}'
-    final = f'Mudou em julho de 2026.\n```json\n{answer}\n```'
+    final = f"Mudou em julho de 2026.\n```json\n{answer}\n```"
     fake = FakeAnthropic(
         [
             message(

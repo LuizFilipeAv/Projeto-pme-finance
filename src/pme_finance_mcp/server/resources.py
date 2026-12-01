@@ -119,8 +119,8 @@ GLOSSARY = """\
   means the lower-rate Anexo III; a lower Fator R means Anexo V.
 - **Fator R (Fator R)**: payroll in the last 12 months divided by revenue in the same window.
   At 28% or above the company uses Anexo III; below 28% it uses Anexo V.
-- **RBT12 (receita bruta dos últimos 12 meses)**: receita bruta total dos últimos 12 meses; gross revenue of the 12 months
-  before the month being analysed.
+- **RBT12 (receita bruta dos últimos 12 meses)**: gross revenue of the 12 months before the
+  month being analysed.
 - **Effective rate (alíquota efetiva)**: (RBT12 x nominal rate of the band - deduction of the
   band) / RBT12. It is the share of the month's gross revenue paid as Simples tax.
 - **Pro-labore (pro-labore)**: the monthly salary partners withdraw from the company. It counts as
