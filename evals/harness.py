@@ -23,9 +23,16 @@ from pme_finance_mcp.server.app import INSTRUCTIONS
 Mode = Literal["tools", "baseline"]
 MAX_TURNS = 12
 HARNESS_VERSION = "2"
-ANSWER_RULES = "Answer in Brazilian Portuguese, concisely. End with a fenced ```json block with exactly the requested keys. Money is reais with a dot decimal separator; percentages are percent units; months are YYYY-MM. If data is insufficient, return {}."
+ANSWER_RULES = (
+    "Answer in Brazilian Portuguese, concisely. End with a fenced ```json block with exactly "
+    "the requested keys. Money is reais with a dot decimal separator; percentages are percent "
+    "units; months are YYYY-MM. If data is insufficient, return {}."
+)
 TOOLS_SYSTEM = INSTRUCTIONS + "\n" + ANSWER_RULES
-BASELINE_SYSTEM = "You are a financial analyst for a fictitious Brazilian digital agency. Raw data below uses integer cents; months are YYYY-MM. Answer only from this context."
+BASELINE_SYSTEM = (
+    "You are a financial analyst for a fictitious Brazilian digital agency. Raw data below uses "
+    "integer cents; months are YYYY-MM. Answer only from this context."
+)
 
 
 class ToolCall(BaseModel):
@@ -79,7 +86,10 @@ def _csv(conn: duckdb.DuckDBPyConnection, title: str, sql: str) -> str:
 
 
 def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -> tuple[str, bool]:
-    header = f"{BASELINE_SYSTEM}\nCompany: Ipê Studio Digital Ltda.; period: synthetic dataset; money: integer cents.\n{ANSWER_RULES}"
+    header = (
+        f"{BASELINE_SYSTEM}\nCompany: Ipê Studio Digital Ltda.; period: synthetic dataset; "
+        f"money: integer cents.\n{ANSWER_RULES}"
+    )
     tax = (Path(__file__).parents[1] / "src/pme_finance_mcp/tax/tables_2026.json").read_text(
         "utf-8"
     )
@@ -89,8 +99,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
             f"\n## {t}.csv\n{(data_dir / f'{t}.csv').read_text('utf-8')}" for t in TABLES
         ]
         return "\n".join(
-            parts
-            + [
+            [
+                *parts,
                 f"\n## metadata\n{(data_dir / 'metadata.json').read_text('utf-8')}",
                 f"\n## tax tables\n{tax}",
                 f"\n## definitions\n{definitions}",
@@ -111,7 +121,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     if wanted & {"get_income_statement", "get_cash_flow", "compute_fator_r", "simulate_scenario"}:
         add(
             "revenue per month",
-            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month,sum(amount_cents) revenue_cents FROM invoices GROUP BY 1 ORDER BY 1",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month, "
+            "sum(amount_cents) revenue_cents FROM invoices GROUP BY 1 ORDER BY 1",
         )
     if wanted & {
         "get_income_statement",
@@ -122,7 +133,8 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     }:
         add(
             "expenses per month and category",
-            "SELECT substr(CAST(date AS VARCHAR),1,7) month,category,sum(amount_cents) expense_cents FROM expenses GROUP BY 1,2 ORDER BY 1,2",
+            "SELECT substr(CAST(date AS VARCHAR),1,7) month, category, "
+            "sum(amount_cents) expense_cents FROM expenses GROUP BY 1,2 ORDER BY 1,2",
         )
     if wanted & {
         "get_income_statement",
@@ -133,26 +145,32 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     }:
         add(
             "payroll per month",
-            "SELECT month,sum(gross_salary_cents+employer_charges_cents+pro_labore_cents) payroll_cents FROM payroll GROUP BY 1 ORDER BY 1",
+            "SELECT month, sum(gross_salary_cents + employer_charges_cents + pro_labore_cents) "
+            "payroll_cents FROM payroll GROUP BY 1 ORDER BY 1",
         )
     if "get_margin_by_client" in wanted:
         add(
             "revenue per client and month",
-            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month,client_id,sum(amount_cents) revenue_cents FROM invoices GROUP BY 1,2 ORDER BY 1,2",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month, client_id, "
+            "sum(amount_cents) revenue_cents FROM invoices GROUP BY 1,2 ORDER BY 1,2",
         )
         add(
             "allocated expenses",
-            "SELECT substr(CAST(date AS VARCHAR),1,7) month,allocated_client_id client_id,sum(amount_cents) expense_cents FROM expenses WHERE allocated_client_id IS NOT NULL GROUP BY 1,2 ORDER BY 1,2",
+            "SELECT substr(CAST(date AS VARCHAR),1,7) month, allocated_client_id client_id, "
+            "sum(amount_cents) expense_cents FROM expenses WHERE allocated_client_id IS NOT NULL "
+            "GROUP BY 1,2 ORDER BY 1,2",
         )
     if "get_receivables_aging" in wanted:
         add(
             "overdue invoices",
-            "SELECT invoice_id,client_id,issue_date,due_date,paid_date,amount_cents FROM invoices WHERE paid_date IS NULL OR paid_date > due_date ORDER BY due_date",
+            "SELECT invoice_id, client_id, issue_date, due_date, paid_date, amount_cents "
+            "FROM invoices WHERE paid_date IS NULL OR paid_date > due_date ORDER BY due_date",
         )
     if "detect_anomalies" in wanted:
         add(
             "non-recurring expenses",
-            "SELECT date,vendor,category,amount_cents FROM expenses WHERE NOT is_recurring ORDER BY date",
+            "SELECT date, vendor, category, amount_cents FROM expenses "
+            "WHERE NOT is_recurring ORDER BY date",
         )
     if wanted & {"get_cash_flow", "detect_anomalies"}:
         add("bank balance", "SELECT * FROM bank_balance ORDER BY date")
@@ -169,8 +187,13 @@ def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -
     return "\n".join(chosen), truncated
 
 
-def cache_key(
-    item: GoldenItem, provider: str, model: str, mode: Mode, repeat: int, version: str
+def cache_key(  # noqa: PLR0917
+    item: GoldenItem,
+    provider: str,
+    model: str,
+    mode: Mode,
+    repeat: int,
+    version: str,
 ) -> str:
     return hashlib.sha256(
         json.dumps(
