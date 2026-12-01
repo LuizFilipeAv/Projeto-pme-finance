@@ -18,3 +18,4 @@ htmlcov/
 evals/.cache/
 evals/traces/
 .claude/
+.opencode/
