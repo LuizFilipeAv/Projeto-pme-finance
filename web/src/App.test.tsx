@@ -5,6 +5,6 @@ import App from './App';
 describe('App', () => {
   it('renders the wordmark', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'pme-finance-mcp' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'pme-finance-mcp' })).toBeTruthy();
   });
 });
