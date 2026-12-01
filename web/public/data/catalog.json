@@ -1,0 +1,2236 @@
+{
+  "prompts": [
+    {
+      "arguments": [
+        {
+          "description": "Month to review, in YYYY-MM format, e.g. 2026-03.",
+          "name": "month",
+          "required": true
+        }
+      ],
+      "description": "Month-end close review: DRE, cash, anomalies and Fator R, then an executive summary.",
+      "name": "monthly_close_review"
+    },
+    {
+      "arguments": [
+        {
+          "description": "Client id in the form C01 to C99, e.g. C07.",
+          "name": "client_id",
+          "required": true
+        }
+      ],
+      "description": "Client health check: margin, overdue invoices, revenue share and a recommendation.",
+      "name": "client_health_check"
+    }
+  ],
+  "resources": [
+    {
+      "description": "Fictitious company, tax regime, available months and dataset version.",
+      "mime_type": "application/json",
+      "name": "profile",
+      "uri": "company://profile"
+    },
+    {
+      "description": "Tables, columns and metric definitions used by the tools.",
+      "mime_type": "text/markdown",
+      "name": "data_dictionary",
+      "uri": "company://data-dictionary"
+    },
+    {
+      "description": "Plain-language definitions of accounting and Simples Nacional terms.",
+      "mime_type": "text/markdown",
+      "name": "glossary",
+      "uri": "company://glossary"
+    }
+  ],
+  "tools": [
+    {
+      "description": "List the months covered by the data, the client ids and the expense categories.\n\n        Use it first when you do not know which months exist or need a client_id or category\n        for another tool. It returns no financial figures.\n        ",
+      "input_schema": {
+        "properties": {},
+        "title": "list_available_periodsArguments",
+        "type": "object"
+      },
+      "name": "list_available_periods",
+      "output_schema": {
+        "$defs": {
+          "ClientRef": {
+            "properties": {
+              "client_id": {
+                "title": "Client Id",
+                "type": "string"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "segment": {
+                "title": "Segment",
+                "type": "string"
+              },
+              "status": {
+                "title": "Status",
+                "type": "string"
+              }
+            },
+            "required": [
+              "client_id",
+              "name",
+              "segment",
+              "status"
+            ],
+            "title": "ClientRef",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "clients": {
+            "description": "Client ids accepted by other tools.",
+            "items": {
+              "$ref": "#/$defs/ClientRef"
+            },
+            "title": "Clients",
+            "type": "array"
+          },
+          "expense_categories": {
+            "description": "Operating expense categories.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Expense Categories",
+            "type": "array"
+          },
+          "first_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First month with data (YYYY-MM).",
+            "title": "First Month"
+          },
+          "last_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last month with data (YYYY-MM).",
+            "title": "Last Month"
+          },
+          "months": {
+            "description": "Every month with data, ascending.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          }
+        },
+        "required": [
+          "first_month",
+          "last_month",
+          "months",
+          "clients",
+          "expense_categories"
+        ],
+        "title": "AvailablePeriods",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Income statement (DRE) on accrual basis: gross revenue, Simples Nacional tax, net\n        revenue, cost of services (payroll + contractors), operating expenses by category,\n        operating result and margin %.\n\n        Use for revenue, profit, margin or cost questions about a month or a range. Do not use\n        for cash in the bank (use get_cash_flow) or for one client (use get_margin_by_client).\n        ",
+      "input_schema": {
+        "properties": {
+          "end": {
+            "description": "Last month of the range, YYYY-MM (inclusive).",
+            "title": "End",
+            "type": "string"
+          },
+          "group_by": {
+            "default": "total",
+            "description": "'total' for one row for the range, 'month' for one row per month.",
+            "enum": [
+              "month",
+              "total"
+            ],
+            "title": "Group By",
+            "type": "string"
+          },
+          "start": {
+            "description": "First month of the range, YYYY-MM (inclusive).",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "get_income_statementArguments",
+        "type": "object"
+      },
+      "name": "get_income_statement",
+      "output_schema": {
+        "$defs": {
+          "IncomeStatementRow": {
+            "description": "One month of the income statement, or a single row totalling the whole range.",
+            "properties": {
+              "annex": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Simples Nacional annex in force in the month ('III' or 'V'); None for the total row.",
+                "title": "Annex"
+              },
+              "cost_of_services": {
+                "$ref": "#/$defs/Money",
+                "description": "Direct cost of services: payroll cost plus contractor expenses, in cents and BRL."
+              },
+              "gross_revenue": {
+                "$ref": "#/$defs/Money",
+                "description": "Accrual gross revenue: all invoices issued in the period, in cents and BRL."
+              },
+              "net_revenue": {
+                "$ref": "#/$defs/Money",
+                "description": "Gross revenue minus Simples tax (net revenue), in cents and BRL."
+              },
+              "operating_expenses": {
+                "$ref": "#/$defs/Money",
+                "description": "Total operating expenses, excluding contractors, Simples tax and profit distributions, in cents and BRL."
+              },
+              "operating_expenses_by_category": {
+                "additionalProperties": {
+                  "$ref": "#/$defs/Money"
+                },
+                "description": "Operating expenses by category, sorted by category name; contractor costs are reported in cost_of_services.",
+                "title": "Operating Expenses By Category",
+                "type": "object"
+              },
+              "operating_margin_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Operating result as a percentage of gross revenue, with 2 places rounded half-even; None when gross revenue is zero.",
+                "title": "Operating Margin Pct"
+              },
+              "operating_result": {
+                "$ref": "#/$defs/Money",
+                "description": "Net revenue minus cost of services and operating expenses; negative means a loss."
+              },
+              "period": {
+                "description": "Month in YYYY-MM format, or 'total' when the whole range is aggregated.",
+                "title": "Period",
+                "type": "string"
+              },
+              "simples_tax": {
+                "$ref": "#/$defs/Money",
+                "description": "Simples Nacional tax assessed on the period revenue, in cents and BRL."
+              }
+            },
+            "required": [
+              "period",
+              "gross_revenue",
+              "simples_tax",
+              "net_revenue",
+              "cost_of_services",
+              "operating_expenses",
+              "operating_expenses_by_category",
+              "operating_result",
+              "operating_margin_pct",
+              "annex"
+            ],
+            "title": "IncomeStatementRow",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "description": "Income statement for an inclusive range of months.",
+        "properties": {
+          "end": {
+            "description": "Last month of the range, in YYYY-MM format.",
+            "title": "End",
+            "type": "string"
+          },
+          "group_by": {
+            "description": "Whether rows are broken down by month or aggregated into one total row.",
+            "enum": [
+              "month",
+              "total"
+            ],
+            "title": "Group By",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "rows": {
+            "description": "Income statement rows in ascending month order, or the single total row.",
+            "items": {
+              "$ref": "#/$defs/IncomeStatementRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "start": {
+            "description": "First month of the range, in YYYY-MM format.",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "group_by",
+          "rows"
+        ],
+        "title": "IncomeStatement",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Monthly cash flow: opening balance, cash received, payments (payroll, operating, taxes,\n        partner distributions), closing bank balance and runway in months (closing balance /\n        mean fixed monthly cost of the last 3 months). Lists months with runway below 1.\n\n        Use for cash, bank balance, liquidity or runway questions. Revenue/profit questions\n        belong to get_income_statement (cash and accrual differ).\n        ",
+      "input_schema": {
+        "properties": {
+          "end": {
+            "description": "Last month of the range, YYYY-MM (inclusive).",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "description": "First month of the range, YYYY-MM (inclusive).",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "get_cash_flowArguments",
+        "type": "object"
+      },
+      "name": "get_cash_flow",
+      "output_schema": {
+        "$defs": {
+          "CashFlowMonth": {
+            "description": "Cash movements and runway of one month.",
+            "properties": {
+              "closing_balance": {
+                "$ref": "#/$defs/Money",
+                "description": "Bank balance at the end of the month, from bank_balance, in cents and BRL."
+              },
+              "distribution_outflow": {
+                "$ref": "#/$defs/Money",
+                "description": "Partner profit distributions paid in the month, in cents and BRL."
+              },
+              "fixed_cost_avg_3m": {
+                "$ref": "#/$defs/Money",
+                "description": "Mean fixed monthly cost of this month and the two previous months present in the data, rounded half-even to the cent; payroll plus recurring expenses."
+              },
+              "inflows": {
+                "$ref": "#/$defs/Money",
+                "description": "Invoice payments received in the month, in cents and BRL."
+              },
+              "month": {
+                "description": "Month in YYYY-MM format.",
+                "title": "Month",
+                "type": "string"
+              },
+              "net_flow": {
+                "$ref": "#/$defs/Money",
+                "description": "Inflows minus total outflows; negative means cash was consumed."
+              },
+              "opening_balance": {
+                "$ref": "#/$defs/Money",
+                "description": "Bank balance at the start of the month, in cents and BRL."
+              },
+              "operating_outflow": {
+                "$ref": "#/$defs/Money",
+                "description": "Operating expenses paid in the month; excludes Simples taxes and partner profit distributions, in cents and BRL."
+              },
+              "payroll_outflow": {
+                "$ref": "#/$defs/Money",
+                "description": "Payroll paid in the month (salaries, charges and pro-labore), in cents and BRL."
+              },
+              "runway_months": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Closing balance divided by the 3-month mean fixed cost, with 2 places rounded half-even; None when the mean fixed cost is zero (unlimited runway).",
+                "title": "Runway Months"
+              },
+              "tax_outflow": {
+                "$ref": "#/$defs/Money",
+                "description": "Simples Nacional tax payments in the month, in cents and BRL."
+              },
+              "total_outflows": {
+                "$ref": "#/$defs/Money",
+                "description": "Payroll, operating, tax and distribution outflows combined, in cents and BRL."
+              }
+            },
+            "required": [
+              "month",
+              "opening_balance",
+              "inflows",
+              "payroll_outflow",
+              "operating_outflow",
+              "tax_outflow",
+              "distribution_outflow",
+              "total_outflows",
+              "net_flow",
+              "closing_balance",
+              "fixed_cost_avg_3m",
+              "runway_months"
+            ],
+            "title": "CashFlowMonth",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "description": "Cash flow summary over an inclusive range of months.",
+        "properties": {
+          "end": {
+            "description": "Last month of the range, in YYYY-MM format.",
+            "title": "End",
+            "type": "string"
+          },
+          "lowest_runway_month": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Month with the smallest computable runway, or None when none is computable.",
+            "title": "Lowest Runway Month"
+          },
+          "months": {
+            "description": "Monthly cash flow rows in ascending month order.",
+            "items": {
+              "$ref": "#/$defs/CashFlowMonth"
+            },
+            "title": "Months",
+            "type": "array"
+          },
+          "months_below_one_month_runway": {
+            "description": "Months whose runway is below one month, in ascending order; months with no computable runway are excluded.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Months Below One Month Runway",
+            "type": "array"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "start": {
+            "description": "First month of the range, in YYYY-MM format.",
+            "title": "Start",
+            "type": "string"
+          },
+          "total_inflows": {
+            "$ref": "#/$defs/Money",
+            "description": "Sum of invoice payments received in the range, in cents and BRL."
+          },
+          "total_outflows": {
+            "$ref": "#/$defs/Money",
+            "description": "Sum of all cash outflows in the range, in cents and BRL."
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "months",
+          "total_inflows",
+          "total_outflows",
+          "lowest_runway_month",
+          "months_below_one_month_runway"
+        ],
+        "title": "CashFlow",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Profitability per client: revenue, allocated cost (team hours x cost per hour +\n        expenses allocated to the client), margin in R$ and %, and share of total revenue.\n        Also flags revenue concentration (one client above 30%) and lists every client with a\n        negative margin even when top_n truncates the table.\n\n        Use for \"which client is (un)profitable\", \"client dependency\" or \"concentration\" questions.\n        Margins are before Simples tax.\n        ",
+      "input_schema": {
+        "properties": {
+          "end": {
+            "description": "Last month of the range, YYYY-MM (inclusive).",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "description": "First month of the range, YYYY-MM (inclusive).",
+            "title": "Start",
+            "type": "string"
+          },
+          "top_n": {
+            "default": 10,
+            "description": "How many clients to list, by revenue.",
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Top N",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "get_margin_by_clientArguments",
+        "type": "object"
+      },
+      "name": "get_margin_by_client",
+      "output_schema": {
+        "$defs": {
+          "ClientMargin": {
+            "description": "Allocated revenue and cost of one client.",
+            "properties": {
+              "allocated_cost": {
+                "$ref": "#/$defs/Money"
+              },
+              "client_id": {
+                "title": "Client Id",
+                "type": "string"
+              },
+              "direct_expenses": {
+                "$ref": "#/$defs/Money"
+              },
+              "hours": {
+                "title": "Hours",
+                "type": "integer"
+              },
+              "labor_cost": {
+                "$ref": "#/$defs/Money"
+              },
+              "margin": {
+                "$ref": "#/$defs/Money"
+              },
+              "margin_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Margin Pct"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "revenue": {
+                "$ref": "#/$defs/Money"
+              },
+              "revenue_share_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Revenue Share Pct"
+              }
+            },
+            "required": [
+              "client_id",
+              "name",
+              "revenue",
+              "labor_cost",
+              "direct_expenses",
+              "allocated_cost",
+              "margin",
+              "margin_pct",
+              "revenue_share_pct",
+              "hours"
+            ],
+            "title": "ClientMargin",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "description": "Client margin table plus range totals and concentration facts.",
+        "properties": {
+          "clients": {
+            "items": {
+              "$ref": "#/$defs/ClientMargin"
+            },
+            "title": "Clients",
+            "type": "array"
+          },
+          "concentration_risk": {
+            "title": "Concentration Risk",
+            "type": "boolean"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "largest_client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Client Id"
+          },
+          "largest_revenue_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Largest Revenue Share Pct"
+          },
+          "negative_margin_clients": {
+            "items": {
+              "$ref": "#/$defs/ClientMargin"
+            },
+            "title": "Negative Margin Clients",
+            "type": "array"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "total_allocated_cost": {
+            "$ref": "#/$defs/Money"
+          },
+          "total_revenue": {
+            "$ref": "#/$defs/Money"
+          },
+          "truncated": {
+            "title": "Truncated",
+            "type": "boolean"
+          },
+          "unallocated_cost": {
+            "$ref": "#/$defs/Money"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "clients",
+          "total_revenue",
+          "total_allocated_cost",
+          "unallocated_cost",
+          "largest_client_id",
+          "largest_revenue_share_pct",
+          "concentration_risk",
+          "negative_margin_clients",
+          "truncated"
+        ],
+        "title": "MarginByClient",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Open (unpaid) invoices at a date, bucketed by days overdue: not due, 1-30, 31-60,\n        61-90 and over 90 days, in total and per client, with the overdue invoice ids.\n\n        Use for late payments, default (inadimplencia), accounts receivable or \"who owes us\".\n        ",
+      "input_schema": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Date YYYY-MM-DD. Defaults to the last day of the data.",
+            "title": "As Of"
+          }
+        },
+        "title": "get_receivables_agingArguments",
+        "type": "object"
+      },
+      "name": "get_receivables_aging",
+      "output_schema": {
+        "$defs": {
+          "ClientAging": {
+            "description": "Aging totals and overdue invoice ids of one client.",
+            "properties": {
+              "client_id": {
+                "title": "Client Id",
+                "type": "string"
+              },
+              "d1_30": {
+                "$ref": "#/$defs/Money"
+              },
+              "d31_60": {
+                "$ref": "#/$defs/Money"
+              },
+              "d61_90": {
+                "$ref": "#/$defs/Money"
+              },
+              "d90_plus": {
+                "$ref": "#/$defs/Money"
+              },
+              "name": {
+                "title": "Name",
+                "type": "string"
+              },
+              "not_due": {
+                "$ref": "#/$defs/Money"
+              },
+              "oldest_days_overdue": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Oldest Days Overdue"
+              },
+              "overdue_invoice_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Overdue Invoice Ids",
+                "type": "array"
+              },
+              "overdue_invoices": {
+                "title": "Overdue Invoices",
+                "type": "integer"
+              },
+              "total_open": {
+                "$ref": "#/$defs/Money"
+              },
+              "total_overdue": {
+                "$ref": "#/$defs/Money"
+              }
+            },
+            "required": [
+              "client_id",
+              "name",
+              "not_due",
+              "d1_30",
+              "d31_60",
+              "d61_90",
+              "d90_plus",
+              "total_open",
+              "total_overdue",
+              "overdue_invoices",
+              "oldest_days_overdue",
+              "overdue_invoice_ids"
+            ],
+            "title": "ClientAging",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "description": "Aging snapshot and per-client open invoices.",
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "clients": {
+            "items": {
+              "$ref": "#/$defs/ClientAging"
+            },
+            "title": "Clients",
+            "type": "array"
+          },
+          "d1_30": {
+            "$ref": "#/$defs/Money"
+          },
+          "d31_60": {
+            "$ref": "#/$defs/Money"
+          },
+          "d61_90": {
+            "$ref": "#/$defs/Money"
+          },
+          "d90_plus": {
+            "$ref": "#/$defs/Money"
+          },
+          "not_due": {
+            "$ref": "#/$defs/Money"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "total_open": {
+            "$ref": "#/$defs/Money"
+          },
+          "total_overdue": {
+            "$ref": "#/$defs/Money"
+          }
+        },
+        "required": [
+          "as_of",
+          "not_due",
+          "d1_30",
+          "d31_60",
+          "d61_90",
+          "d90_plus",
+          "total_open",
+          "total_overdue",
+          "clients"
+        ],
+        "title": "ReceivablesAging",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Operating expenses of one month by category, compared with another month: amount,\n        comparison amount and change in R$ and %. Excludes taxes and partner distributions.\n\n        Use for \"where did we spend\", \"what grew\" questions about one month. For unusual\n        movements across many months use detect_anomalies.\n        ",
+      "input_schema": {
+        "properties": {
+          "compare_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Month to compare with, YYYY-MM. Defaults to the previous month.",
+            "title": "Compare To"
+          },
+          "period": {
+            "description": "Month in YYYY-MM format, e.g. 2026-03.",
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "title": "get_expense_breakdownArguments",
+        "type": "object"
+      },
+      "name": "get_expense_breakdown",
+      "output_schema": {
+        "$defs": {
+          "CategoryExpense": {
+            "description": "Expense totals for a category in the period and its comparison month.",
+            "properties": {
+              "amount": {
+                "$ref": "#/$defs/Money"
+              },
+              "category": {
+                "title": "Category",
+                "type": "string"
+              },
+              "compare_amount": {
+                "$ref": "#/$defs/Money"
+              },
+              "delta": {
+                "$ref": "#/$defs/Money"
+              },
+              "delta_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Delta Pct"
+              }
+            },
+            "required": [
+              "category",
+              "amount",
+              "compare_amount",
+              "delta",
+              "delta_pct"
+            ],
+            "title": "CategoryExpense",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "description": "Expense breakdown of a month compared to a previous month.",
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/$defs/CategoryExpense"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "compare_to": {
+            "title": "Compare To",
+            "type": "string"
+          },
+          "compare_total": {
+            "$ref": "#/$defs/Money"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "total": {
+            "$ref": "#/$defs/Money"
+          },
+          "total_delta": {
+            "$ref": "#/$defs/Money"
+          },
+          "total_delta_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Delta Pct"
+          }
+        },
+        "required": [
+          "period",
+          "compare_to",
+          "categories",
+          "total",
+          "compare_total",
+          "total_delta",
+          "total_delta_pct"
+        ],
+        "title": "ExpenseBreakdown",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Scan a range for problems: expense spikes per category (vs. the 6-month mean),\n        possible duplicate payments (same vendor and amount within 3 days), revenue\n        concentration, clients with negative margin, months with runway below 1 and clients\n        with several invoices over 30 days late. Each anomaly has severity, impact in R$ and\n        the evidence numbers.\n\n        Use for open questions such as \"anything wrong?\", \"what should I worry about?\" or audits.\n        ",
+      "input_schema": {
+        "properties": {
+          "end": {
+            "description": "Last month of the range, YYYY-MM (inclusive).",
+            "title": "End",
+            "type": "string"
+          },
+          "sensitivity": {
+            "default": "medium",
+            "description": "'high' reports smaller deviations; 'low' only the largest.",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Sensitivity",
+            "type": "string"
+          },
+          "start": {
+            "description": "First month of the range, YYYY-MM (inclusive).",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "detect_anomaliesArguments",
+        "type": "object"
+      },
+      "name": "detect_anomalies",
+      "output_schema": {
+        "$defs": {
+          "Anomaly": {
+            "properties": {
+              "category": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Expense category the anomaly refers to, if any.",
+                "title": "Category"
+              },
+              "client_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Client the anomaly refers to, if any.",
+                "title": "Client Id"
+              },
+              "description": {
+                "description": "One-line human-readable explanation.",
+                "title": "Description",
+                "type": "string"
+              },
+              "evidence": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    }
+                  ]
+                },
+                "description": "The numbers that justify the anomaly.",
+                "title": "Evidence",
+                "type": "object"
+              },
+              "impact": {
+                "$ref": "#/$defs/Money",
+                "description": "Estimated financial impact of the anomaly."
+              },
+              "month": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Month (YYYY-MM) the anomaly refers to, if any.",
+                "title": "Month"
+              },
+              "severity": {
+                "description": "How urgent the anomaly is: high, medium or low.",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "title": "Severity",
+                "type": "string"
+              },
+              "type": {
+                "description": "Rule that raised the anomaly.",
+                "enum": [
+                  "expense_spike",
+                  "duplicate_expense",
+                  "revenue_concentration",
+                  "negative_margin_client",
+                  "low_runway",
+                  "overdue_concentration"
+                ],
+                "title": "Type",
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "severity",
+              "month",
+              "client_id",
+              "category",
+              "impact",
+              "description",
+              "evidence"
+            ],
+            "title": "Anomaly",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "anomalies": {
+            "items": {
+              "$ref": "#/$defs/Anomaly"
+            },
+            "title": "Anomalies",
+            "type": "array"
+          },
+          "counts_by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts By Type",
+            "type": "object"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "sensitivity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Sensitivity",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "sensitivity",
+          "anomalies",
+          "counts_by_type"
+        ],
+        "title": "Anomalies",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "Simples Nacional Fator R for a month: payroll of the previous 12 months / revenue of\n        the previous 12 months (RBT12). At 28% or more the company is taxed under Anexo III,\n        otherwise Anexo V. Returns the effective rate, the tax of the month, the tax under the\n        other annex and the difference in R$, the extra payroll needed to reach 28%, and the\n        annex of every month with the months where it changed.\n\n        Use for Fator R, annex (anexo III/V), Simples tax or \"when did the annex change\" questions.\n        ",
+      "input_schema": {
+        "properties": {
+          "reference_month": {
+            "description": "Month in YYYY-MM format, e.g. 2026-03.",
+            "title": "Reference Month",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_month"
+        ],
+        "title": "compute_fator_rArguments",
+        "type": "object"
+      },
+      "name": "compute_fator_r",
+      "output_schema": {
+        "$defs": {
+          "AnnexChange": {
+            "properties": {
+              "from_annex": {
+                "enum": [
+                  "III",
+                  "V"
+                ],
+                "title": "From Annex",
+                "type": "string"
+              },
+              "month": {
+                "description": "First month taxed under the new annex.",
+                "title": "Month",
+                "type": "string"
+              },
+              "to_annex": {
+                "enum": [
+                  "III",
+                  "V"
+                ],
+                "title": "To Annex",
+                "type": "string"
+              }
+            },
+            "required": [
+              "month",
+              "from_annex",
+              "to_annex"
+            ],
+            "title": "AnnexChange",
+            "type": "object"
+          },
+          "AnnexMonth": {
+            "properties": {
+              "annex": {
+                "enum": [
+                  "III",
+                  "V"
+                ],
+                "title": "Annex",
+                "type": "string"
+              },
+              "fator_r_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Fator R of the month, in percent.",
+                "title": "Fator R Pct"
+              },
+              "month": {
+                "title": "Month",
+                "type": "string"
+              }
+            },
+            "required": [
+              "month",
+              "fator_r_pct",
+              "annex"
+            ],
+            "title": "AnnexMonth",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "annex": {
+            "description": "Annex in force: III if Fator R >= 28%, else V.",
+            "enum": [
+              "III",
+              "V"
+            ],
+            "title": "Annex",
+            "type": "string"
+          },
+          "annex_changes": {
+            "description": "Months where the annex changed.",
+            "items": {
+              "$ref": "#/$defs/AnnexChange"
+            },
+            "title": "Annex Changes",
+            "type": "array"
+          },
+          "annex_timeline": {
+            "description": "Annex of every month in the data.",
+            "items": {
+              "$ref": "#/$defs/AnnexMonth"
+            },
+            "title": "Annex Timeline",
+            "type": "array"
+          },
+          "difference_vs_other": {
+            "$ref": "#/$defs/Money",
+            "description": "tax_month - other_tax_month. Negative means the annex in force saves money."
+          },
+          "effective_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Effective Simples rate of the annex.",
+            "title": "Effective Rate Pct"
+          },
+          "fator_r_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "payroll_12m / RBT12, in percent.",
+            "title": "Fator R Pct"
+          },
+          "other_annex": {
+            "enum": [
+              "III",
+              "V"
+            ],
+            "title": "Other Annex",
+            "type": "string"
+          },
+          "other_effective_rate_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Other Effective Rate Pct"
+          },
+          "other_tax_month": {
+            "$ref": "#/$defs/Money",
+            "description": "Tax of the month if the other annex applied."
+          },
+          "payroll_12m": {
+            "$ref": "#/$defs/Money",
+            "description": "Salaries + FGTS + pro-labore over the window."
+          },
+          "payroll_gap_to_threshold": {
+            "$ref": "#/$defs/Money",
+            "description": "Extra 12-month payroll needed to reach 28% (zero when already in Anexo III)."
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "rbt12": {
+            "$ref": "#/$defs/Money",
+            "description": "Gross revenue over the window (RBT12)."
+          },
+          "reference_month": {
+            "description": "Assessment month (YYYY-MM).",
+            "title": "Reference Month",
+            "type": "string"
+          },
+          "revenue_month": {
+            "$ref": "#/$defs/Money",
+            "description": "Gross revenue of the reference month."
+          },
+          "tax_month": {
+            "$ref": "#/$defs/Money",
+            "description": "Estimated Simples tax of the reference month."
+          },
+          "threshold_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Fator R threshold for Anexo III (28%).",
+            "title": "Threshold Pct"
+          },
+          "window_end": {
+            "description": "Last month of the 12-month window (month before).",
+            "title": "Window End",
+            "type": "string"
+          },
+          "window_start": {
+            "description": "First month of the 12-month window.",
+            "title": "Window Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference_month",
+          "window_start",
+          "window_end",
+          "payroll_12m",
+          "rbt12",
+          "fator_r_pct",
+          "threshold_pct",
+          "annex",
+          "effective_rate_pct",
+          "revenue_month",
+          "tax_month",
+          "other_annex",
+          "other_effective_rate_pct",
+          "other_tax_month",
+          "difference_vs_other",
+          "payroll_gap_to_threshold",
+          "annex_timeline",
+          "annex_changes"
+        ],
+        "title": "FatorRReport",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    },
+    {
+      "description": "What-if simulation over a range: recomputes revenue, Simples tax (the annex may change),\n        costs and operating result with the given changes and compares them with the actual\n        numbers. Changes: price change %, losing a client, hiring (extra monthly payroll) and\n        cutting an expense category.\n\n        Use for \"what if\" questions. Not a forecast: it replays past months with the changes.\n        ",
+      "input_schema": {
+        "properties": {
+          "add_monthly_payroll_reais": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Extra payroll per month in reais, e.g. 5000.",
+            "title": "Add Monthly Payroll Reais"
+          },
+          "cut_expense_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Operating expense category to cut, e.g. software.",
+            "title": "Cut Expense Category"
+          },
+          "cut_expense_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Cut of that category in percent, e.g. 20.",
+            "title": "Cut Expense Pct"
+          },
+          "drop_client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Client id to remove (revenue and direct expenses).",
+            "title": "Drop Client Id"
+          },
+          "end": {
+            "description": "Last month of the range, YYYY-MM (inclusive).",
+            "title": "End",
+            "type": "string"
+          },
+          "price_change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Change of all prices in percent, e.g. 5 or -10.",
+            "title": "Price Change Pct"
+          },
+          "start": {
+            "description": "First month of the range, YYYY-MM (inclusive).",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "simulate_scenarioArguments",
+        "type": "object"
+      },
+      "name": "simulate_scenario",
+      "output_schema": {
+        "$defs": {
+          "CategoryCut": {
+            "properties": {
+              "category": {
+                "description": "Operating expense category, e.g. software or rent.",
+                "title": "Category",
+                "type": "string"
+              },
+              "pct": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0.0,
+                    "maximum": 100.0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "description": "Reduction in percent (10 = cut 10%).",
+                "title": "Pct"
+              }
+            },
+            "required": [
+              "category",
+              "pct"
+            ],
+            "title": "CategoryCut",
+            "type": "object"
+          },
+          "Money": {
+            "description": "A monetary amount: exact integer cents plus Brazilian formatting for display.",
+            "properties": {
+              "brl": {
+                "description": "Formatted amount, e.g. \"R$ 12.345,67\".",
+                "title": "Brl",
+                "type": "string"
+              },
+              "cents": {
+                "description": "Exact amount in integer cents (R$ 1,00 = 100).",
+                "title": "Cents",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "cents",
+              "brl"
+            ],
+            "title": "Money",
+            "type": "object"
+          },
+          "Provenance": {
+            "description": "Where a tool result came from. Filled by the MCP layer, never by analytics.",
+            "properties": {
+              "computed_at": {
+                "title": "Computed At",
+                "type": "string"
+              },
+              "data_version": {
+                "title": "Data Version",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": true,
+                "title": "Params",
+                "type": "object"
+              },
+              "tool": {
+                "title": "Tool",
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "params",
+              "computed_at",
+              "data_version"
+            ],
+            "title": "Provenance",
+            "type": "object"
+          },
+          "ScenarioChanges": {
+            "description": "Hypothetical changes applied to every month of the range. All are optional.",
+            "properties": {
+              "add_payroll_cents": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Extra monthly payroll in cents (counts for the Fator R).",
+                "title": "Add Payroll Cents"
+              },
+              "cut_expense_category": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CategoryCut"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "drop_client_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Remove this client's revenue and its direct expenses.",
+                "title": "Drop Client Id"
+              },
+              "price_change_pct": {
+                "anyOf": [
+                  {
+                    "maximum": 200.0,
+                    "minimum": -90.0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "Change of every invoice, in percent (5 = +5%).",
+                "title": "Price Change Pct"
+              }
+            },
+            "title": "ScenarioChanges",
+            "type": "object"
+          },
+          "ScenarioTotals": {
+            "properties": {
+              "cost_of_services": {
+                "$ref": "#/$defs/Money"
+              },
+              "gross_revenue": {
+                "$ref": "#/$defs/Money"
+              },
+              "last_month_annex": {
+                "enum": [
+                  "III",
+                  "V"
+                ],
+                "title": "Last Month Annex",
+                "type": "string"
+              },
+              "last_month_fator_r_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Last Month Fator R Pct"
+              },
+              "operating_expenses": {
+                "$ref": "#/$defs/Money"
+              },
+              "operating_margin_pct": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Operating Margin Pct"
+              },
+              "operating_result": {
+                "$ref": "#/$defs/Money"
+              },
+              "simples_tax": {
+                "$ref": "#/$defs/Money"
+              }
+            },
+            "required": [
+              "gross_revenue",
+              "simples_tax",
+              "cost_of_services",
+              "operating_expenses",
+              "operating_result",
+              "operating_margin_pct",
+              "last_month_fator_r_pct",
+              "last_month_annex"
+            ],
+            "title": "ScenarioTotals",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "base": {
+            "$ref": "#/$defs/ScenarioTotals"
+          },
+          "cash_difference": {
+            "$ref": "#/$defs/Money",
+            "description": "Simulated minus base cash generation (equal to the result difference)."
+          },
+          "changes": {
+            "$ref": "#/$defs/ScenarioChanges"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "provenance": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Provenance"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Tool name, parameters, timestamp and dataset version."
+          },
+          "result_difference": {
+            "$ref": "#/$defs/Money",
+            "description": "Simulated minus base operating result."
+          },
+          "simulated": {
+            "$ref": "#/$defs/ScenarioTotals"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "changes",
+          "base",
+          "simulated",
+          "result_difference",
+          "cash_difference",
+          "assumptions"
+        ],
+        "title": "ScenarioResult",
+        "type": "object"
+      },
+      "read_only": true,
+      "title": null
+    }
+  ]
+}
