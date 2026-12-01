@@ -1,16 +1,26 @@
 """Command-line entry point."""
 
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
 from pme_finance_mcp import __version__
+from pme_finance_mcp.config import resolve_data_dir
 from pme_finance_mcp.data.generator import generate as generate_dataset
 from pme_finance_mcp.data.generator import write_dataset
 from pme_finance_mcp.data.scenarios import build_ground_truth, validate, write_ground_truth
+from pme_finance_mcp.server.app import build_server
+from pme_finance_mcp.server.runtime import configure_logging
 
 DEFAULT_PERIOD = ("2025-01", 24)
+
+
+class Transport(StrEnum):
+    stdio = "stdio"
+    streamable_http = "streamable-http"
+
 
 app = typer.Typer(
     help="pme-finance-mcp: MCP server for SME financial analysis.",
@@ -46,6 +56,25 @@ def generate(
         f"Wrote {len(dataset.invoices)} invoices, {len(dataset.expenses)} expenses and "
         f"{len(truth)} planted scenarios to {out} (data_version {data_version})."
     )
+
+
+@app.command()
+def serve(
+    demo: Annotated[
+        bool, typer.Option(help="Use the bundled demo dataset (generated on first run).")
+    ] = False,
+    data_dir: Annotated[Path | None, typer.Option(help="Dataset directory.")] = None,
+    transport: Annotated[
+        Transport, typer.Option(help="stdio for local clients, streamable-http for HTTP.")
+    ] = Transport.stdio,
+) -> None:
+    """Run the MCP server."""
+    configure_logging()
+    try:
+        directory = resolve_data_dir(data_dir, demo)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    build_server(directory).run(transport.value)
 
 
 if __name__ == "__main__":
