@@ -1,0 +1,35 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource/public-sans';
+@import '@fontsource/jetbrains-mono/400.css';
+
+* { box-sizing: border-box; }
+
+html { color-scheme: light dark; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Public Sans', sans-serif;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: Fraunces, serif; font-variation-settings: 'opsz' 72; font-weight: 600; letter-spacing: -0.01em; line-height: 1.15; }
+a { color: var(--ipe-ink); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+::selection { background: color-mix(in srgb, var(--ipe) 35%, transparent); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--ink-2); border: 3px solid var(--paper); border-radius: 999px; }
+::-webkit-scrollbar-track { background: var(--rule); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
