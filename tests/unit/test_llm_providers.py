@@ -1,0 +1,516 @@
+"""Provider request/response mapping with httpx.MockTransport; no real API calls."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+
+from evals.llm import _LimitedProvider, get_provider, load_config
+from evals.llm.base import (
+    Message,
+    ProviderError,
+    ProviderUnavailableError,
+    RateLimitedError,
+    ToolCall,
+    ToolSpec,
+)
+from evals.llm.gemini import GeminiProvider, to_gemini_schema
+from evals.llm.ollama import OllamaProvider
+from evals.llm.optional import AnthropicProvider, OpenAIProvider
+from evals.llm.ratelimit import RateLimiter
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "start": {"type": "string", "description": "First month (YYYY-MM)."},
+        "end": {"type": "string", "description": "Last month (YYYY-MM)."},
+        "price_change_pct": {
+            "anyOf": [{"type": "number"}, {"type": "null"}],
+            "description": "Change of all prices in percent.",
+        },
+    },
+    "required": ["start", "end"],
+}
+
+MCP_SCHEMA = {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$defs": {
+        "Change": {
+            "type": "object",
+            "title": "Change",
+            "properties": {
+                "category": {"type": "string", "description": "Category."},
+                "pct": {
+                    "anyOf": [{"type": "number"}, {"type": "null"}],
+                    "description": "Percent.",
+                    "default": None,
+                },
+            },
+            "required": ["category"],
+            "additionalProperties": False,
+        }
+    },
+    "type": "object",
+    "title": "simulate_scenario input",
+    "properties": {
+        "start": {"type": "string", "description": "Start month."},
+        "since": {"type": "string", "format": "date-time", "description": "When."},
+        "uri": {"type": "string", "format": "uri", "description": "Ignored format."},
+        "changes": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/Change"},
+            "description": "Changes.",
+        },
+        "price_change_pct": {
+            "anyOf": [{"type": "number"}, {"type": "null"}],
+            "description": "Percent.",
+        },
+    },
+    "required": ["start"],
+    "additionalProperties": False,
+}
+
+GEMINI_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "start": {"type": "string", "description": "Start month."},
+        "since": {"type": "string", "description": "When.", "format": "date-time"},
+        "uri": {"type": "string", "description": "Ignored format."},
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "category": {"type": "string", "description": "Category."},
+                    "pct": {
+                        "type": "number",
+                        "description": "Percent.",
+                        "nullable": True,
+                    },
+                },
+                "required": ["category"],
+            },
+            "description": "Changes.",
+        },
+        "price_change_pct": {
+            "type": "number",
+            "description": "Percent.",
+            "nullable": True,
+        },
+    },
+    "required": ["start"],
+}
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    return "asyncio"
+
+
+@pytest.mark.anyio
+async def test_ollama_request_body_and_response_mapping() -> None:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/api/chat"
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "message": {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {
+                            "function": {
+                                "name": "simulate_scenario",
+                                "arguments": {"start": "2026-01", "end": "2026-03"},
+                            }
+                        }
+                    ],
+                },
+                "done_reason": "stop",
+                "prompt_eval_count": 321,
+                "eval_count": 45,
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = OllamaProvider(
+        model="qwen3:4b",
+        base_url="http://localhost:11434/",
+        timeout_s=900,
+        num_ctx=8192,
+        keep_alive="5m",
+        client=client,
+    )
+    messages = [
+        Message(role="system", content="rules"),
+        Message(role="user", content="q?"),
+        Message(
+            role="assistant",
+            content="",
+            tool_calls=[ToolCall(id="c1", name="get_dre", arguments={"month": "2026-01"})],
+        ),
+        Message(role="tool", content='{"revenue":12345}', name="get_dre", tool_call_id="c1"),
+    ]
+    tools = [
+        ToolSpec(name="simulate_scenario", description="What-if simulation.", parameters=SCHEMA)
+    ]
+
+    response = await provider.chat(messages, tools, max_tokens=1234)
+    await client.aclose()
+
+    assert bodies == [
+        {
+            "model": "qwen3:4b",
+            "messages": [
+                {"role": "system", "content": "rules"},
+                {"role": "user", "content": "q?"},
+                {
+                    "role": "assistant",
+                    "content": "",
+                    "tool_calls": [
+                        {"function": {"name": "get_dre", "arguments": {"month": "2026-01"}}}
+                    ],
+                },
+                {
+                    "role": "tool",
+                    "content": '{"revenue":12345}',
+                    "tool_name": "get_dre",
+                },
+            ],
+            "stream": False,
+            "think": False,
+            "tools": [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "simulate_scenario",
+                        "description": "What-if simulation.",
+                        "parameters": SCHEMA,
+                    },
+                }
+            ],
+            "options": {
+                "num_ctx": 8192,
+                "temperature": 0,
+                "seed": 42,
+                "num_predict": 1234,
+            },
+            "keep_alive": "5m",
+        }
+    ]
+    assert response.text == ""
+    assert response.stop == "tool_calls"
+    assert response.usage.input_tokens == 321
+    assert response.usage.output_tokens == 45
+    assert response.tool_calls == [
+        ToolCall(
+            id="call_0",
+            name="simulate_scenario",
+            arguments={"start": "2026-01", "end": "2026-03"},
+        )
+    ]
+    assert response.latency_s >= 0
+
+
+@pytest.mark.anyio
+async def test_ollama_maps_text_and_length_stop() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "message": {"role": "assistant", "content": "partial"},
+                "done_reason": "length",
+                "prompt_eval_count": 7,
+                "eval_count": 3,
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = OllamaProvider(client=client)
+    response = await provider.chat([Message(role="user", content="q?")], [], max_tokens=3)
+    await client.aclose()
+
+    assert response.text == "partial"
+    assert response.stop == "length"
+    assert (response.usage.input_tokens, response.usage.output_tokens) == (7, 3)
+    assert response.tool_calls == []
+
+
+@pytest.mark.anyio
+async def test_ollama_down_explains_how_to_start_it() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("connection refused", request=request)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = OllamaProvider(base_url="http://localhost:11434", client=client)
+    with pytest.raises(ProviderUnavailableError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
+
+    message = str(raised.value)
+    assert "http://localhost:11434" in message
+    assert "ollama serve" in message
+    assert "ollama pull qwen3:4b" in message
+
+
+def test_to_gemini_schema_inlines_refs_and_drops_unsupported_keys() -> None:
+    assert to_gemini_schema(MCP_SCHEMA) == GEMINI_SCHEMA
+
+
+def test_to_gemini_schema_rejects_unsupported_unions() -> None:
+    schema = {"type": "object", "anyOf": [{"type": "string"}, {"type": "number"}]}
+    with pytest.raises(ProviderError, match="anyOf"):
+        to_gemini_schema(schema)
+
+
+@pytest.mark.anyio
+async def test_gemini_request_mapping_key_header_and_response(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.method == "POST"
+        assert request.url.path == "/v1beta/models/gemini-3.5-flash-lite:generateContent"
+        assert request.headers["x-goog-api-key"] == "test-key"
+        assert "test-key" not in str(request.url)
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [
+                                {"text": "Done."},
+                                {
+                                    "functionCall": {
+                                        "id": "fc-1",
+                                        "name": "get_cash_flow",
+                                        "args": {"start": "2026-01"},
+                                    }
+                                },
+                            ],
+                        },
+                        "finishReason": "STOP",
+                    }
+                ],
+                "usageMetadata": {"promptTokenCount": 900, "candidatesTokenCount": 30},
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    messages = [
+        Message(role="system", content="rules"),
+        Message(role="user", content="q?"),
+        Message(
+            role="assistant",
+            content="",
+            tool_calls=[ToolCall(id="fc-0", name="get_dre", arguments={"month": "2026-01"})],
+        ),
+        Message(role="tool", content='{"revenue":12345}', name="get_dre", tool_call_id="fc-0"),
+    ]
+    tools = [
+        ToolSpec(name="simulate_scenario", description="What-if simulation.", parameters=MCP_SCHEMA)
+    ]
+
+    response = await provider.chat(messages, tools, max_tokens=777)
+    await client.aclose()
+
+    assert bodies == [
+        {
+            "contents": [
+                {"role": "user", "parts": [{"text": "q?"}]},
+                {
+                    "role": "model",
+                    "parts": [
+                        {
+                            "functionCall": {
+                                "name": "get_dre",
+                                "args": {"month": "2026-01"},
+                                "id": "fc-0",
+                            }
+                        }
+                    ],
+                },
+                {
+                    "role": "user",
+                    "parts": [
+                        {
+                            "functionResponse": {
+                                "name": "get_dre",
+                                "response": {"output": '{"revenue":12345}'},
+                                "id": "fc-0",
+                            }
+                        }
+                    ],
+                },
+            ],
+            "generationConfig": {"maxOutputTokens": 777, "temperature": 0},
+            "systemInstruction": {"parts": [{"text": "rules"}]},
+            "tools": [
+                {
+                    "functionDeclarations": [
+                        {
+                            "name": "simulate_scenario",
+                            "description": "What-if simulation.",
+                            "parameters": GEMINI_SCHEMA,
+                        }
+                    ]
+                }
+            ],
+        }
+    ]
+    assert response.text == "Done."
+    assert response.stop == "tool_calls"
+    assert (response.usage.input_tokens, response.usage.output_tokens) == (900, 30)
+    assert response.tool_calls == [
+        ToolCall(
+            id="fc-1",
+            name="get_cash_flow",
+            arguments={"start": "2026-01"},
+        )
+    ]
+    assert response.latency_s >= 0
+
+
+@pytest.mark.anyio
+async def test_gemini_429_reports_retry_delay(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            429,
+            json={
+                "error": {
+                    "code": 429,
+                    "message": "Quota exceeded",
+                    "status": "RESOURCE_EXHAUSTED",
+                    "details": [{"@type": "google.rpc.RetryInfo", "retryDelay": "12s"}],
+                }
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    with pytest.raises(RateLimitedError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
+
+    assert raised.value.retry_after_s == 12.0
+
+
+@pytest.mark.anyio
+async def test_gemini_without_key_explains_how_to_set_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    provider = GeminiProvider()
+    with pytest.raises(ProviderUnavailableError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+
+    message = str(raised.value)
+    assert "GEMINI_API_KEY" in message
+    assert "Google AI Studio" in message
+
+
+def _config_file(tmp_path: Path, *, anthropic_enabled: bool) -> Path:
+    path = tmp_path / "providers.yaml"
+    enabled = str(anthropic_enabled).lower()
+    path.write_text(
+        "\n".join(
+            [
+                'ollama: {model: "qwen3:4b"}',
+                'gemini: {model: "gemini-3.5-flash-lite", rpm: 15, rpd: 500}',
+                f'anthropic: {{enabled: {enabled}, model: "claude-haiku-5-5"}}',
+                'openai: {enabled: false, model: ""}',
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_load_config_reads_committed_defaults() -> None:
+    config = load_config()
+
+    assert config.ollama.model == "qwen3:4b"
+    assert config.ollama.num_ctx == 16384
+    assert config.ollama.keep_alive == "10m"
+    assert config.ollama.baseline_context_tokens == 8000
+    assert config.gemini.model == "gemini-3.5-flash-lite"
+    assert (config.gemini.rpm, config.gemini.rpd) == (15, 500)
+    assert config.gemini.baseline_context_tokens is None
+    assert config.anthropic.enabled is False
+    assert config.openai.enabled is False
+
+
+def test_load_config_rejects_unknown_key(tmp_path: Path) -> None:
+    path = _config_file(tmp_path, anthropic_enabled=False)
+    path.write_text(
+        path.read_text(encoding="utf-8") + "unexpected: {model: 'x'}\n", encoding="utf-8"
+    )
+
+    with pytest.raises(ProviderError, match="Invalid provider config"):
+        load_config(path)
+
+
+def test_get_provider_wraps_free_tier_provider_with_limiter() -> None:
+    provider = get_provider("ollama")
+
+    assert isinstance(provider, _LimitedProvider)
+    assert isinstance(provider.provider, OllamaProvider)
+    assert (provider.name, provider.model) == ("ollama", "qwen3:4b")
+    assert isinstance(provider.limiter, RateLimiter)
+    assert (provider.limiter.rpm, provider.limiter.rpd) == (None, None)
+    assert provider.limiter.state_path.name == "ollama.json"
+
+
+def test_get_provider_uses_gemini_free_tier_limits() -> None:
+    provider = get_provider("gemini", model="gemini-3.5-flash-lite")
+
+    assert isinstance(provider, _LimitedProvider)
+    assert isinstance(provider.provider, GeminiProvider)
+    assert (provider.limiter.rpm, provider.limiter.rpd) == (15, 500)
+    assert provider.limiter.state_path.name == "gemini.json"
+
+
+def test_get_provider_rejects_disabled_and_unknown_providers() -> None:
+    with pytest.raises(ProviderUnavailableError, match="disabled"):
+        get_provider("anthropic")
+    with pytest.raises(ProviderUnavailableError, match="disabled"):
+        get_provider("openai")
+    with pytest.raises(ProviderError, match="Unknown provider"):
+        get_provider("nonexistent")
+
+
+def test_get_provider_builds_paid_adapter_without_loading_sdk(tmp_path: Path) -> None:
+    provider = get_provider("anthropic", config_path=_config_file(tmp_path, anthropic_enabled=True))
+
+    assert isinstance(provider, _LimitedProvider)
+    assert isinstance(provider.provider, AnthropicProvider)
+    assert (provider.name, provider.model) == ("anthropic", "claude-haiku-5-5")
+
+
+@pytest.mark.anyio
+async def test_paid_adapter_explains_missing_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing_sdk(name: str) -> Any:
+        raise ImportError(name)
+
+    monkeypatch.setattr("evals.llm.optional.importlib.import_module", missing_sdk)
+    provider = OpenAIProvider("gpt-5-mini")
+
+    with pytest.raises(ProviderUnavailableError, match="evals-paid"):
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
