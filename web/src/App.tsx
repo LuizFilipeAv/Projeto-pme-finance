@@ -11,12 +11,28 @@ import { ToolsPage } from './pages/ToolsPage';
 function Title() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const page = pathname === '/' ? 'Overview' : pathname.slice(1).replace(/^./, (letter) => letter.toUpperCase()) || 'Page not found';
+    const page =
+      pathname === '/'
+        ? 'Overview'
+        : pathname.slice(1).replace(/^./, (letter) => letter.toUpperCase()) || 'Page not found';
     document.title = `${page} · pme-finance-mcp`;
   }, [pathname]);
   return null;
 }
 
 export default function App() {
-  return <HashRouter><Title /><TopBar /><Routes><Route path="/" element={<OverviewPage />} /><Route path="/dashboard" element={<DashboardPage />} /><Route path="/evals" element={<EvalsPage />} /><Route path="/tools" element={<ToolsPage />} /><Route path="*" element={<NotFoundPage />} /></Routes><Footer /></HashRouter>;
+  return (
+    <HashRouter>
+      <Title />
+      <TopBar />
+      <Routes>
+        <Route path="/" element={<OverviewPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/evals" element={<EvalsPage />} />
+        <Route path="/tools" element={<ToolsPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      <Footer />
+    </HashRouter>
+  );
 }

@@ -8,7 +8,9 @@ interface PageProps {
 export function Page({ title, children }: PageProps) {
   return (
     <main className="page-shell">
-      <div className="page-heading"><h1>{title}</h1></div>
+      <div className="page-heading">
+        <h1>{title}</h1>
+      </div>
       {children}
     </main>
   );
