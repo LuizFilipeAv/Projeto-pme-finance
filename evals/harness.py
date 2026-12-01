@@ -1,8 +1,4 @@
-"""Run one golden question against a model, with MCP tools or with raw data (baseline).
-
-The tool-use loop is written directly against the Anthropic SDK (see ADR 0004): every message
-that enters the context is built here, and every API call's usage is recorded.
-"""
+"""Provider-neutral golden-set harness."""
 
 from __future__ import annotations
 
@@ -13,38 +9,23 @@ import time
 from pathlib import Path
 from typing import Any, Literal
 
-import anthropic
-from anthropic.types import MessageParam, ToolParam, ToolResultBlockParam
+import duckdb
 from mcp.client import Client
 from pydantic import BaseModel, Field
 
 from evals.golden import GoldenItem
-from evals.pricing import Usage, cost_usd
+from evals.llm import load_config
+from evals.llm.base import Message, Provider, ProviderError, ToolSpec
+from evals.pricing import PRICES, Usage, cost_usd
 from pme_finance_mcp.data.schema import TABLES
 from pme_finance_mcp.server.app import INSTRUCTIONS
 
 Mode = Literal["tools", "baseline"]
-
 MAX_TURNS = 12
-MAX_TOKENS = 16_000
-HARNESS_VERSION = "1"
-
-ANSWER_RULES = """\
-Answer in Brazilian Portuguese, concisely, for a small-business owner. At the very end add a fenced
-```json block with exactly the keys requested below and nothing else. Number formats inside the
-JSON: money in reais as a plain number with a dot decimal separator (e.g. -6393.68), percentages
-in percent units (e.g. 29.11 for 29,11%), months as "YYYY-MM", ids and names as strings. If the
-data does not contain the answer, say so and return an empty JSON object {}.
-"""
-
+HARNESS_VERSION = "2"
+ANSWER_RULES = "Answer in Brazilian Portuguese, concisely. End with a fenced ```json block with exactly the requested keys. Money is reais with a dot decimal separator; percentages are percent units; months are YYYY-MM. If data is insufficient, return {}."
 TOOLS_SYSTEM = INSTRUCTIONS + "\n" + ANSWER_RULES
-
-BASELINE_SYSTEM = """\
-You are a financial analyst for a small Brazilian digital agency (fictitious, synthetic data)
-taxed under Simples Nacional. The company's raw data is below as CSV tables (money in integer
-cents), followed by the Simples Nacional tables and the definitions used by the company.
-Answer the user's question from this data. Months are YYYY-MM and ranges are inclusive.
-"""
+BASELINE_SYSTEM = "You are a financial analyst for a fictitious Brazilian digital agency. Raw data below uses integer cents; months are YYYY-MM. Answer only from this context."
 
 
 class ToolCall(BaseModel):
@@ -55,10 +36,9 @@ class ToolCall(BaseModel):
 
 
 class Trace(BaseModel):
-    """Everything about one answered question: the unit the checks and the report consume."""
-
     question_id: str
     model: str
+    provider: str = ""
     mode: Mode
     repeat: int
     final_text: str = ""
@@ -71,168 +51,257 @@ class Trace(BaseModel):
     cache_creation_input_tokens: int = 0
     cache_read_input_tokens: int = 0
     cost_usd: str = "0"
+    estimated_cost_usd: str = "0"
+    context_truncated: bool = False
     latency_s: float = 0.0
     error: str | None = None
     cached: bool = False
 
 
 def user_prompt(item: GoldenItem) -> str:
-    if item.values:
-        keys = "\n".join(f'- "{key}": {value.hint}' for key, value in item.values.items())
-        tail = f"Keys for the final JSON block:\n{keys}"
-    else:
-        tail = "Final JSON block: the keys you can support with data, or {} if none."
-    return f"{item.question}\n\n{tail}"
+    keys = "\n".join(f'- "{k}": {v.hint}' for k, v in item.values.items())
+    return f"{item.question}\n\nKeys for the final JSON block:\n{keys or '{}'}"
 
 
 _JSON_BLOCK = re.compile(r"```json\s*(\{.*?\})\s*```", re.DOTALL)
 
 
 def extract_answer_json(text: str) -> dict[str, Any] | None:
-    """The last fenced JSON object in the answer, or None if absent or invalid."""
-    blocks = _JSON_BLOCK.findall(text)
-    if not blocks:
-        return None
     try:
-        parsed = json.loads(blocks[-1])
-    except json.JSONDecodeError:
+        parsed = json.loads(_JSON_BLOCK.findall(text)[-1])
+    except (IndexError, json.JSONDecodeError):
         return None
     return parsed if isinstance(parsed, dict) else None
 
 
-def baseline_context(data_dir: Path) -> str:
-    """All tables as CSV plus the tax tables and the data dictionary: the no-tools context."""
-    parts = [BASELINE_SYSTEM]
-    for table in (*TABLES,):
-        parts.append(f"\n## {table}.csv\n{(data_dir / f'{table}.csv').read_text('utf-8')}")
-    metadata = json.loads((data_dir / "metadata.json").read_text("utf-8"))
-    parts.append(f"\n## metadata.json\n{json.dumps(metadata, ensure_ascii=False)}")
-    tables = Path(__file__).parents[1] / "src/pme_finance_mcp/tax/tables_2026.json"
-    parts.append(f"\n## Simples Nacional tables\n{tables.read_text('utf-8')}")
-    definitions = Path(__file__).parents[1] / "docs/data-model.md"
-    parts.append(f"\n## Definitions\n{definitions.read_text('utf-8')}")
-    parts.append("\n" + ANSWER_RULES)
-    return "\n".join(parts)
+def _csv(conn: duckdb.DuckDBPyConnection, title: str, sql: str) -> str:
+    return f"\n## {title}\n{conn.execute(sql).fetchdf().to_csv(index=False)}"
 
 
-def cache_key(item: GoldenItem, model: str, mode: Mode, repeat: int, version: str) -> str:
-    payload = json.dumps(
-        [HARNESS_VERSION, item.model_dump(mode="json"), model, mode, repeat, version],
-        sort_keys=True,
+def baseline_context(data_dir: Path, item: GoldenItem, max_tokens: int | None) -> tuple[str, bool]:
+    header = f"{BASELINE_SYSTEM}\nCompany: Ipê Studio Digital Ltda.; period: synthetic dataset; money: integer cents.\n{ANSWER_RULES}"
+    tax = (Path(__file__).parents[1] / "src/pme_finance_mcp/tax/tables_2026.json").read_text(
+        "utf-8"
     )
-    return hashlib.sha256(payload.encode()).hexdigest()[:24]
+    definitions = (Path(__file__).parents[1] / "docs/data-model.md").read_text("utf-8")
+    if max_tokens is None:
+        parts = [header] + [
+            f"\n## {t}.csv\n{(data_dir / f'{t}.csv').read_text('utf-8')}" for t in TABLES
+        ]
+        return "\n".join(
+            parts
+            + [
+                f"\n## metadata\n{(data_dir / 'metadata.json').read_text('utf-8')}",
+                f"\n## tax tables\n{tax}",
+                f"\n## definitions\n{definitions}",
+            ]
+        ), False
+    conn = duckdb.connect()
+    for table in TABLES:
+        conn.execute(
+            f"CREATE VIEW {table} AS SELECT * FROM read_csv_auto(?)",
+            [str(data_dir / f"{table}.csv")],
+        )
+    wanted = set(item.expected_tools)
+    sections: list[str] = []
+
+    def add(title: str, sql: str) -> None:
+        sections.append(_csv(conn, title, sql))
+
+    if wanted & {"get_income_statement", "get_cash_flow", "compute_fator_r", "simulate_scenario"}:
+        add(
+            "revenue per month",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month,sum(amount_cents) revenue_cents FROM invoices GROUP BY 1 ORDER BY 1",
+        )
+    if wanted & {
+        "get_income_statement",
+        "get_cash_flow",
+        "get_expense_breakdown",
+        "detect_anomalies",
+        "simulate_scenario",
+    }:
+        add(
+            "expenses per month and category",
+            "SELECT substr(CAST(date AS VARCHAR),1,7) month,category,sum(amount_cents) expense_cents FROM expenses GROUP BY 1,2 ORDER BY 1,2",
+        )
+    if wanted & {
+        "get_income_statement",
+        "get_cash_flow",
+        "get_margin_by_client",
+        "compute_fator_r",
+        "simulate_scenario",
+    }:
+        add(
+            "payroll per month",
+            "SELECT month,sum(gross_salary_cents+employer_charges_cents+pro_labore_cents) payroll_cents FROM payroll GROUP BY 1 ORDER BY 1",
+        )
+    if "get_margin_by_client" in wanted:
+        add(
+            "revenue per client and month",
+            "SELECT substr(CAST(issue_date AS VARCHAR),1,7) month,client_id,sum(amount_cents) revenue_cents FROM invoices GROUP BY 1,2 ORDER BY 1,2",
+        )
+        add(
+            "allocated expenses",
+            "SELECT substr(CAST(date AS VARCHAR),1,7) month,allocated_client_id client_id,sum(amount_cents) expense_cents FROM expenses WHERE allocated_client_id IS NOT NULL GROUP BY 1,2 ORDER BY 1,2",
+        )
+    if "get_receivables_aging" in wanted:
+        add(
+            "overdue invoices",
+            "SELECT invoice_id,client_id,issue_date,due_date,paid_date,amount_cents FROM invoices WHERE paid_date IS NULL OR paid_date > due_date ORDER BY due_date",
+        )
+    if "detect_anomalies" in wanted:
+        add(
+            "non-recurring expenses",
+            "SELECT date,vendor,category,amount_cents FROM expenses WHERE NOT is_recurring ORDER BY date",
+        )
+    if wanted & {"get_cash_flow", "detect_anomalies"}:
+        add("bank balance", "SELECT * FROM bank_balance ORDER BY date")
+    if "compute_fator_r" in wanted:
+        add("prior history", "SELECT * FROM prior_history ORDER BY month")
+        sections.append(f"\n## tax tables\n{tax}\n## definitions\n{definitions}")
+    chosen = [header]
+    truncated = False
+    for section in sections:
+        if len("\n".join(chosen)) + len(section) > max_tokens * 4:
+            truncated = True
+            break
+        chosen.append(section)
+    return "\n".join(chosen), truncated
 
 
-def _usage(response: anthropic.types.Message) -> Usage:
-    u = response.usage
-    return Usage(
-        input_tokens=u.input_tokens,
-        output_tokens=u.output_tokens,
-        cache_creation_input_tokens=u.cache_creation_input_tokens or 0,
-        cache_read_input_tokens=u.cache_read_input_tokens or 0,
+def cache_key(
+    item: GoldenItem, provider: str, model: str, mode: Mode, repeat: int, version: str
+) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            [HARNESS_VERSION, item.model_dump(mode="json"), provider, model, mode, repeat, version],
+            sort_keys=True,
+        ).encode()
+    ).hexdigest()[:24]
+
+
+def _costs(provider: Provider, usage: Usage) -> tuple[str, str]:
+    entry = getattr(load_config(), provider.name)
+    estimate = cost_usd(entry.estimate_price_as, usage) if entry.estimate_price_as in PRICES else 0
+    real = (
+        cost_usd(provider.model, usage)
+        if provider.name in {"anthropic", "openai"} and provider.model in PRICES
+        else 0
     )
+    return str(real), str(estimate)
 
 
-def _text(response: anthropic.types.Message) -> str:
-    return "".join(block.text for block in response.content if block.type == "text")
-
-
-def _finish(trace: Trace, usage: Usage, started: float, final: str) -> Trace:
+def _finish(trace: Trace, usage: Usage, started: float, text: str, provider: Provider) -> Trace:
+    real, estimate = _costs(provider, usage)
     return trace.model_copy(
         update={
-            "final_text": final,
-            "answer_json": extract_answer_json(final),
+            "final_text": text,
+            "answer_json": extract_answer_json(text),
             "input_tokens": usage.input_tokens,
             "output_tokens": usage.output_tokens,
-            "cache_creation_input_tokens": usage.cache_creation_input_tokens,
-            "cache_read_input_tokens": usage.cache_read_input_tokens,
-            "cost_usd": str(cost_usd(trace.model, usage)),
+            "cost_usd": real,
+            "estimated_cost_usd": estimate,
             "latency_s": round(time.perf_counter() - started, 3),
         }
     )
 
 
-async def tool_params(client: Client) -> list[ToolParam]:
-    tools = (await client.list_tools()).tools
-    params: list[ToolParam] = [
-        {"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
-        for t in tools
+async def tool_specs(mcp: Client) -> list[ToolSpec]:
+    return [
+        ToolSpec(name=t.name, description=t.description or "", parameters=t.input_schema)
+        for t in (await mcp.list_tools()).tools
     ]
-    params[-1]["cache_control"] = {"type": "ephemeral"}
-    return params
 
 
 async def run_with_tools(
-    api: anthropic.AsyncAnthropic,
+    provider: Provider,
     mcp: Client,
-    tools: list[ToolParam],
+    tools: list[ToolSpec],
     item: GoldenItem,
     *,
-    model: str,
     repeat: int,
+    max_tokens: int = 4096,
 ) -> Trace:
-    trace = Trace(question_id=item.id, model=model, mode="tools", repeat=repeat)
-    messages: list[MessageParam] = [{"role": "user", "content": user_prompt(item)}]
+    trace = Trace(
+        question_id=item.id,
+        model=provider.model,
+        provider=provider.name,
+        mode="tools",
+        repeat=repeat,
+    )
+    messages = [
+        Message(role="system", content=TOOLS_SYSTEM),
+        Message(role="user", content=user_prompt(item)),
+    ]
     usage = Usage()
     started = time.perf_counter()
-    calls: list[ToolCall] = []
-    response = None
-    for _ in range(MAX_TURNS):
-        response = await api.messages.create(
-            model=model,
-            max_tokens=MAX_TOKENS,
-            system=[{"type": "text", "text": TOOLS_SYSTEM, "cache_control": {"type": "ephemeral"}}],
-            tools=tools,
-            messages=messages,
-        )
-        usage += _usage(response)
-        trace.api_calls += 1
-        if response.stop_reason != "tool_use":
-            break
-        messages.append({"role": "assistant", "content": response.content})
-        results: list[ToolResultBlockParam] = []
-        for block in response.content:
-            if block.type != "tool_use":
-                continue
-            arguments = dict(block.input) if isinstance(block.input, dict) else {}
-            result = await mcp.call_tool(block.name, arguments)
-            if result.structured_content is not None:
-                output = json.dumps(result.structured_content, ensure_ascii=False)
-            else:
-                output = " ".join(getattr(c, "text", "") for c in result.content)
-            calls.append(
-                ToolCall(
-                    name=block.name, arguments=arguments, output=output, is_error=result.is_error
+    final = ""
+    try:
+        for _ in range(MAX_TURNS):
+            response = await provider.chat(messages, tools, max_tokens=max_tokens)
+            usage += Usage(response.usage.input_tokens, response.usage.output_tokens)
+            trace.api_calls += 1
+            trace.stop_reason = response.stop
+            final = response.text
+            if not response.tool_calls:
+                break
+            messages.append(
+                Message(role="assistant", content=response.text, tool_calls=response.tool_calls)
+            )
+            for call in response.tool_calls:
+                result = await mcp.call_tool(call.name, call.arguments)
+                output = (
+                    json.dumps(result.structured_content, ensure_ascii=False)
+                    if result.structured_content is not None
+                    else " ".join(getattr(c, "text", "") for c in result.content)
                 )
-            )
-            results.append(
-                {
-                    "type": "tool_result",
-                    "tool_use_id": block.id,
-                    "content": output,
-                    "is_error": result.is_error,
-                }
-            )
-        messages.append({"role": "user", "content": results})
-    trace.tool_calls = calls
-    trace.stop_reason = response.stop_reason if response else None
-    if response is not None and response.stop_reason == "tool_use":
-        trace.error = f"stopped after {MAX_TURNS} turns"
-    return _finish(trace, usage, started, _text(response) if response else "")
+                trace.tool_calls.append(
+                    ToolCall(
+                        name=call.name,
+                        arguments=call.arguments,
+                        output=output,
+                        is_error=result.is_error,
+                    )
+                )
+                messages.append(
+                    Message(role="tool", content=output, tool_call_id=call.id, name=call.name)
+                )
+        else:
+            trace.error = f"stopped after {MAX_TURNS} turns"
+    except ProviderError as exc:
+        trace.error = str(exc)
+    return _finish(trace, usage, started, final, provider)
 
 
 async def run_baseline(
-    api: anthropic.AsyncAnthropic, context: str, item: GoldenItem, model: str, repeat: int
+    provider: Provider, context: str, item: GoldenItem, *, repeat: int, max_tokens: int = 4096
 ) -> Trace:
-    trace = Trace(question_id=item.id, model=model, mode="baseline", repeat=repeat)
+    trace = Trace(
+        question_id=item.id,
+        model=provider.model,
+        provider=provider.name,
+        mode="baseline",
+        repeat=repeat,
+    )
     started = time.perf_counter()
-    async with api.messages.stream(
-        model=model,
-        max_tokens=MAX_TOKENS,
-        system=[{"type": "text", "text": context, "cache_control": {"type": "ephemeral"}}],
-        messages=[{"role": "user", "content": user_prompt(item)}],
-    ) as stream:
-        response = await stream.get_final_message()
-    trace.api_calls = 1
-    trace.stop_reason = response.stop_reason
-    return _finish(trace, _usage(response), started, _text(response))
+    try:
+        response = await provider.chat(
+            [
+                Message(role="system", content=context),
+                Message(role="user", content=user_prompt(item)),
+            ],
+            [],
+            max_tokens=max_tokens,
+        )
+        trace.api_calls = 1
+        trace.stop_reason = response.stop
+        return _finish(
+            trace,
+            Usage(response.usage.input_tokens, response.usage.output_tokens),
+            started,
+            response.text,
+            provider,
+        )
+    except ProviderError as exc:
+        trace.error = str(exc)
+        return _finish(trace, Usage(), started, "", provider)
