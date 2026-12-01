@@ -1,4 +1,4 @@
-"""USD prices per million tokens (Anthropic first-party API, checked 2026-12-01).
+"""USD prices per million tokens used only for the estimated-cost-if-paid column.
 
 Cache writes use the 5-minute TTL (1.25x input). Update this table when prices change.
 """
