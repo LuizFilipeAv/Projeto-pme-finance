@@ -1,0 +1,71 @@
+[project]
+name = "pme-finance-mcp"
+version = "0.1.0"
+description = "MCP server for SME financial analysis: deterministic tools compute, the model explains."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Luiz Filipe Avila" }]
+keywords = ["mcp", "llm", "finance", "sme", "duckdb", "evals"]
+classifiers = [
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+    "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+    "duckdb>=1.1",
+    "pydantic>=2.9",
+    "typer>=0.12",
+    "structlog>=24.1",
+]
+
+[project.scripts]
+pme-finance-mcp = "pme_finance_mcp.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "mypy>=1.13",
+    "ruff>=0.7",
+    "pre-commit>=4.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pme_finance_mcp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "N", "PT", "C4", "PL"]
+ignore = ["PLR0913", "PLR2004"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR0915"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["pme_finance_mcp"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
