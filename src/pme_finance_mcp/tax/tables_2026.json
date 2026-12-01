@@ -1,0 +1,25 @@
+{
+  "name": "Simples Nacional - Anexos III e V",
+  "source": "Lei Complementar 123/2006, art. 18 and Anexos III and V, as amended by Lei Complementar 155/2016 (in force since 2018-01-01). https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm and https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp155.htm",
+  "verified_on": "2026-12-01",
+  "fator_r_threshold": "0.28",
+  "max_rbt12_cents": 480000000,
+  "annexes": {
+    "III": [
+      {"up_to_cents": 18000000, "nominal_rate": "0.06", "deduction_cents": 0},
+      {"up_to_cents": 36000000, "nominal_rate": "0.112", "deduction_cents": 936000},
+      {"up_to_cents": 72000000, "nominal_rate": "0.135", "deduction_cents": 1764000},
+      {"up_to_cents": 180000000, "nominal_rate": "0.16", "deduction_cents": 3564000},
+      {"up_to_cents": 360000000, "nominal_rate": "0.21", "deduction_cents": 12564000},
+      {"up_to_cents": 480000000, "nominal_rate": "0.33", "deduction_cents": 64800000}
+    ],
+    "V": [
+      {"up_to_cents": 18000000, "nominal_rate": "0.155", "deduction_cents": 0},
+      {"up_to_cents": 36000000, "nominal_rate": "0.18", "deduction_cents": 450000},
+      {"up_to_cents": 72000000, "nominal_rate": "0.195", "deduction_cents": 990000},
+      {"up_to_cents": 180000000, "nominal_rate": "0.205", "deduction_cents": 1710000},
+      {"up_to_cents": 360000000, "nominal_rate": "0.23", "deduction_cents": 6210000},
+      {"up_to_cents": 480000000, "nominal_rate": "0.305", "deduction_cents": 54000000}
+    ]
+  }
+}
