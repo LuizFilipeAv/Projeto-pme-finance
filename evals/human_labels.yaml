@@ -1,0 +1,15 @@
+# Human calibration labels for the LLM judge (docs/SPEC.md 6.2 item 4).
+# Luiz: read each answer in its trace (same question_id / model / mode / repeat), then replace
+# `human_score: null` with your own 1-5 score using the same scale as the judge:
+# 5 = correct, grounded and explains what the rubric asks; 1 = wrong or invented numbers.
+# Optionally write a short `note`. Entries left null are ignored.
+- {question_id: q001, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q007, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q012, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q018, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q022, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q026, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q031, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q035, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q038, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q041, model: claude-opus-5-5, mode: tools, repeat: 0, human_score: null, note: ""}
