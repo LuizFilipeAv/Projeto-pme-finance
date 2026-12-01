@@ -19,3 +19,5 @@ evals/.cache/
 evals/traces/
 .claude/
 .opencode/
+web/node_modules/
+web/dist/
