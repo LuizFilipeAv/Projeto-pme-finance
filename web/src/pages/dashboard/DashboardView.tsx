@@ -3,6 +3,7 @@ import { DataState } from '../../components/DataState';
 import { useData } from '../../data/useData';
 import type { Meta } from '../../data/types';
 import { DashboardHeader } from './DashboardHeader';
+import { DreSection } from './DreSection';
 import { KeyFigures } from './KeyFigures';
 import styles from './DashboardView.module.css';
 
@@ -39,6 +40,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
       <DashboardHeader meta={meta} years={years} year={year} onYearChange={setYear} />
       <div className={styles.sections}>
         <KeyFigures year={year} />
+        <DreSection year={year} />
       </div>
     </main>
   );

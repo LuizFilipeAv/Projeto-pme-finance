@@ -1,0 +1,27 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.note {
+  margin-top: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.chart {
+  margin: 0;
+}
+
+.category {
+  padding-left: var(--space-8);
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.result th,
+.result td {
+  border-top: 1px solid var(--ink-2);
+  font-weight: 600;
+}
