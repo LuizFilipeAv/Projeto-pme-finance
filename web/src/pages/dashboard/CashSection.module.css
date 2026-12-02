@@ -1,0 +1,20 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.note,
+.low {
+  margin-top: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.chart {
+  margin: 0;
+}
+
+.low {
+  color: var(--negative);
+}

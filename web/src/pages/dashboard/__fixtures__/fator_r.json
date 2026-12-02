@@ -1,0 +1,32 @@
+{
+  "annex": "III",
+  "annex_changes": [
+    {
+      "from_annex": "V",
+      "month": "2026-07",
+      "to_annex": "III"
+    }
+  ],
+  "annex_timeline": [
+    { "annex": "V", "fator_r_pct": "25.58", "month": "2025-01" },
+    { "annex": "V", "fator_r_pct": "24.03", "month": "2025-12" },
+    { "annex": "V", "fator_r_pct": "27.93", "month": "2026-06" },
+    { "annex": "III", "fator_r_pct": "29.11", "month": "2026-07" },
+    { "annex": "III", "fator_r_pct": "35.20", "month": "2026-12" }
+  ],
+  "difference_vs_other": { "brl": "-R$ 5.937,39", "cents": -593739 },
+  "effective_rate_pct": "13.41",
+  "fator_r_pct": "35.20",
+  "other_annex": "V",
+  "other_effective_rate_pct": "19.26",
+  "other_tax_month": { "brl": "R$ 19.552,63", "cents": 1955263 },
+  "payroll_12m": { "brl": "R$ 484.275,60", "cents": 48427560 },
+  "payroll_gap_to_threshold": { "brl": "R$ 0,00", "cents": 0 },
+  "rbt12": { "brl": "R$ 1.375.745,00", "cents": 137574500 },
+  "reference_month": "2026-12",
+  "revenue_month": { "brl": "R$ 101.535,00", "cents": 10153500 },
+  "tax_month": { "brl": "R$ 13.615,24", "cents": 1361524 },
+  "threshold_pct": "28.00",
+  "window_end": "2026-11",
+  "window_start": "2025-12"
+}

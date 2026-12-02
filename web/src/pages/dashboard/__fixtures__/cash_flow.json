@@ -1,0 +1,66 @@
+{
+  "end": "2026-12",
+  "lowest_runway_month": "2026-02",
+  "months": [
+    {
+      "closing_balance": { "brl": "R$ 123.335,70", "cents": 12333570 },
+      "distribution_outflow": { "brl": "R$ 0,00", "cents": 0 },
+      "fixed_cost_avg_3m": { "brl": "R$ 56.167,33", "cents": 5616733 },
+      "inflows": { "brl": "R$ 121.100,00", "cents": 12110000 },
+      "month": "2025-12",
+      "net_flow": { "brl": "R$ 25.515,44", "cents": 2551544 },
+      "opening_balance": { "brl": "R$ 97.820,26", "cents": 9782026 },
+      "operating_outflow": { "brl": "R$ 24.811,00", "cents": 2481100 },
+      "payroll_outflow": { "brl": "R$ 49.260,00", "cents": 4926000 },
+      "runway_months": "2.20",
+      "tax_outflow": { "brl": "R$ 21.513,56", "cents": 2151356 },
+      "total_outflows": { "brl": "R$ 95.584,56", "cents": 9558456 }
+    },
+    {
+      "closing_balance": { "brl": "R$ 101.345,53", "cents": 10134553 },
+      "distribution_outflow": { "brl": "R$ 45.000,00", "cents": 4500000 },
+      "fixed_cost_avg_3m": { "brl": "R$ 56.755,73", "cents": 5675573 },
+      "inflows": { "brl": "R$ 96.620,00", "cents": 9662000 },
+      "month": "2026-01",
+      "net_flow": { "brl": "-R$ 21.990,17", "cents": -2199017 },
+      "opening_balance": { "brl": "R$ 123.335,70", "cents": 12333570 },
+      "operating_outflow": { "brl": "R$ 24.784,60", "cents": 2478460 },
+      "payroll_outflow": { "brl": "R$ 27.303,60", "cents": 2730360 },
+      "runway_months": "1.79",
+      "tax_outflow": { "brl": "R$ 21.521,97", "cents": 2152197 },
+      "total_outflows": { "brl": "R$ 118.610,17", "cents": 11861017 }
+    },
+    {
+      "closing_balance": { "brl": "R$ 35.752,34", "cents": 3575234 },
+      "distribution_outflow": { "brl": "R$ 0,00", "cents": 0 },
+      "fixed_cost_avg_3m": { "brl": "R$ 57.325,47", "cents": 5732547 },
+      "inflows": { "brl": "R$ 73.780,00", "cents": 7378000 },
+      "month": "2026-02",
+      "net_flow": { "brl": "-R$ 65.593,19", "cents": -6559319 },
+      "opening_balance": { "brl": "R$ 101.345,53", "cents": 10134553 },
+      "operating_outflow": { "brl": "R$ 95.359,60", "cents": 9535960 },
+      "payroll_outflow": { "brl": "R$ 27.303,60", "cents": 2730360 },
+      "runway_months": "0.62",
+      "tax_outflow": { "brl": "R$ 16.709,99", "cents": 1670999 },
+      "total_outflows": { "brl": "R$ 139.373,19", "cents": 13937319 }
+    },
+    {
+      "closing_balance": { "brl": "R$ 128.592,09", "cents": 12859209 },
+      "distribution_outflow": { "brl": "R$ 0,00", "cents": 0 },
+      "fixed_cost_avg_3m": { "brl": "R$ 73.214,40", "cents": 7321440 },
+      "inflows": { "brl": "R$ 102.690,00", "cents": 10269000 },
+      "month": "2026-12",
+      "net_flow": { "brl": "-R$ 3.442,80", "cents": -344280 },
+      "opening_balance": { "brl": "R$ 132.034,89", "cents": 13203489 },
+      "operating_outflow": { "brl": "R$ 23.981,60", "cents": 2398160 },
+      "payroll_outflow": { "brl": "R$ 66.535,20", "cents": 6653520 },
+      "runway_months": "1.76",
+      "tax_outflow": { "brl": "R$ 15.616,00", "cents": 1561600 },
+      "total_outflows": { "brl": "R$ 106.132,80", "cents": 10613280 }
+    }
+  ],
+  "months_below_one_month_runway": ["2026-02"],
+  "start": "2025-01",
+  "total_inflows": { "brl": "R$ 2.734.990,00", "cents": 273499000 },
+  "total_outflows": { "brl": "R$ 2.701.397,91", "cents": 270139791 }
+}

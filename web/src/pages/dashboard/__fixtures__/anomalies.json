@@ -1,0 +1,39 @@
+{
+  "anomalies": [
+    {
+      "category": "equipment",
+      "client_id": null,
+      "description": "Expense spike in equipment for 2026-02: R$ 70.000,00 is R$ 70.000,00 above mean R$ 0,00.",
+      "evidence": {
+        "history_months": 6,
+        "mean_6m_cents": 0,
+        "month_total_cents": 7000000,
+        "std_6m_cents": 0
+      },
+      "impact": { "brl": "R$ 70.000,00", "cents": 7000000 },
+      "month": "2026-02",
+      "severity": "high",
+      "type": "expense_spike"
+    },
+    {
+      "category": null,
+      "client_id": "C07",
+      "description": "Negative margin client: Studio Pilates Equilíbrio (C07) margin -R$ 34.537,62 (-50.14%).",
+      "evidence": {
+        "margin_cents": -3453762,
+        "margin_pct": "-50.14"
+      },
+      "impact": { "brl": "R$ 34.537,62", "cents": 3453762 },
+      "month": null,
+      "severity": "high",
+      "type": "negative_margin_client"
+    }
+  ],
+  "counts_by_type": {
+    "expense_spike": 1,
+    "negative_margin_client": 1
+  },
+  "end": "2026-12",
+  "sensitivity": "medium",
+  "start": "2025-01"
+}
