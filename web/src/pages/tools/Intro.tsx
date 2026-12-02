@@ -1,6 +1,7 @@
+import { repoFile } from '../../lib/repo';
 import styles from './tools.module.css';
 
-const analyticsDocs = 'https://github.com/LuizFilipeAv/pme-finance-mcp/blob/main/docs/analytics.md';
+const analyticsDocs = repoFile('docs/analytics.md');
 
 export function Intro() {
   return (
