@@ -17,14 +17,14 @@ export function ExampleBlock({ example }: { example?: ToolExample }) {
         <div>
           <h4 className={styles.exampleLabel}>Response</h4>
           <JsonBlock value={example.output} name={`${example.tool} response`} collapsible />
+          <aside className={styles.provenance}>
+            <p>
+              <strong>Provenance.</strong> tool, params, computed_at, data_version: every answer is
+              traceable.
+            </p>
+          </aside>
         </div>
       </div>
-      <aside className={styles.provenance}>
-        <p>
-          <strong>Provenance.</strong> tool, params, computed_at, data_version: every answer is
-          traceable.
-        </p>
-      </aside>
     </>
   );
 }
