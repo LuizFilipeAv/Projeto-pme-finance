@@ -1,10 +1,11 @@
 import { Pill } from '../../components/Pill';
-import type { CatalogTool } from '../../data/types';
+import type { CatalogTool, ToolExample } from '../../data/types';
+import { ExampleBlock } from './ExampleBlock';
 import { ParamsTable } from './ParamsTable';
 import { paragraphs, parameters, schemaTitle } from './schema';
 import styles from './tools.module.css';
 
-export function ToolSection({ tool }: { tool: CatalogTool }) {
+export function ToolSection({ tool, example }: { tool: CatalogTool; example?: ToolExample }) {
   const outputTitle = schemaTitle(tool.output_schema) ?? 'Unnamed output';
 
   return (
@@ -28,6 +29,8 @@ export function ToolSection({ tool }: { tool: CatalogTool }) {
       </div>
       <h3 className={styles.subheading}>Parameters</h3>
       <ParamsTable rows={parameters(tool)} tool={tool.name} />
+      <h3 className={styles.subheading}>Example</h3>
+      <ExampleBlock example={example} />
     </section>
   );
 }
