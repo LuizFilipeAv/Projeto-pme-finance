@@ -1,0 +1,14 @@
+.stack {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.note {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.stack h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
