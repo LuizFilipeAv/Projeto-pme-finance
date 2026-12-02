@@ -21,6 +21,11 @@ export function groupsOf(report: EvalReport | unknown): GroupSummary[] {
     if (Array.isArray(value)) {
       return value.filter(isRecord).map((item) => item as GroupSummary);
     }
+    if (isRecord(value)) {
+      return Object.values(value)
+        .filter(isRecord)
+        .map((item) => item as GroupSummary);
+    }
   }
   return [];
 }

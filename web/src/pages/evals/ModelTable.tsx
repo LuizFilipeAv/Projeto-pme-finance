@@ -18,6 +18,7 @@ interface Metric {
 
 const metrics: Metric[] = [
   { label: 'Questions', value: (group) => integer(group.questions) },
+  { label: 'Traces', value: (group) => integer(group.traces) },
   { label: 'Numeric accuracy', value: (group) => pct(group.numeric_accuracy_pct) },
   { label: 'All keys correct', value: (group) => pct(group.all_keys_correct_pct) },
   {
