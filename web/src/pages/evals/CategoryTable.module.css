@@ -1,0 +1,30 @@
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tableWrap table {
+  min-width: 720px;
+}
+
+.tableWrap thead th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.tableWrap th[scope='row'] {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.tableWrap tbody tr:last-child th,
+.tableWrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.heat {
+  transition: background-color 120ms ease;
+}

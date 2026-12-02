@@ -1,0 +1,31 @@
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tableWrap table {
+  min-width: 560px;
+}
+
+.tableWrap thead th {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.tableWrap th[scope='row'] {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.tableWrap tbody tr:last-child th,
+.tableWrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.estimate {
+  color: var(--ink-2);
+  font-style: italic;
+}

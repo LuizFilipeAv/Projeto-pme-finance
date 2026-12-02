@@ -1,0 +1,231 @@
+{
+  "status": "ready",
+  "report": {
+    "generated_at": "2026-05-01T12:00:00+00:00",
+    "human_labels": 10,
+    "judge_agreement_pct": 90,
+    "groups": [
+      {
+        "model": "llama3.2:3b",
+        "mode": "baseline",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": 54.76,
+        "all_keys_correct_pct": 40.48,
+        "figures_total": 96,
+        "invented_figures": 21,
+        "invented_rate_pct": 21.88,
+        "refusals_ok_pct": 50,
+        "avg_tool_calls": 0,
+        "judge_mean": 2.8,
+        "judge_std": 0.7,
+        "avg_input_tokens": 7100,
+        "avg_output_tokens": 310,
+        "cost_per_question_usd": 0,
+        "estimated_cost_per_question_usd": 0.0021,
+        "latency_p50_s": 11.2,
+        "latency_p95_s": 19.8,
+        "errors": 1
+      },
+      {
+        "model": "llama3.2:3b",
+        "mode": "tools",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": 92.86,
+        "all_keys_correct_pct": 85.71,
+        "accuracy_by_category": {
+          "dre": 100,
+          "cashflow": 85.71,
+          "clients": 100,
+          "receivables": 75,
+          "expenses": 100,
+          "anomalies": 80,
+          "fator_r": 100,
+          "refusal": 100,
+          "simulation": 100,
+          "multi_step": 66.67
+        },
+        "accuracy_by_repeat_mean": 91.4,
+        "accuracy_by_repeat_std": 2.1,
+        "figures_total": 118,
+        "invented_figures": 2,
+        "invented_rate_pct": 1.69,
+        "refusals_ok_pct": 100,
+        "tool_selection_pct": 88.1,
+        "avg_tool_calls": 1.9,
+        "judge_mean": 4.3,
+        "judge_std": 0.6,
+        "avg_input_tokens": 4200,
+        "avg_output_tokens": 240,
+        "cost_per_question_usd": 0,
+        "estimated_cost_per_question_usd": 0.0018,
+        "latency_p50_s": 16.4,
+        "latency_p95_s": 28.7,
+        "errors": 0
+      },
+      {
+        "model": "gemini-2.0-flash-lite",
+        "mode": "baseline",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": 66.67,
+        "all_keys_correct_pct": 52.38,
+        "figures_total": 101,
+        "invented_figures": 11,
+        "invented_rate_pct": 10.89,
+        "refusals_ok_pct": 100,
+        "avg_tool_calls": 0,
+        "judge_mean": 3.4,
+        "judge_std": 0.8,
+        "avg_input_tokens": 9100,
+        "avg_output_tokens": 280,
+        "cost_per_question_usd": 0,
+        "estimated_cost_per_question_usd": 0.0004,
+        "latency_p50_s": 3.1,
+        "latency_p95_s": 6.4,
+        "errors": 0
+      },
+      {
+        "model": "gemini-2.0-flash-lite",
+        "mode": "tools",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": 95.24,
+        "all_keys_correct_pct": 90.48,
+        "accuracy_by_category": {
+          "dre": { "numeric_accuracy_pct": 100 },
+          "cashflow": { "numeric_accuracy_pct": 100 },
+          "clients": { "numeric_accuracy_pct": 83.33 },
+          "receivables": { "numeric_accuracy_pct": 100 },
+          "expenses": { "numeric_accuracy_pct": 100 },
+          "anomalies": { "numeric_accuracy_pct": 100 },
+          "fator_r": { "numeric_accuracy_pct": 100 },
+          "refusal": { "numeric_accuracy_pct": 100 },
+          "simulation": { "numeric_accuracy_pct": 100 },
+          "multi_step": { "numeric_accuracy_pct": 100 }
+        },
+        "accuracy_by_repeat_mean": 95.1,
+        "accuracy_by_repeat_std": 1.2,
+        "figures_total": 124,
+        "invented_figures": 0,
+        "invented_rate_pct": 0,
+        "refusals_ok_pct": 100,
+        "tool_selection_pct": 95.24,
+        "avg_tool_calls": 1.4,
+        "judge_mean": 4.6,
+        "judge_std": 0.4,
+        "avg_input_tokens": 5300,
+        "avg_output_tokens": 210,
+        "cost_per_question_usd": 0,
+        "estimated_cost_per_question_usd": 0.0003,
+        "latency_p50_s": 4.6,
+        "latency_p95_s": 8.9,
+        "errors": 0
+      }
+    ]
+  },
+  "traces": [
+    {
+      "question_id": "q031",
+      "question": "O Fator R de julho de 2026 mantém a empresa no Anexo III? Qual a economia mensal?",
+      "category": "fator_r",
+      "model": "llama3.2:3b",
+      "mode": "tools",
+      "final_text": "Sim. Em 2026-07 o Fator R ficou acima do limite e a empresa permanece no Anexo III.\n\n```json\n{\"month\": \"2026-07\", \"annex\": \"III\", \"tax_delta_cents\": -184230}\n```",
+      "tool_calls": [
+        {
+          "name": "compute_fator_r",
+          "arguments": { "reference_month": "2026-07" }
+        },
+        {
+          "name": "get_income_statement",
+          "arguments": { "start": "2026-01", "end": "2026-06" }
+        }
+      ],
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "invented": []
+    },
+    {
+      "question_id": "q007",
+      "question": "Qual foi o fluxo de caixa líquido em 2026-05?",
+      "category": "cashflow",
+      "model": "llama3.2:3b",
+      "mode": "baseline",
+      "final_text": "O fluxo líquido de 2026-05 foi R$ 48.210,00, uma melhora de 31,7 em relação ao mês anterior.",
+      "tool_calls": [],
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "invented": ["R$ 48.210,00", "31,7"]
+    },
+    {
+      "question_id": "q012",
+      "question": "Qual foi a receita líquida em 2026-03?",
+      "category": "dre",
+      "model": "gemini-2.0-flash-lite",
+      "mode": "tools",
+      "final_text": "A receita líquida de 2026-03 foi R$ 1.234,56, já descontado o Simples.",
+      "tool_calls": [
+        {
+          "name": "get_income_statement",
+          "arguments": { "start": "2026-03", "end": "2026-03" }
+        }
+      ],
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "invented": ["R$ 1.234,56"]
+    },
+    {
+      "question_id": "q019",
+      "question": "Qual cliente concentra a maior parte da receita?",
+      "category": "clients",
+      "model": "llama3.2:3b",
+      "mode": "tools",
+      "final_text": "O cliente com maior participação na receita é a Aurora Digital, com 38,4% do total.\n\n```json\n{\"client\": \"Aurora Digital\", \"revenue_share_pct\": 38.4}\n```",
+      "tool_calls": [
+        {
+          "name": "get_margin_by_client",
+          "arguments": { "start": "2025-01", "end": "2026-12", "top_n": 3 }
+        }
+      ],
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "invented": []
+    },
+    {
+      "question_id": "q003",
+      "question": "Como a receita bruta evoluiu no primeiro trimestre de 2026?",
+      "category": "dre",
+      "model": "llama3.2:3b",
+      "mode": "tools",
+      "final_text": "A receita bruta subiu de janeiro para março de 2026.\n\n```json\n{\"change_pct\": 8.2}\n```",
+      "tool_calls": [
+        {
+          "name": "get_income_statement",
+          "arguments": { "start": "2026-01", "end": "2026-03" }
+        }
+      ],
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "invented": []
+    },
+    {
+      "question_id": "q031",
+      "question": "O Fator R de julho de 2026 mantém a empresa no Anexo III? Qual a economia mensal?",
+      "category": "fator_r",
+      "model": "gemini-2.0-flash-lite",
+      "mode": "tools",
+      "final_text": "Sim. O Fator R de 2026-07 é 29,11%, acima do limite, então a empresa fica no Anexo III.\n\n```json\n{\"month\": \"2026-07\", \"annex\": \"III\", \"tax_delta_cents\": -184230}\n```",
+      "tool_calls": [
+        {
+          "name": "compute_fator_r",
+          "arguments": { "reference_month": "2026-07" }
+        }
+      ],
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "invented": []
+    }
+  ]
+}
