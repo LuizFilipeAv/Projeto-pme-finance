@@ -3,6 +3,7 @@ import { DataState } from '../../components/DataState';
 import { useData } from '../../data/useData';
 import type { Meta } from '../../data/types';
 import { DashboardHeader } from './DashboardHeader';
+import { KeyFigures } from './KeyFigures';
 import styles from './DashboardView.module.css';
 
 function yearsBetween(first: string, last: string): string[] {
@@ -36,7 +37,9 @@ function DashboardContent({ meta }: { meta: Meta }) {
   return (
     <main className="page-shell">
       <DashboardHeader meta={meta} years={years} year={year} onYearChange={setYear} />
-      <div className={styles.sections} />
+      <div className={styles.sections}>
+        <KeyFigures year={year} />
+      </div>
     </main>
   );
 }

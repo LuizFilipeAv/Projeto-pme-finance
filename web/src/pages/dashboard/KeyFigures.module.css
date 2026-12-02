@@ -1,0 +1,26 @@
+.figures :global(.figure-row) {
+  flex-wrap: wrap;
+  row-gap: var(--space-4);
+}
+
+.figures :global(.figure-row) > div {
+  min-width: 8.5rem;
+}
+
+@media (max-width: 639px) {
+  .figures :global(.figure-row) {
+    flex-direction: column;
+  }
+
+  .figures :global(.figure-row) > div {
+    border-right: 0;
+    padding-right: 0;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .figures :global(.figure-row) > div:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
