@@ -3,6 +3,7 @@ import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
 import { InventedFigures } from './InventedFigures';
 import { ModelTable } from './ModelTable';
+import { TraceExplorer } from './TraceExplorer';
 import styles from './EvalsReport.module.css';
 
 export interface EvalsReportProps {
@@ -25,6 +26,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       <ModelTable report={report} />
       <CategoryTable report={report} />
       <InventedFigures traces={traces} />
+      <TraceExplorer traces={traces} />
     </div>
   );
 }
