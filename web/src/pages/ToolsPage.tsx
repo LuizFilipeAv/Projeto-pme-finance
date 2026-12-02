@@ -6,6 +6,8 @@ import { Page } from '../components/Page';
 import type { Catalog, ToolExamples } from '../data/types';
 import { useData } from '../data/useData';
 import { Intro } from './tools/Intro';
+import { PromptsSection } from './tools/PromptsSection';
+import { ResourcesSection } from './tools/ResourcesSection';
 import { ToolIndex } from './tools/ToolIndex';
 import { ToolSection } from './tools/ToolSection';
 import styles from './tools/tools.module.css';
@@ -74,6 +76,8 @@ export function ToolsPage() {
           {catalog.tools.map((tool) => (
             <ToolSection key={tool.name} tool={tool} example={exampleByTool.get(tool.name)} />
           ))}
+          <ResourcesSection resources={catalog.resources} />
+          <PromptsSection prompts={catalog.prompts} />
         </div>
       </div>
     </Page>

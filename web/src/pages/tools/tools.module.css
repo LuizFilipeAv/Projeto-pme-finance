@@ -261,6 +261,16 @@
   padding-top: var(--space-8);
 }
 
+.sectionHeading {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+
+.sectionLead {
+  margin-bottom: var(--space-4);
+  color: var(--ink-2);
+}
+
 .prompt {
   margin-top: var(--space-6);
 }
