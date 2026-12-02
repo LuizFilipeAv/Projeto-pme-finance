@@ -8,9 +8,13 @@ interface Props {
   evals: Evals;
 }
 
-function clampPct(value: number): number {
-  if (!Number.isFinite(value)) return 0;
+function clampPct(value: number | null): number {
+  if (value === null || !Number.isFinite(value)) return 0;
   return Math.max(0, Math.min(100, value));
+}
+
+function formatPct(value: number | null): string {
+  return value === null ? '—' : `${value.toFixed(0)}%`;
 }
 
 function MetricBars({
@@ -18,14 +22,12 @@ function MetricBars({
   baseline,
   tools,
   animate,
-  format,
   tone,
 }: {
   label: string;
-  baseline: number;
-  tools: number;
+  baseline: number | null;
+  tools: number | null;
   animate: boolean;
-  format: (value: number) => string;
   tone: 'accuracy' | 'invented';
 }) {
   const b = clampPct(baseline);
@@ -41,7 +43,7 @@ function MetricBars({
             style={{ width: animate ? `${b}%` : '0%' }}
           />
         </div>
-        <span className={styles.value}>{format(baseline)}</span>
+        <span className={styles.value}>{formatPct(baseline)}</span>
       </div>
       <div className={styles.row}>
         <span className={styles.rowLabel}>MCP tools</span>
@@ -51,7 +53,7 @@ function MetricBars({
             style={{ width: animate ? `${t}%` : '0%' }}
           />
         </div>
-        <span className={styles.value}>{format(tools)}</span>
+        <span className={styles.value}>{formatPct(tools)}</span>
       </div>
     </div>
   );
@@ -66,7 +68,6 @@ function ModelResult({ summary, animate }: { summary: EvalSummary; animate: bool
         baseline={summary.baselineAccuracy}
         tools={summary.toolsAccuracy}
         animate={animate}
-        format={(v) => `${v.toFixed(0)}%`}
         tone="accuracy"
       />
       <MetricBars
@@ -74,7 +75,6 @@ function ModelResult({ summary, animate }: { summary: EvalSummary; animate: bool
         baseline={summary.baselineInvented}
         tools={summary.toolsInvented}
         animate={animate}
-        format={(v) => `${v.toFixed(0)}%`}
         tone="invented"
       />
     </article>

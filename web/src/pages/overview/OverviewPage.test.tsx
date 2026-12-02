@@ -55,8 +55,12 @@ describe('OverviewPage', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('gemma3:4b')).toBeTruthy();
+    expect(await screen.findByText('qwen3:4b')).toBeTruthy();
     expect(screen.getByText('97%')).toBeTruthy();
+    expect(screen.getByText('42%')).toBeTruthy();
+    // The tools group has no invented_rate_pct: it must read "—", never a made-up 0%.
+    expect(screen.getByText('—')).toBeTruthy();
+    expect(screen.queryByText('0%')).toBeNull();
     expect(screen.getByText('9 tools, 3 resources, 2 prompts')).toBeTruthy();
     expect(
       screen.getByRole('heading', {
@@ -81,5 +85,16 @@ describe('OverviewPage', () => {
     );
 
     expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('names the server parts without numbers when the catalog is missing', async () => {
+    mockFetch({ 'evals.json': evalsEmpty });
+    render(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('tools, resources and prompts')).toBeTruthy();
   });
 });

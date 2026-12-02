@@ -6,9 +6,10 @@ interface Props {
 }
 
 export function HowItWorksSection({ catalog }: Props) {
-  const toolCount = catalog?.tools.length ?? 9;
-  const resourceCount = catalog?.resources.length ?? 3;
-  const promptCount = catalog?.prompts.length ?? 2;
+  // Counts come only from catalog.json; without it the diagram names the parts without numbers.
+  const serverParts = catalog
+    ? `${catalog.tools.length} tools, ${catalog.resources.length} resources, ${catalog.prompts.length} prompts`
+    : 'tools, resources and prompts';
 
   return (
     <section className={styles.section} aria-labelledby="how-it-works">
@@ -38,7 +39,7 @@ export function HowItWorksSection({ catalog }: Props) {
             pme-finance-mcp server
           </text>
           <text className={styles.diagramMuted} x="350" y="92" textAnchor="middle">
-            {toolCount} tools, {resourceCount} resources, {promptCount} prompts
+            {serverParts}
           </text>
 
           <path className={styles.diagramArrow} d="M455 80 L500 80" />
