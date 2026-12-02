@@ -7,6 +7,7 @@ import { CashSection } from './CashSection';
 import { ClientsSection } from './ClientsSection';
 import { DashboardHeader } from './DashboardHeader';
 import { DreSection } from './DreSection';
+import { FatorRSection } from './FatorRSection';
 import { KeyFigures } from './KeyFigures';
 import styles from './DashboardView.module.css';
 
@@ -47,6 +48,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
         <CashSection />
         <ClientsSection />
         <AgingSection />
+        <FatorRSection />
       </div>
     </main>
   );
