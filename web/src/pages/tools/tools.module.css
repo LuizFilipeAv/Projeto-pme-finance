@@ -232,6 +232,27 @@
   color: var(--ink);
 }
 
+.tokKey {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.tokString {
+  color: var(--positive);
+}
+
+.tokNumber {
+  color: var(--info);
+}
+
+.tokLiteral {
+  color: var(--negative);
+}
+
+.tokPunct {
+  color: var(--ink-2);
+}
+
 .resourcesSection,
 .promptsSection,
 .connectSection {
