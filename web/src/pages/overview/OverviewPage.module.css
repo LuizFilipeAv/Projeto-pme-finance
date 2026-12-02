@@ -1,10 +1,13 @@
+/* minmax(0, 1fr): an auto column would grow to the longest code line and overflow on phones. */
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-16);
 }
 
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 

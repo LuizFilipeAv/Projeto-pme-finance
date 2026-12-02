@@ -42,7 +42,7 @@ p {
 h1,
 h2,
 h3 {
-  font-family: Fraunces, serif;
+  font-family: 'Fraunces Variable', Georgia, serif;
   font-variation-settings: 'opsz' 72;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -97,18 +97,27 @@ a:hover {
 .figure-row strong {
   font-size: var(--text-lg);
 }
+/* Grid and flex items default to min-width: auto and grow to their longest code line or table,
+   which pushes the page past 360px. Let them shrink; pre and .table-wrap scroll inside instead. */
+main :where(*) {
+  min-width: 0;
+}
 .table-wrap {
   overflow: auto;
+  max-width: 100%;
 }
 table {
   width: 100%;
   border-collapse: collapse;
 }
+/* No sticky headers: .table-wrap scrolls on its own, so a sticky offset would land inside the
+   table and cover the first rows. */
 th {
-  position: sticky;
-  top: 4rem;
-  background: var(--paper);
   text-align: left;
+}
+thead th {
+  color: var(--ink-2);
+  font-weight: 600;
 }
 th,
 td {
@@ -120,6 +129,7 @@ tr:hover {
 }
 .numeric {
   text-align: right;
+  white-space: nowrap;
 }
 .sort-button {
   display: inline-flex;
@@ -206,7 +216,7 @@ pre button {
 }
 .wordmark {
   color: var(--ink);
-  font-family: Fraunces, serif;
+  font-family: 'Fraunces Variable', Georgia, serif;
   font-size: var(--text-md);
   font-weight: 600;
   text-decoration: none;
