@@ -1,6 +1,7 @@
 import { Pill } from '../../components/Pill';
 import type { CatalogTool } from '../../data/types';
-import { paragraphs, schemaTitle } from './schema';
+import { ParamsTable } from './ParamsTable';
+import { paragraphs, parameters, schemaTitle } from './schema';
 import styles from './tools.module.css';
 
 export function ToolSection({ tool }: { tool: CatalogTool }) {
@@ -25,6 +26,8 @@ export function ToolSection({ tool }: { tool: CatalogTool }) {
         </span>
         <Pill severity="low">{tool.read_only ? 'Read-only' : 'Read and write'}</Pill>
       </div>
+      <h3 className={styles.subheading}>Parameters</h3>
+      <ParamsTable rows={parameters(tool)} tool={tool.name} />
     </section>
   );
 }
