@@ -3,6 +3,7 @@ import { DataState } from '../../components/DataState';
 import { useData } from '../../data/useData';
 import type { Meta } from '../../data/types';
 import { CashSection } from './CashSection';
+import { ClientsSection } from './ClientsSection';
 import { DashboardHeader } from './DashboardHeader';
 import { DreSection } from './DreSection';
 import { KeyFigures } from './KeyFigures';
@@ -43,6 +44,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
         <KeyFigures year={year} />
         <DreSection year={year} />
         <CashSection />
+        <ClientsSection />
       </div>
     </main>
   );
