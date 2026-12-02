@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { DataState } from '../../components/DataState';
 import { useData } from '../../data/useData';
 import type { Meta } from '../../data/types';
+import { AgingSection } from './AgingSection';
 import { CashSection } from './CashSection';
 import { ClientsSection } from './ClientsSection';
 import { DashboardHeader } from './DashboardHeader';
@@ -45,6 +46,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
         <DreSection year={year} />
         <CashSection />
         <ClientsSection />
+        <AgingSection />
       </div>
     </main>
   );
