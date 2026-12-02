@@ -1,4 +1,5 @@
 import type { EvalTrace } from '../../data/types';
+import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
 import { ModelTable } from './ModelTable';
 import styles from './EvalsReport.module.css';
@@ -22,6 +23,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       </p>
       <HeadlineComparison report={report} />
       <ModelTable report={report} />
+      <CategoryTable report={report} />
     </div>
   );
 }
