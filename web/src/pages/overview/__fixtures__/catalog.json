@@ -1,0 +1,15 @@
+{
+  "prompts": [{ "name": "monthly_close_review" }, { "name": "client_health_check" }],
+  "resources": [{ "name": "profile" }, { "name": "data_dictionary" }, { "name": "glossary" }],
+  "tools": [
+    { "name": "list_available_periods" },
+    { "name": "get_income_statement" },
+    { "name": "get_cash_flow" },
+    { "name": "get_margin_by_client" },
+    { "name": "get_receivables_aging" },
+    { "name": "get_expense_breakdown" },
+    { "name": "detect_anomalies" },
+    { "name": "compute_fator_r" },
+    { "name": "simulate_scenario" }
+  ]
+}
