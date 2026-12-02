@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import type { EvalTrace } from '../../data/types';
 import { modeLabel } from './metrics';
+import { TraceDetail } from './TraceDetail';
 import styles from './TraceExplorer.module.css';
 
 function traceKey(trace: EvalTrace): string {
@@ -125,13 +126,13 @@ export function TraceExplorer({ traces }: { traces: EvalTrace[] }) {
             })}
           </ul>
         )}
-        <div className={styles.detail}>
-          {selected ? (
-            <p>Trace detail for {selected.question_id}.</p>
-          ) : (
+        {selected ? (
+          <TraceDetail trace={selected} />
+        ) : (
+          <div className={styles.detail}>
             <p>Select a trace to see the question, tool calls and final answer.</p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );
