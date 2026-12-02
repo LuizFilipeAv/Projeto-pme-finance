@@ -1,6 +1,7 @@
 import type { EvalTrace } from '../../data/types';
 import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
+import { InventedFigures } from './InventedFigures';
 import { ModelTable } from './ModelTable';
 import styles from './EvalsReport.module.css';
 
@@ -10,7 +11,6 @@ export interface EvalsReportProps {
 }
 
 export function EvalsReport({ report, traces }: EvalsReportProps) {
-  void traces;
   return (
     <div className={styles.stack}>
       <p className={styles.note}>
@@ -24,6 +24,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       <HeadlineComparison report={report} />
       <ModelTable report={report} />
       <CategoryTable report={report} />
+      <InventedFigures traces={traces} />
     </div>
   );
 }
