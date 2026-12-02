@@ -1,0 +1,20 @@
+{
+  "status": "ready",
+  "report": {
+    "groups": [
+      {
+        "model": "gemma3:4b",
+        "mode": "baseline",
+        "numeric_accuracy": 0.42,
+        "invented_figure_rate": 0.31
+      },
+      {
+        "model": "gemma3:4b",
+        "mode": "tools",
+        "numeric_accuracy": 0.97,
+        "invented_figure_rate": 0.0
+      }
+    ]
+  },
+  "traces": []
+}
