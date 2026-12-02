@@ -5,6 +5,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Page } from '../components/Page';
 import type { Catalog, ToolExamples } from '../data/types';
 import { useData } from '../data/useData';
+import { InstallSnippets } from './tools/InstallSnippets';
 import { Intro } from './tools/Intro';
 import { PromptsSection } from './tools/PromptsSection';
 import { ResourcesSection } from './tools/ResourcesSection';
@@ -78,6 +79,7 @@ export function ToolsPage() {
           ))}
           <ResourcesSection resources={catalog.resources} />
           <PromptsSection prompts={catalog.prompts} />
+          <InstallSnippets />
         </div>
       </div>
     </Page>
