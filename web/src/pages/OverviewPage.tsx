@@ -1,8 +1,12 @@
-import { Page } from '../components/Page';
+import { OpeningSection } from './overview/OpeningSection';
+import styles from './overview/OverviewPage.module.css';
+
 export function OverviewPage() {
   return (
-    <Page title="Overview">
-      <p>This project keeps financial calculations in tested tools.</p>
-    </Page>
+    <main className="page-shell">
+      <div className={styles.page}>
+        <OpeningSection />
+      </div>
+    </main>
   );
 }
