@@ -1,0 +1,30 @@
+import { Pill } from '../../components/Pill';
+import type { CatalogTool } from '../../data/types';
+import { paragraphs, schemaTitle } from './schema';
+import styles from './tools.module.css';
+
+export function ToolSection({ tool }: { tool: CatalogTool }) {
+  const outputTitle = schemaTitle(tool.output_schema) ?? 'Unnamed output';
+
+  return (
+    <section id={tool.name} aria-labelledby={`${tool.name}-title`} className={styles.toolSection}>
+      <div className={styles.toolHeader}>
+        <h2 id={`${tool.name}-title`}>
+          <code className={styles.toolName}>{tool.name}</code>
+        </h2>
+        {tool.title ? <span className={styles.toolTitle}>{tool.title}</span> : null}
+      </div>
+      <div className={styles.toolDescription}>
+        {paragraphs(tool.description).map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+      </div>
+      <div className={styles.toolMeta}>
+        <span>
+          Returns <code>{outputTitle}</code>
+        </span>
+        <Pill severity="low">{tool.read_only ? 'Read-only' : 'Read and write'}</Pill>
+      </div>
+    </section>
+  );
+}

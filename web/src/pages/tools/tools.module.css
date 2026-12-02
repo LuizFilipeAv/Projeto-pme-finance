@@ -1,0 +1,229 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.mainColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  .index {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+    padding-right: var(--space-2);
+  }
+}
+
+.intro {
+  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.intro p {
+  color: var(--ink-2);
+}
+
+.mobileSelect {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.indexTitle,
+.indexGroup {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.indexTitle {
+  margin-bottom: var(--space-3);
+}
+
+.indexGroup {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.indexList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 0 0 var(--space-3);
+  border-left: 1px solid var(--rule);
+  list-style: none;
+}
+
+.indexList a {
+  display: block;
+  padding: 0.15rem 0;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+
+.indexList a:hover {
+  color: var(--ink);
+}
+
+.indexList a[aria-current='location'] {
+  color: var(--ipe-ink);
+  font-weight: 600;
+}
+
+.indexList code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .mobileSelect {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .indexDesktop {
+    display: none;
+  }
+}
+
+.toolSection {
+  scroll-margin-top: 5.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-8);
+}
+
+.toolSection:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.toolHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.toolHeader h2 {
+  font-size: var(--text-lg);
+}
+
+.toolName {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.toolTitle {
+  color: var(--ink-2);
+}
+
+.toolMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-4) 0 var(--space-6);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.toolMeta code,
+.paramsTable code,
+.promptName {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+}
+
+.toolDescription {
+  max-width: 70ch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.toolDescription p {
+  color: var(--ink-2);
+}
+
+.subheading {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.noParameters,
+.exampleMissing {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.resourcesSection,
+.promptsSection,
+.connectSection {
+  scroll-margin-top: 5.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-8);
+}
+
+.prompt {
+  margin-top: var(--space-6);
+}
+
+.promptHeader {
+  margin-bottom: var(--space-2);
+}
+
+.promptHeader h3 {
+  font-size: var(--text-md);
+}
+
+.prompt p {
+  max-width: 70ch;
+  color: var(--ink-2);
+}
+
+.connectGrid {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.connectGrid h3 {
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2);
+}
+
+.connectGrid p {
+  margin-bottom: var(--space-2);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 768px) {
+  .connectGrid {
+    grid-template-columns: 1fr;
+  }
+}
