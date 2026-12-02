@@ -3,6 +3,7 @@ import { DataState } from '../../components/DataState';
 import { useData } from '../../data/useData';
 import type { Meta } from '../../data/types';
 import { AgingSection } from './AgingSection';
+import { AnomaliesSection } from './AnomaliesSection';
 import { CashSection } from './CashSection';
 import { ClientsSection } from './ClientsSection';
 import { DashboardHeader } from './DashboardHeader';
@@ -49,6 +50,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
         <ClientsSection />
         <AgingSection />
         <FatorRSection />
+        <AnomaliesSection />
       </div>
     </main>
   );
