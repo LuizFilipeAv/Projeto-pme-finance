@@ -1,5 +1,6 @@
 import type { EvalTrace } from '../../data/types';
 import { HeadlineComparison } from './HeadlineComparison';
+import { ModelTable } from './ModelTable';
 import styles from './EvalsReport.module.css';
 
 export interface EvalsReportProps {
@@ -20,6 +21,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
         difference with evals: raw data against MCP tools, and a local model against Gemini.
       </p>
       <HeadlineComparison report={report} />
+      <ModelTable report={report} />
     </div>
   );
 }
