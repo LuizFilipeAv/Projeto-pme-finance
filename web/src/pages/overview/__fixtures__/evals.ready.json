@@ -1,0 +1,19 @@
+{
+  "status": "ready",
+  "report": {
+    "groups": [
+      {
+        "model": "qwen3:4b",
+        "mode": "baseline",
+        "numeric_accuracy_pct": "42.00",
+        "invented_rate_pct": "31.00"
+      },
+      {
+        "model": "qwen3:4b",
+        "mode": "tools",
+        "numeric_accuracy_pct": "97.00"
+      }
+    ]
+  },
+  "traces": []
+}

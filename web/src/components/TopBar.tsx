@@ -1,5 +1,6 @@
 import { Code2, Menu, X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { REPO_URL } from '../lib/repo';
 import { useEffect, useState } from 'react';
 
 const links = [
@@ -50,11 +51,7 @@ export function TopBar() {
               {label}
             </NavLink>
           ))}
-          <a
-            className="github-link"
-            href="https://github.com/LuizFilipeAv/pme-finance-mcp"
-            aria-label="pme-finance-mcp on GitHub"
-          >
+          <a className="github-link" href={REPO_URL} aria-label="pme-finance-mcp on GitHub">
             <Code2 aria-hidden="true" size={18} strokeWidth={1.5} />
           </a>
         </nav>
