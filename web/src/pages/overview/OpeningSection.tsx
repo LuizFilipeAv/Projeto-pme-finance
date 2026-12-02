@@ -1,4 +1,5 @@
 import { ExternalLink } from 'lucide-react';
+import { REPO_URL } from '../../lib/repo';
 import styles from './OverviewPage.module.css';
 
 export function OpeningSection() {
@@ -15,7 +16,7 @@ export function OpeningSection() {
           See the eval results
         </a>
         <a href="#/tools">Browse the tools</a>
-        <a href="https://github.com/luizfilipeav/pme-finance-mcp" target="_blank" rel="noreferrer">
+        <a href={REPO_URL} target="_blank" rel="noreferrer">
           GitHub <ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>

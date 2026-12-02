@@ -1,25 +1,26 @@
+import { repoFile } from '../../lib/repo';
 import styles from './OverviewPage.module.css';
 
 const ADRS = [
   {
-    href: 'https://github.com/luizfilipeav/pme-finance-mcp/blob/main/docs/adr/0001-analytics-puras.md',
+    file: 'docs/adr/0001-tools-compute-model-explains.md',
     label: 'ADR 0001',
-    decision: 'Keep analytics pure and deterministic, separate from MCP and LLM layers.',
+    decision: 'Tools compute, the model explains: business math lives in tested Python only.',
   },
   {
-    href: 'https://github.com/luizfilipeav/pme-finance-mcp/blob/main/docs/adr/0002-duckdb-csv.md',
+    file: 'docs/adr/0002-integer-cents.md',
     label: 'ADR 0002',
-    decision: 'Use DuckDB over CSV files for local, reproducible analytical queries.',
-  },
-  {
-    href: 'https://github.com/luizfilipeav/pme-finance-mcp/blob/main/docs/adr/0003-integer-cents.md',
-    label: 'ADR 0003',
     decision: 'Represent money as integer cents to avoid floating-point drift.',
   },
   {
-    href: 'https://github.com/luizfilipeav/pme-finance-mcp/blob/main/docs/adr/0004-sdk-mcp-direto.md',
+    file: 'docs/adr/0003-duckdb.md',
+    label: 'ADR 0003',
+    decision: 'Use DuckDB over CSV files for local, reproducible analytical queries.',
+  },
+  {
+    file: 'docs/adr/0004-no-agent-framework.md',
     label: 'ADR 0004',
-    decision: 'Use the MCP SDK directly instead of an agent framework for transparent tool loops.',
+    decision: 'Write the eval tool loop directly instead of using an agent framework.',
   },
 ];
 
@@ -30,7 +31,7 @@ export function UnderTheHoodSection() {
       <ul className={styles.adrList}>
         {ADRS.map((adr) => (
           <li key={adr.label}>
-            <a href={adr.href} target="_blank" rel="noreferrer">
+            <a href={repoFile(adr.file)} target="_blank" rel="noreferrer">
               {adr.label}
             </a>
             : {adr.decision}
