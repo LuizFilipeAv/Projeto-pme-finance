@@ -1,0 +1,51 @@
+{
+  "clients": [
+    {
+      "allocated_cost": { "brl": "R$ 229.380,17", "cents": 22938017 },
+      "client_id": "C01",
+      "direct_expenses": { "brl": "R$ 138.541,00", "cents": 13854100 },
+      "hours": 4984,
+      "labor_cost": { "brl": "R$ 90.839,17", "cents": 9083917 },
+      "margin": { "brl": "R$ 609.069,83", "cents": 60906983 },
+      "margin_pct": "72.64",
+      "name": "Atlântica Logística S.A.",
+      "revenue": { "brl": "R$ 838.450,00", "cents": 83845000 },
+      "revenue_share_pct": "30.37"
+    },
+    {
+      "allocated_cost": { "brl": "R$ 103.417,62", "cents": 10341762 },
+      "client_id": "C07",
+      "direct_expenses": { "brl": "R$ 57.600,00", "cents": 5760000 },
+      "hours": 2581,
+      "labor_cost": { "brl": "R$ 45.817,62", "cents": 4581762 },
+      "margin": { "brl": "-R$ 34.537,62", "cents": -3453762 },
+      "margin_pct": "-50.14",
+      "name": "Studio Pilates Equilíbrio",
+      "revenue": { "brl": "R$ 68.880,00", "cents": 6888000 },
+      "revenue_share_pct": "2.49"
+    }
+  ],
+  "concentration_risk": true,
+  "end": "2026-12",
+  "largest_client_id": "C01",
+  "largest_revenue_share_pct": "30.37",
+  "negative_margin_clients": [
+    {
+      "allocated_cost": { "brl": "R$ 103.417,62", "cents": 10341762 },
+      "client_id": "C07",
+      "direct_expenses": { "brl": "R$ 57.600,00", "cents": 5760000 },
+      "hours": 2581,
+      "labor_cost": { "brl": "R$ 45.817,62", "cents": 4581762 },
+      "margin": { "brl": "-R$ 34.537,62", "cents": -3453762 },
+      "margin_pct": "-50.14",
+      "name": "Studio Pilates Equilíbrio",
+      "revenue": { "brl": "R$ 68.880,00", "cents": 6888000 },
+      "revenue_share_pct": "2.49"
+    }
+  ],
+  "start": "2025-01",
+  "total_allocated_cost": { "brl": "R$ 762.435,58", "cents": 76243558 },
+  "total_revenue": { "brl": "R$ 2.760.880,00", "cents": 276088000 },
+  "truncated": false,
+  "unallocated_cost": { "brl": "R$ 782.689,42", "cents": 78268942 }
+}

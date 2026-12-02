@@ -1,0 +1,63 @@
+{
+  "end": "2026-12",
+  "group_by": "month",
+  "rows": [
+    {
+      "annex": "V",
+      "cost_of_services": { "brl": "R$ 56.860,00", "cents": 5686000 },
+      "gross_revenue": { "brl": "R$ 111.700,00", "cents": 11170000 },
+      "net_revenue": { "brl": "R$ 90.178,03", "cents": 9017803 },
+      "operating_expenses": { "brl": "R$ 17.211,00", "cents": 1721100 },
+      "operating_expenses_by_category": {
+        "rent": { "brl": "R$ 6.800,00", "cents": 680000 }
+      },
+      "operating_margin_pct": "14.42",
+      "operating_result": { "brl": "R$ 16.107,03", "cents": 1610703 },
+      "period": "2025-12",
+      "simples_tax": { "brl": "R$ 21.521,97", "cents": 2152197 }
+    },
+    {
+      "annex": "V",
+      "cost_of_services": { "brl": "R$ 34.903,60", "cents": 3490360 },
+      "gross_revenue": { "brl": "R$ 86.695,00", "cents": 8669500 },
+      "net_revenue": { "brl": "R$ 69.985,01", "cents": 6998501 },
+      "operating_expenses": { "brl": "R$ 17.184,60", "cents": 1718460 },
+      "operating_expenses_by_category": {
+        "rent": { "brl": "R$ 7.106,00", "cents": 710600 }
+      },
+      "operating_margin_pct": "20.64",
+      "operating_result": { "brl": "R$ 17.896,81", "cents": 1789681 },
+      "period": "2026-01",
+      "simples_tax": { "brl": "R$ 16.709,99", "cents": 1670999 }
+    },
+    {
+      "annex": "V",
+      "cost_of_services": { "brl": "R$ 34.903,60", "cents": 3490360 },
+      "gross_revenue": { "brl": "R$ 116.535,00", "cents": 11653500 },
+      "net_revenue": { "brl": "R$ 94.065,78", "cents": 9406578 },
+      "operating_expenses": { "brl": "R$ 87.759,60", "cents": 8775960 },
+      "operating_expenses_by_category": {
+        "equipment": { "brl": "R$ 70.000,00", "cents": 7000000 }
+      },
+      "operating_margin_pct": "-24.54",
+      "operating_result": { "brl": "-R$ 28.597,42", "cents": -2859742 },
+      "period": "2026-02",
+      "simples_tax": { "brl": "R$ 22.469,22", "cents": 2246922 }
+    },
+    {
+      "annex": "III",
+      "cost_of_services": { "brl": "R$ 74.135,20", "cents": 7413520 },
+      "gross_revenue": { "brl": "R$ 101.535,00", "cents": 10153500 },
+      "net_revenue": { "brl": "R$ 87.919,76", "cents": 8791976 },
+      "operating_expenses": { "brl": "R$ 16.381,60", "cents": 1638160 },
+      "operating_expenses_by_category": {
+        "rent": { "brl": "R$ 7.106,00", "cents": 710600 }
+      },
+      "operating_margin_pct": "-2.56",
+      "operating_result": { "brl": "-R$ 2.597,04", "cents": -259704 },
+      "period": "2026-12",
+      "simples_tax": { "brl": "R$ 13.615,24", "cents": 1361524 }
+    }
+  ],
+  "start": "2025-01"
+}

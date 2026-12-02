@@ -1,0 +1,49 @@
+{
+  "2025": {
+    "end": "2025-12",
+    "group_by": "total",
+    "rows": [
+      {
+        "annex": null,
+        "cost_of_services": { "brl": "R$ 448.338,00", "cents": 44833800 },
+        "gross_revenue": { "brl": "R$ 1.395.300,00", "cents": 139530000 },
+        "net_revenue": { "brl": "R$ 1.127.906,73", "cents": 112790673 },
+        "operating_expenses": { "brl": "R$ 206.255,00", "cents": 20625500 },
+        "operating_expenses_by_category": {
+          "accounting": { "brl": "R$ 23.400,00", "cents": 2340000 },
+          "rent": { "brl": "R$ 81.600,00", "cents": 8160000 },
+          "software": { "brl": "R$ 45.720,00", "cents": 4572000 }
+        },
+        "operating_margin_pct": "33.92",
+        "operating_result": { "brl": "R$ 473.313,73", "cents": 47331373 },
+        "period": "total",
+        "simples_tax": { "brl": "R$ 267.393,27", "cents": 26739327 }
+      }
+    ],
+    "start": "2025-01"
+  },
+  "2026": {
+    "end": "2026-12",
+    "group_by": "total",
+    "rows": [
+      {
+        "annex": null,
+        "cost_of_services": { "brl": "R$ 615.250,80", "cents": 61525080 },
+        "gross_revenue": { "brl": "R$ 1.365.580,00", "cents": 136558000 },
+        "net_revenue": { "brl": "R$ 1.143.085,12", "cents": 114308512 },
+        "operating_expenses": { "brl": "R$ 275.281,20", "cents": 27528120 },
+        "operating_expenses_by_category": {
+          "accounting": { "brl": "R$ 21.600,00", "cents": 2160000 },
+          "equipment": { "brl": "R$ 70.000,00", "cents": 7000000 },
+          "rent": { "brl": "R$ 85.272,00", "cents": 8527200 },
+          "software": { "brl": "R$ 55.763,20", "cents": 5576320 }
+        },
+        "operating_margin_pct": "18.49",
+        "operating_result": { "brl": "R$ 252.553,12", "cents": 25255312 },
+        "period": "total",
+        "simples_tax": { "brl": "R$ 222.494,88", "cents": 22249488 }
+      }
+    ],
+    "start": "2026-01"
+  }
+}
