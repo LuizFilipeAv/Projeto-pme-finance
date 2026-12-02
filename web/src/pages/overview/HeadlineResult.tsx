@@ -118,6 +118,7 @@ export function HeadlineResult({ evals }: Props) {
         </p>
         <EmptyState
           missing="Run the free local evals to generate a report."
+          hint={null}
           command="uv run python -m evals.run --provider ollama --subset smoke"
         />
       </section>
