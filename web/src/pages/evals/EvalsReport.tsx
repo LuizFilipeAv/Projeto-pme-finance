@@ -1,4 +1,5 @@
 import type { EvalTrace } from '../../data/types';
+import { HeadlineComparison } from './HeadlineComparison';
 import styles from './EvalsReport.module.css';
 
 export interface EvalsReportProps {
@@ -7,7 +8,6 @@ export interface EvalsReportProps {
 }
 
 export function EvalsReport({ report, traces }: EvalsReportProps) {
-  void report;
   void traces;
   return (
     <div className={styles.stack}>
@@ -19,6 +19,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
         LLMs get numbers wrong. This project moves the math into tested tools and measures the
         difference with evals: raw data against MCP tools, and a local model against Gemini.
       </p>
+      <HeadlineComparison report={report} />
     </div>
   );
 }
