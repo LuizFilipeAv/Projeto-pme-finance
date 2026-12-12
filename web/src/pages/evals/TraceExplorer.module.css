@@ -60,8 +60,8 @@
   color: var(--ink);
   text-align: left;
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease;
+    border-color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard);
 }
 
 .trace:hover {

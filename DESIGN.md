@@ -59,9 +59,38 @@ Never encode meaning by color alone: pair it with a sign, label or icon. Text se
 - **Icons:** lucide-react, 1.5px stroke, 16/20px.
 
 ## Motion
-One authored moment: on Overview, the headline baseline-vs-tools bars grow once on first view
-(ease-out-expo, 700ms). Everything else: 120ms color/opacity transitions on hover and focus. Respect
-`prefers-reduced-motion` (no growth, instant).
+Archetype: corporate. Calm, exact, no overshoot. Only `transform` and `opacity` move; layout never
+shifts. Every value comes from a token in `web/src/styles/tokens.css`; none is written inline.
+
+| Token | Value | Use |
+|---|---|---|
+| `--ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | entrances and bar draw (signature curve) |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | hover, focus colour, press |
+| `--dur-fast` | 120ms | hover, press, colour |
+| `--dur-base` | 200ms | route fade, block entrance, state change |
+| `--dur-slow` | 320ms | reserved for larger changes; unused today |
+| `--dur-draw` | 700ms | chart draw, once per page view |
+| `--stagger` | 40ms | step between blocks |
+| `--enter-distance` | 8px | rise of an entering block |
+
+Where it happens:
+- **Route change:** the page frame fades in over `--dur-base` (`.route-frame`, keyed on the path).
+- **First load of a screen:** direct children of Overview, Dashboard, Evals and Tools rise 8px and
+  fade in with a 40ms step (five steps, later blocks share the last delay). Total stays under 400ms.
+  A block that mounts later, such as data replacing a loading or error state, uses the same entrance.
+- **Charts:** Dashboard charts mount when scrolled into view and draw once (`--dur-draw`, ease-out).
+  A year switch swaps the data without redrawing. Overview bars slide in from the left inside their
+  clipped track. Figures and labels are final from the first frame: nothing counts up.
+- **Trace detail:** opening or switching a trace fades and rises the detail panel over `--dur-base`.
+- **Micro-interactions:** links, buttons, table rows, filters and the top bar shadow change over
+  `--dur-fast`. Buttons scale to 0.98 while pressed. The mobile menu rises in on open.
+- **Focus:** the focus ring appears at once, never transitioned.
+
+Never: loops, parallax, bounce, scroll-triggered replays, animated counters, animation of width,
+height or position properties.
+
+`prefers-reduced-motion: reduce`: no entrance, draw, rise or press scale; changes are instant.
+Charts render their final state. The only change left on hover and focus is colour.
 
 ## Bans (from the impeccable craft floor, plus ours)
 No gradient text, glassmorphism, eyebrow/kicker labels above headings, section numbers, nested cards,

@@ -13,7 +13,7 @@ export function EmptyState({
   hint?: string | null;
 }) {
   return (
-    <section>
+    <section className="state-enter">
       <p>{missing}</p>
       {hint ? <p>{hint}</p> : null}
       <CodeBlock>{command}</CodeBlock>

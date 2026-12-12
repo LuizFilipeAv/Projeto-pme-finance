@@ -28,6 +28,19 @@ select {
 }
 button {
   cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-standard),
+    background-color var(--dur-fast) var(--ease-standard),
+    border-color var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+select,
+input,
+textarea {
+  transition: border-color var(--dur-fast) var(--ease-standard);
 }
 img {
   display: block;
@@ -52,6 +65,9 @@ a {
   color: var(--ipe-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+}
+a {
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 a:hover {
   color: var(--ink);
@@ -124,6 +140,9 @@ td {
   padding: var(--space-3);
   border-bottom: 1px solid var(--rule);
 }
+tr {
+  transition: background-color var(--dur-fast) var(--ease-standard);
+}
 tr:hover {
   background: var(--surface);
 }
@@ -195,6 +214,7 @@ pre button {
   z-index: 10;
   background: color-mix(in srgb, var(--paper) 94%, transparent);
   border-bottom: 1px solid var(--rule);
+  transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .top-bar--scrolled {
   box-shadow:
@@ -229,7 +249,7 @@ pre button {
 .site-nav a {
   color: var(--ink-2);
   text-decoration: none;
-  transition: color 120ms ease;
+  transition: color var(--dur-fast) var(--ease-standard);
 }
 .site-nav a:hover,
 .site-nav a.active {
@@ -298,19 +318,65 @@ pre button {
   }
   .site-nav--open {
     display: flex;
+    animation: rise-in var(--dur-base) var(--ease-out) backwards;
   }
   .site-nav .github-link {
     justify-content: start;
   }
 }
 
+/* Motion. Only transform and opacity move; everything starts from the visible, final layout. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-distance));
+  }
+}
+/* Route change: App keys this frame on the path, so every page fades in once. */
+.route-frame {
+  animation: fade-in var(--dur-base) var(--ease-out) backwards;
+}
+/* First load of a screen: direct children rise in a short cascade (5 steps, then all together). */
+.stagger > *,
+.state-enter {
+  animation: rise-in var(--dur-base) var(--ease-out) backwards;
+}
+.stagger > :nth-child(2) {
+  animation-delay: var(--stagger);
+}
+.stagger > :nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+.stagger > :nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+.stagger > :nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+.stagger > :nth-child(n + 6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --enter-distance: 0px;
+  }
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
+  }
+  button:active:not(:disabled) {
+    transform: none;
   }
 }

@@ -127,7 +127,7 @@ export function TraceExplorer({ traces }: { traces: EvalTrace[] }) {
           </ul>
         )}
         {selected ? (
-          <TraceDetail trace={selected} />
+          <TraceDetail key={traceKey(selected)} trace={selected} />
         ) : (
           <div className={styles.detail}>
             <p>Select a trace to see the question, tool calls and final answer.</p>

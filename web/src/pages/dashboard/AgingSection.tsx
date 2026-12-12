@@ -1,4 +1,5 @@
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartFrame } from '../../components/ChartFrame';
 import { DataState } from '../../components/DataState';
 import { DataTable, type Column } from '../../components/DataTable';
 import { EmptyState } from '../../components/EmptyState';
@@ -82,42 +83,45 @@ export function AgingSection() {
 
       <figure className={styles.chart}>
         <figcaption className="sr-only">{summary}</figcaption>
-        <ResponsiveContainer width="100%" height={96}>
-          <BarChart
-            layout="vertical"
-            data={[point]}
-            margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
-          >
-            <XAxis
-              type="number"
-              tickFormatter={(value: number) => compactBRL(value)}
-              tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-              axisLine={{ stroke: 'var(--rule)' }}
-              tickLine={false}
-            />
-            <YAxis type="category" dataKey="name" hide />
-            <Tooltip
-              cursor={{ fill: 'var(--surface)' }}
-              content={
-                <ChartTooltip
-                  rows={BUCKETS.map((bucket) => ({
-                    label: bucket.label,
-                    key: `${bucket.key}Brl`,
-                  }))}
-                />
-              }
-            />
-            {BUCKETS.map((bucket) => (
-              <Bar
-                key={bucket.key}
-                dataKey={bucket.key}
-                name={bucket.label}
-                stackId="aging"
-                fill={bucket.color}
+        <ChartFrame height={96}>
+          {(series) => (
+            <BarChart
+              layout="vertical"
+              data={[point]}
+              margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
+            >
+              <XAxis
+                type="number"
+                tickFormatter={(value: number) => compactBRL(value)}
+                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                axisLine={{ stroke: 'var(--rule)' }}
+                tickLine={false}
               />
-            ))}
-          </BarChart>
-        </ResponsiveContainer>
+              <YAxis type="category" dataKey="name" hide />
+              <Tooltip
+                cursor={{ fill: 'var(--surface)' }}
+                content={
+                  <ChartTooltip
+                    rows={BUCKETS.map((bucket) => ({
+                      label: bucket.label,
+                      key: `${bucket.key}Brl`,
+                    }))}
+                  />
+                }
+              />
+              {BUCKETS.map((bucket) => (
+                <Bar
+                  {...series}
+                  key={bucket.key}
+                  dataKey={bucket.key}
+                  name={bucket.label}
+                  stackId="aging"
+                  fill={bucket.color}
+                />
+              ))}
+            </BarChart>
+          )}
+        </ChartFrame>
         <dl className={styles.legend}>
           {BUCKETS.map((bucket) => (
             <div key={bucket.key}>
