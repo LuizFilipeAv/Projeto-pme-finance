@@ -6,8 +6,10 @@ conversation. It never sees the evaluated model's reasoning.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+from pathlib import Path
 
 import typer
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -15,9 +17,12 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from evals.golden import GoldenItem
 from evals.harness import Trace
 from evals.llm import get_provider
-from evals.llm.base import Message, Provider, ProviderUnavailableError
+from evals.llm.base import DailyLimitReachedError, Message, Provider, ProviderUnavailableError
 
 JUDGE_PROVIDER = "gemini"
+# Bump when JUDGE_SYSTEM or judge_prompt change: it invalidates every cached score.
+JUDGE_PROMPT_VERSION = "1"
+JUDGE_CACHE_DIR = Path(__file__).parent / ".cache" / "judge"
 MAX_TOKENS = 4_000
 
 JUDGE_SYSTEM = """\
@@ -133,4 +138,70 @@ async def judge(
         input_tokens=response.usage.input_tokens,
         output_tokens=response.usage.output_tokens,
         cost_usd="0",
+    )
+
+
+def judge_cache_key(item: GoldenItem, trace: Trace, judge_model: str) -> str:
+    """Hash of the trace identity, what the judge sees, the judge model and prompt version."""
+    payload = json.dumps(
+        [
+            JUDGE_PROMPT_VERSION,
+            judge_model,
+            [trace.question_id, trace.provider, trace.model, trace.mode, trace.repeat],
+            JUDGE_SYSTEM,
+            judge_prompt(item, trace),
+        ],
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+class JudgeBatch(BaseModel):
+    """Outcome of judging many traces."""
+
+    results: list[JudgeResult | None]
+    eligible: int
+    judged: int
+    daily_limit_reached: bool = False
+
+
+async def judge_all(
+    provider: Provider,
+    pairs: list[tuple[GoldenItem, Trace]],
+    cache_dir: Path = JUDGE_CACHE_DIR,
+) -> JudgeBatch:
+    """Judge each trace once, in order; scores already cached cost no call.
+
+    Traces with a provider error are not judged. A reply that cannot be parsed gives None for
+    that trace (and is not cached, so a later run retries it). When the daily limit is reached
+    the scores obtained so far are kept and the rest stay None.
+    """
+    results: list[JudgeResult | None] = []
+    eligible = judged = 0
+    limited = False
+    for item, trace in pairs:
+        if trace.error is not None:
+            results.append(None)
+            continue
+        eligible += 1
+        if limited:
+            results.append(None)
+            continue
+        path = cache_dir / f"{judge_cache_key(item, trace, provider.model)}.json"
+        if path.is_file():
+            result: JudgeResult | None = JudgeResult.model_validate_json(path.read_text("utf-8"))
+        else:
+            try:
+                result = await judge(provider, item, trace)
+            except DailyLimitReachedError:
+                limited = True
+                results.append(None)
+                continue
+            if result is not None:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                path.write_text(result.model_dump_json(indent=2), encoding="utf-8", newline="\n")
+        judged += result is not None
+        results.append(result)
+    return JudgeBatch(
+        results=results, eligible=eligible, judged=judged, daily_limit_reached=limited
     )

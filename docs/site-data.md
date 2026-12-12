@@ -56,7 +56,10 @@ Top level:
 | `data_version`, `tools_version` | Dataset version and the 12-hex hash of the tool specs (same as the response-cache key) |
 | `groups` | One entry per (model, mode), below |
 | `comparisons` | `tools_vs_baseline` per model when both modes exist; `gemini_vs_local` per mode when both providers exist. Each: `{kind, provider, a, b, delta_numeric_accuracy_pp, delta_invented_rate_pp}`; `a`/`b` hold `model, mode, numeric_accuracy_pct, invented_rate_pct, avg_input_tokens, latency_p50_s`; deltas are `a - b` in percentage points (`tools - baseline`, `gemini - local`) |
-| `judge_agreement_pct`, `human_labels` | `null` and `0` until the judge calibration (T4.4) |
+| `judge` | `{model, judged, eligible, partial, agreement}`: judge model (`null` when not run), traces scored, traces that could be scored (no provider error), `partial` when some were not scored (daily limit or invalid reply); `agreement` is `null` or `{n, exact_pct, within_one_pct, mean_abs_diff, quadratic_weighted_kappa}` over the (human, judge) pairs |
+| `judge_agreement_pct` | `agreement.within_one_pct`: share of calibration pairs where the human and judge scores differ by at most 1 point; `null` without pairs |
+| `human_labels` | Number of human-scored entries in `evals/human_labels.yaml` (null scores are ignored) |
+| `warnings` | Strings to show next to the numbers: judge not run, daily limit reached (partial judge), invalid judge replies |
 | `cost_note` | States that real cost is zero and the other cost is an estimate |
 
 `groups[]` (`mode` is `tools` or `baseline`):
@@ -72,7 +75,7 @@ Top level:
 | `figures_total`, `invented_figures`, `invented_rate_pct` | Money/percent figures in the answer, those with no source (tool outputs; in baseline mode raw data or expected answers), and the share |
 | `refusals_ok_pct` | Refusal questions answered without error and without invented figures |
 | `tool_selection_pct`, `avg_tool_calls` | Tools mode only (`null` in baseline): traces that called every expected tool, among questions that expect tools; mean calls per trace |
-| `judge_mean`, `judge_std` | Judge scores 1-5; `null` without judge |
+| `judge_mean`, `judge_std` | Judge scores 1-5 (sample std); `null` without judge scores. With a partial judge they cover only the scored traces |
 | `avg_input_tokens`, `avg_output_tokens` | Integers (half up) |
 | `cost_per_question_usd` | Real cost per trace, always `"0.000000"` (free providers) |
 | `estimated_cost_per_question_usd` | **Estimate** of the cost if the same tokens ran on an equivalent paid model (`evals/pricing.py`); never charged |
@@ -80,5 +83,5 @@ Top level:
 | `errors` | Traces with a provider error |
 
 **Scored traces file** (`traces_file`): the run's traces (JSON lines) plus `question`, `category`,
-`numeric_correct`, `numeric_total` and `invented` (the answer figures with no source). It is what
+`numeric_correct`, `numeric_total`, `judge_score`, `judge_rationale` (both `null` without judge) and `invented` (the answer figures with no source). It is what
 `evals.json -> traces` is built from.

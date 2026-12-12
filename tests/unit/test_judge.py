@@ -1,11 +1,20 @@
 """Judge request/response handling with a scripted fake provider."""
 
+from pathlib import Path
+
 import pytest
 
-from evals.golden import load_golden
+from evals.golden import GoldenItem, load_golden
 from evals.harness import ToolCall, Trace
-from evals.judge import JudgeVerdict, default_judge_provider, judge
-from evals.llm.base import ChatResponse, Message, ProviderUnavailableError, ToolSpec, Usage
+from evals.judge import JudgeVerdict, default_judge_provider, judge, judge_all, judge_cache_key
+from evals.llm.base import (
+    ChatResponse,
+    DailyLimitReachedError,
+    Message,
+    ProviderUnavailableError,
+    ToolSpec,
+    Usage,
+)
 
 VERDICT = (
     '{"score": 4, "rationale": "Correct and grounded, misses the tax effect.",'
@@ -123,3 +132,98 @@ def test_default_judge_provider_skips_without_gemini_key(
 def test_verdict_rejects_out_of_range_score() -> None:
     with pytest.raises(ValueError, match="score"):
         JudgeVerdict.model_validate_json('{"score": 6, "rationale": "", "unsupported_claims": []}')
+
+
+class ScriptedJudge:
+    """Fake judge: one scripted reply per call; DailyLimitReachedError after `limit` calls."""
+
+    name = "gemini"
+    model = "fake-judge"
+
+    def __init__(self, replies: list[str], limit: int | None = None) -> None:
+        self.replies = replies
+        self.limit = limit
+        self.calls = 0
+
+    async def chat(
+        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+    ) -> ChatResponse:
+        if self.limit is not None and self.calls >= self.limit:
+            raise DailyLimitReachedError()
+        reply = self.replies[self.calls]
+        self.calls += 1
+        return ChatResponse(
+            text=reply, stop="end", usage=Usage(input_tokens=10, output_tokens=2), latency_s=0
+        )
+
+
+def _reply(score: int) -> str:
+    return f'{{"score": {score}, "rationale": "r{score}", "unsupported_claims": []}}'
+
+
+def _pairs(n: int) -> list[tuple[GoldenItem, Trace]]:
+    item = load_golden()[0]
+    return [(item, _trace().model_copy(update={"repeat": r})) for r in range(n)]
+
+
+@pytest.mark.anyio
+async def test_judge_all_scores_in_order_and_caches(tmp_path: Path) -> None:
+    pairs = _pairs(3)
+    first = ScriptedJudge([_reply(4), _reply(5), _reply(3)])
+    batch = await judge_all(first, pairs, tmp_path)
+    assert [r.verdict.score for r in batch.results if r] == [4, 5, 3]
+    assert (batch.eligible, batch.judged, batch.daily_limit_reached) == (3, 3, False)
+    assert first.calls == 3
+    second = ScriptedJudge([])
+    again = await judge_all(second, pairs, tmp_path)
+    assert second.calls == 0
+    assert [r.verdict.score for r in again.results if r] == [4, 5, 3]
+
+
+@pytest.mark.anyio
+async def test_judge_all_daily_limit_keeps_partial_scores(tmp_path: Path) -> None:
+    pairs = _pairs(4)
+    limited = ScriptedJudge([_reply(2), _reply(3)], limit=2)
+    batch = await judge_all(limited, pairs, tmp_path)
+    assert batch.daily_limit_reached
+    assert (batch.eligible, batch.judged) == (4, 2)
+    assert [r is not None for r in batch.results] == [True, True, False, False]
+    assert limited.calls == 2
+    # Tomorrow: the 2 scores are cached, only the 2 missing ones are asked.
+    tomorrow = ScriptedJudge([_reply(5), _reply(1)])
+    done = await judge_all(tomorrow, pairs, tmp_path)
+    assert tomorrow.calls == 2
+    assert [r.verdict.score for r in done.results if r] == [2, 3, 5, 1]
+
+
+@pytest.mark.anyio
+async def test_judge_all_invalid_reply_is_null_and_not_cached(tmp_path: Path) -> None:
+    pairs = _pairs(2)
+    bad = ScriptedJudge(["nonsense", _reply(4)])
+    batch = await judge_all(bad, pairs, tmp_path)
+    assert [r is not None for r in batch.results] == [False, True]
+    assert (batch.eligible, batch.judged) == (2, 1)
+    retry = ScriptedJudge([_reply(3)])
+    again = await judge_all(retry, pairs, tmp_path)
+    assert retry.calls == 1  # only the failed one is asked again
+    assert [r.verdict.score for r in again.results if r] == [3, 4]
+
+
+@pytest.mark.anyio
+async def test_judge_all_skips_error_traces(tmp_path: Path) -> None:
+    item = load_golden()[0]
+    broken = _trace().model_copy(update={"error": "boom"})
+    fake = ScriptedJudge([_reply(5)])
+    batch = await judge_all(fake, [(item, broken), (item, _trace())], tmp_path)
+    assert fake.calls == 1
+    assert (batch.eligible, batch.judged) == (1, 1)
+    assert batch.results[0] is None
+
+
+def test_cache_key_changes_with_judge_model_and_answer() -> None:
+    item = load_golden()[0]
+    base = judge_cache_key(item, _trace(), "judge-a")
+    assert base == judge_cache_key(item, _trace(), "judge-a")
+    assert base != judge_cache_key(item, _trace(), "judge-b")
+    other = _trace().model_copy(update={"final_text": "Outra resposta."})
+    assert base != judge_cache_key(item, other, "judge-a")
