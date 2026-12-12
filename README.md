@@ -78,3 +78,42 @@ Decisions:
 - [ADR 0003: DuckDB as the analytical engine](docs/adr/0003-duckdb.md)
 - [ADR 0004: No agent framework in the eval harness](docs/adr/0004-no-agent-framework.md)
 
+## Run the evals
+
+The evals cost nothing. They use only a local model through [Ollama](https://ollama.com) and the
+Gemini free tier. No paid API key is needed for any step, and no test or CI job calls a real model.
+
+```bash
+uv sync --all-groups
+ollama pull qwen3:4b
+uv run python -m evals.run --provider ollama --subset smoke           # add --resume to continue a run
+GEMINI_API_KEY=... uv run python -m evals.run --provider gemini       # optional, free tier
+```
+
+- Keys come only from environment variables. With no key, everything runs on Ollama.
+- Every model call is cached by hash, so a repeated question is never sent twice.
+- The report is written by the harness and shown on the site under `#/evals`.
+
+## Site
+
+A static site shows the demo company dashboard, the eval report and the tool catalog:
+[luizfilipeav.github.io/Projeto-pme-finance](https://luizfilipeav.github.io/Projeto-pme-finance/).
+Its data comes only from JSON exported by `uv run pme-finance-mcp export-site`
+(see [docs/site-data.md](docs/site-data.md)).
+
+## Limitations
+
+- The data is synthetic and the company is fictitious.
+- The Simples Nacional rules are simplified from public legislation.
+- Not tax or accounting advice.
+
+## Development
+
+```bash
+uv sync --all-groups
+uv run ruff check . && uv run ruff format .
+uv run mypy
+uv run pytest
+```
+
+Repository: <https://github.com/LuizFilipeAv/Projeto-pme-finance>
