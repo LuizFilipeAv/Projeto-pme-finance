@@ -20,6 +20,7 @@ from evals.llm.base import (
     Usage,
 )
 from evals.llm.ratelimit import RateLimiter
+from evals.report import ReportError
 from evals.run import _resume_paths, _write_traces, app, run_all
 
 
@@ -336,3 +337,52 @@ def test_daily_limit_run_has_no_report_until_resume_completes(
     assert len(list((cli / "reports").glob("*.md"))) == 1
     (scored,) = (cli / "traces").glob("*.scored.jsonl")
     assert len(scored.read_text("utf-8").splitlines()) == 8
+
+
+def _fail_report(monkeypatch: pytest.MonkeyPatch) -> None:
+    def broken(*_args: object, **_kwargs: object) -> tuple[Path, Path]:
+        raise ReportError("cannot score the traces")
+
+    monkeypatch.setattr(run, "write_report", broken)
+
+
+def _assert_traces_kept_without_report(cli: Path, expected: int) -> None:
+    assert len(_final_traces(cli / "traces")) == expected
+    assert not list((cli / "traces").glob("*.scored.jsonl"))
+    reports = cli / "reports"
+    assert not reports.exists() or not list(reports.glob("*"))
+
+
+def test_report_failure_exits_1_and_keeps_the_complete_traces(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = MeteredProvider(cli / "limit.json", None)
+    _use(monkeypatch, provider)
+    _fail_report(monkeypatch)
+    result = CliRunner().invoke(app, ["--provider", "gemini", "--subset", "smoke"])
+    assert result.exit_code == 1
+    assert "Report not written: cannot score the traces" in result.output
+    assert "Traceback" not in result.output
+    assert provider.calls == 8
+    assert not list((cli / "traces").glob("*.partial"))
+    _assert_traces_kept_without_report(cli, 8)
+
+
+def test_report_failure_after_resume_has_the_same_behavior(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = CliRunner()
+    provider = MeteredProvider(cli / "limit.json", rpd=3)
+    _use(monkeypatch, provider)
+    _fail_report(monkeypatch)
+    stopped = runner.invoke(app, ["--provider", "gemini", "--subset", "smoke"])
+    assert stopped.exit_code == 3  # the daily limit comes first: no report is attempted
+    assert "Report not written" not in stopped.output
+
+    provider.set_limit(cli / "next-day.json", rpd=100)
+    resumed = runner.invoke(app, ["--provider", "gemini", "--subset", "smoke", "--resume"])
+    assert resumed.exit_code == 1
+    assert "Report not written: cannot score the traces" in resumed.output
+    assert provider.calls == 8  # 3 + 5, nothing repeated
+    assert not list((cli / "traces").glob("*.partial"))
+    _assert_traces_kept_without_report(cli, 8)
