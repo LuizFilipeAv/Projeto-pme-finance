@@ -1,14 +1,5 @@
-import type { GroupSummary } from './types';
-import {
-  decimal,
-  groupsOf,
-  integer,
-  isToolsMode,
-  meanWithSpread,
-  pct,
-  seconds,
-  usd,
-} from './metrics';
+import type { EvalReport, GroupSummary } from './types';
+import { decimal, groupsOf, integer, meanWithSpread, pct, seconds, usd } from './metrics';
 import styles from './ModelTable.module.css';
 
 interface Metric {
@@ -30,7 +21,7 @@ const metrics: Metric[] = [
   { label: 'Invented rate', value: (group) => pct(group.invented_rate_pct) },
   { label: 'Refusals handled correctly', value: (group) => pct(group.refusals_ok_pct) },
   { label: 'Tool selection', value: (group) => pct(group.tool_selection_pct) },
-  { label: 'Average tool calls', value: (group) => decimal(group.avg_tool_calls, 2) },
+  { label: 'Average tool calls', value: (group) => decimal(group.avg_tool_calls) },
   {
     label: 'Judge score, mean ± std',
     value: (group) => meanWithSpread(group.judge_mean, group.judge_std),
@@ -39,7 +30,7 @@ const metrics: Metric[] = [
   { label: 'Average output tokens', value: (group) => integer(group.avg_output_tokens) },
   { label: 'Latency p50', value: (group) => seconds(group.latency_p50_s) },
   { label: 'Latency p95', value: (group) => seconds(group.latency_p95_s) },
-  { label: 'Cost per question, measured', value: (group) => usd(group.cost_per_question_usd) },
+  { label: 'Cost per question, real', value: (group) => usd(group.cost_per_question_usd) },
   {
     label: 'Cost per question, estimate if paid',
     value: (group) => usd(group.estimated_cost_per_question_usd),
@@ -47,8 +38,8 @@ const metrics: Metric[] = [
   { label: 'Errors', value: (group) => integer(group.errors) },
 ];
 
-export function ModelTable({ report }: { report: unknown }) {
-  const groups = groupsOf(report).filter((group) => isToolsMode(group.mode));
+export function ModelTable({ report }: { report: EvalReport }) {
+  const groups = groupsOf(report).filter((group) => group.mode === 'tools');
 
   return (
     <section aria-labelledby="evals-models">
@@ -70,8 +61,8 @@ export function ModelTable({ report }: { report: unknown }) {
                 <tr>
                   <th scope="col">Metric</th>
                   {groups.map((group) => (
-                    <th key={group.model ?? 'unknown'} scope="col" className="numeric">
-                      {group.model ?? 'Unknown model'}
+                    <th key={group.model} scope="col" className="numeric">
+                      {group.model}
                     </th>
                   ))}
                 </tr>
@@ -82,7 +73,7 @@ export function ModelTable({ report }: { report: unknown }) {
                     <th scope="row">{metric.label}</th>
                     {groups.map((group) => (
                       <td
-                        key={group.model ?? 'unknown'}
+                        key={group.model}
                         className={`numeric tabular ${
                           metric.label.includes('estimate') ? styles.estimate : ''
                         }`}

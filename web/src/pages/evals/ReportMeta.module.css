@@ -1,0 +1,27 @@
+.meta h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-3);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.list dt {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.cost {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  margin-top: var(--space-4);
+}
