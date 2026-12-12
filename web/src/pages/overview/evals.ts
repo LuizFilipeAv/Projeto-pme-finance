@@ -23,6 +23,20 @@ export function barWidth(value: Decimal): number {
   return Number.isFinite(number) ? Math.max(0, Math.min(100, number)) : 0;
 }
 
+/**
+ * Display rounding for the big headline number: "92.86" -> "93%", "92.50" -> "93%" (half up).
+ * Works on the decimal string, so no float decides the rounding. Null stays "—".
+ */
+export function wholePct(value: Decimal): string {
+  if (value === null) return '—';
+  const match = /^(-?)(\d+)(?:\.(\d*))?$/.exec(value.trim());
+  if (!match) return '—';
+  const [, sign, whole, fraction = ''] = match;
+  const roundUp = fraction.charAt(0) >= '5';
+  const rounded = (BigInt(whole) + (roundUp ? 1n : 0n)).toString();
+  return `${rounded === '0' ? '' : sign}${rounded}%`;
+}
+
 export function summarizeReport(report: EvalReport): EvalSummary[] {
   return (report.comparisons ?? [])
     .filter((comparison) => comparison.kind === 'tools_vs_baseline')

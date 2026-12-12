@@ -58,8 +58,8 @@ describe('OverviewPage', () => {
 
     expect(await screen.findByText('llama3.2:3b')).toBeTruthy();
     // Headline values come from the tools_vs_baseline comparisons, not from the groups.
-    expect(screen.getAllByText('92,86%').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('54,76%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('93%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('55%').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Change with tools: +38,10 pp').length).toBe(1);
     expect(screen.getAllByText('Change with tools: −20,19 pp').length).toBe(1);
     // gemini_vs_local is not a headline: only the two tools_vs_baseline models appear.

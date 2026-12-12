@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState';
 import type { Evals } from '../../data/types';
 import { prefersReducedMotion } from '../../components/motion';
-import { pct, points } from '../evals/metrics';
+import { points } from '../evals/metrics';
 import type { Decimal } from '../evals/types';
-import { barWidth, summarizeReport, type EvalSummary } from './evals';
+import { barWidth, summarizeReport, wholePct, type EvalSummary } from './evals';
 import styles from './HeadlineResult.module.css';
 
 interface Props {
@@ -40,7 +40,7 @@ function MetricBars({
             style={{ width: `${b}%` }}
           />
         </div>
-        <span className={styles.value}>{pct(baseline)}</span>
+        <span className={styles.value}>{wholePct(baseline)}</span>
       </div>
       <div className={styles.row}>
         <span className={styles.rowLabel}>MCP tools</span>
@@ -51,7 +51,7 @@ function MetricBars({
             style={{ width: `${t}%` }}
           />
         </div>
-        <span className={styles.value}>{pct(tools)}</span>
+        <span className={styles.value}>{wholePct(tools)}</span>
       </div>
       <p className={styles.delta}>Change with tools: {points(delta)}</p>
     </div>
