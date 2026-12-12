@@ -6,7 +6,9 @@ import hashlib
 import json
 import re
 import time
+from collections import defaultdict
 from csv import writer
+from fractions import Fraction
 from io import StringIO
 from pathlib import Path
 from typing import Any, Literal
@@ -31,7 +33,7 @@ from pme_finance_mcp.server.app import INSTRUCTIONS
 
 Mode = Literal["tools", "baseline"]
 MAX_TURNS = 12
-HARNESS_VERSION = "2"
+HARNESS_VERSION = "3"
 ANSWER_RULES = (
     "Answer in Brazilian Portuguese, concisely. End with a fenced ```json block with exactly "
     "the requested keys. Money is reais with a dot decimal separator; percentages are percent "
@@ -99,9 +101,51 @@ def _csv(conn: duckdb.DuckDBPyConnection, title: str, sql: str) -> str:
     return f"\n## {title}\n{output.getvalue()}"
 
 
+def _labor_section(conn: duckdb.DuckDBPyConnection) -> str:
+    """Payroll cost of the hours each client consumed, summed per month and client.
+
+    Aggregation rule (same for every question that needs ``get_margin_by_client``): the
+    per-employee rows (employee x month, with a JSON hours map) are collapsed to one row per
+    month and client. ``labor_cost_cents`` is the sum over employees of
+    ``(gross + employer charges) / monthly_hours * hours_on_client``, rounded to cents per
+    row; ``hours`` is the sum of allocated hours. Partner pro-labore has no hours and stays
+    in "payroll per month". No margin is precomputed: revenue and direct expenses stay in
+    their own sections, so the reader still has to subtract.
+    """
+    exact: dict[tuple[str, str], Fraction] = defaultdict(Fraction)
+    hours: dict[tuple[str, str], int] = defaultdict(int)
+    for month, gross, charges, monthly_hours, allocation in conn.execute(
+        "SELECT month, gross_salary_cents, employer_charges_cents, monthly_hours, "
+        "allocated_hours_by_client FROM payroll"
+    ).fetchall():
+        if int(monthly_hours) == 0:
+            continue
+        rate = Fraction(int(gross) + int(charges), int(monthly_hours))
+        for client_id, client_hours in json.loads(str(allocation)).items():
+            key = (str(month), str(client_id))
+            exact[key] += rate * int(client_hours)
+            hours[key] += int(client_hours)
+    output = StringIO()
+    csv = writer(output, lineterminator="\n")
+    csv.writerow(["month", "client_id", "hours", "labor_cost_cents"])
+    for key in sorted(exact):
+        csv.writerow([key[0], key[1], hours[key], round(exact[key])])
+    return f"\n## labor cost of allocated hours per month and client\n{output.getvalue()}"
+
+
 def baseline_context(  # noqa: PLR0912
     data_dir: Path, item: GoldenItem, max_tokens: int | None
 ) -> tuple[str, bool]:
+    """Build the no-tools baseline prompt; return ``(context, truncated)``.
+
+    ``max_tokens=None`` (Gemini): every CSV in full. Otherwise (local model) the context holds
+    only AGGREGATED inputs chosen by the tools the question needs: sums per month, per
+    category, per client and month, plus the overdue-invoice list (client, dates, amount) and,
+    for client margin, labor cost and hours per month and client (see ``_labor_section``).
+    The rule is identical for every question of a category. Derived answers (margin, Fator R,
+    aging buckets, anomalies) are never included. Sections that do not fit in
+    ``max_tokens * 4`` characters are dropped and ``truncated`` is True.
+    """
     header = (
         f"{BASELINE_SYSTEM}\nCompany: Ipê Studio Digital Ltda.; period: synthetic dataset; "
         f"money: integer cents.\n{ANSWER_RULES}"
@@ -178,8 +222,9 @@ def baseline_context(  # noqa: PLR0912
     if "get_receivables_aging" in wanted:
         add(
             "overdue invoices",
-            "SELECT invoice_id, client_id, issue_date, due_date, paid_date, amount_cents "
-            "FROM invoices WHERE paid_date IS NULL OR paid_date > due_date ORDER BY due_date",
+            "SELECT client_id, due_date, paid_date, amount_cents "
+            "FROM invoices WHERE paid_date IS NULL OR paid_date > due_date "
+            "ORDER BY due_date, client_id",
         )
     if "detect_anomalies" in wanted:
         add(
@@ -208,12 +253,7 @@ def baseline_context(  # noqa: PLR0912
         add("prior history", "SELECT * FROM prior_history ORDER BY month")
         sections.append(f"\n## tax tables\n{tax}\n## definitions\n{definitions}")
     if "get_margin_by_client" in wanted:
-        add(
-            "payroll allocations",
-            "SELECT month, employee_id, gross_salary_cents + employer_charges_cents + "
-            "pro_labore_cents AS payroll_cents, monthly_hours, allocated_hours_by_client "
-            "FROM payroll ORDER BY 1, 2",
-        )
+        sections.append(_labor_section(conn))
     if "detect_anomalies" in wanted:
         add(
             "revenue per client",
