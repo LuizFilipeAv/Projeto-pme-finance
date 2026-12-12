@@ -26,7 +26,7 @@
 - Generate demo data: uv run pme-finance-mcp generate --seed 42
 - Tool catalog: uv run pme-finance-mcp catalog
 - Site data: uv run pme-finance-mcp export-site
-- Evals (free): uv run python -m evals.run --provider ollama --subset smoke [--resume]
+- Evals (free): uv run python -m evals.run --provider ollama --subset smoke [--resume] [--no-report]
 - Web: cd web && npm ci && npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Conventions

@@ -1,5 +1,6 @@
 """Caching and daily-limit handling for the eval command."""
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -169,6 +170,7 @@ class MeteredProvider:
 def cli(demo_dir: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     monkeypatch.setattr(run, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(run, "TRACES_DIR", tmp_path / "traces")
+    monkeypatch.setattr(run, "REPORTS_DIR", tmp_path / "reports")
     monkeypatch.setattr(run, "ensure_demo_data", lambda _path: demo_dir)
     return tmp_path
 
@@ -178,7 +180,9 @@ def _use(monkeypatch: pytest.MonkeyPatch, provider: MeteredProvider) -> None:
 
 
 def _final_traces(directory: Path) -> list[Trace]:
-    (path,) = sorted(directory.glob("*.jsonl"))
+    (path,) = sorted(
+        path for path in directory.glob("*.jsonl") if not path.name.endswith(".scored.jsonl")
+    )
     return [Trace.model_validate_json(line) for line in path.read_text("utf-8").splitlines()]
 
 
@@ -286,3 +290,49 @@ def test_unavailable_provider_exits_2_with_a_short_message(
     assert "Provider unavailable: Ollama is not running" in result.output
     assert "Traceback" not in result.output
     assert isinstance(result.exception, SystemExit)
+
+
+def test_full_run_writes_report_and_scored_traces(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = MeteredProvider(cli / "limit.json", None)
+    _use(monkeypatch, provider)
+    result = CliRunner().invoke(app, ["--provider", "gemini", "--subset", "smoke"])
+    assert result.exit_code == 0, result.output
+    (scored,) = (cli / "traces").glob("*.scored.jsonl")
+    (json_path,) = (cli / "reports").glob("*.json")
+    (md_path,) = (cli / "reports").glob("*.md")
+    assert json_path.stem == md_path.stem == scored.name.removesuffix(".scored.jsonl")
+    assert "gemini" in json_path.stem
+    assert provider.model in json_path.stem
+    report = json.loads(json_path.read_text("utf-8"))
+    assert Path(report["traces_file"]).name == scored.name
+    assert len(scored.read_text("utf-8").splitlines()) == 8
+
+
+def test_no_report_flag_skips_the_report(cli: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _use(monkeypatch, MeteredProvider(cli / "limit.json", None))
+    result = CliRunner().invoke(app, ["--provider", "gemini", "--no-report"])
+    assert result.exit_code == 0, result.output
+    assert not (cli / "reports").exists()
+    assert not list((cli / "traces").glob("*.scored.jsonl"))
+
+
+def test_daily_limit_run_has_no_report_until_resume_completes(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = CliRunner()
+    provider = MeteredProvider(cli / "limit.json", rpd=3)
+    _use(monkeypatch, provider)
+    stopped = runner.invoke(app, ["--provider", "gemini"])
+    assert stopped.exit_code == 3
+    assert not (cli / "reports").exists()
+    assert not list((cli / "traces").glob("*.scored.jsonl"))
+
+    provider.set_limit(cli / "next-day.json", rpd=100)
+    resumed = runner.invoke(app, ["--provider", "gemini", "--resume"])
+    assert resumed.exit_code == 0, resumed.output
+    assert len(list((cli / "reports").glob("*.json"))) == 1
+    assert len(list((cli / "reports").glob("*.md"))) == 1
+    (scored,) = (cli / "traces").glob("*.scored.jsonl")
+    assert len(scored.read_text("utf-8").splitlines()) == 8

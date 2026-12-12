@@ -24,6 +24,7 @@ from evals.harness import (
 )
 from evals.llm import get_provider, load_config
 from evals.llm.base import DailyLimitReachedError, Provider, ProviderUnavailableError
+from evals.report import ReportError, write_report
 from pme_finance_mcp.config import ensure_demo_data
 from pme_finance_mcp.data.loader import load_metadata
 from pme_finance_mcp.server.app import build_server
@@ -31,6 +32,7 @@ from pme_finance_mcp.server.app import build_server
 EVALS_DIR = Path(__file__).parent
 CACHE_DIR = EVALS_DIR / ".cache" / "responses"
 TRACES_DIR = EVALS_DIR / "traces"
+REPORTS_DIR = EVALS_DIR / "reports"
 DATA_DIR = EVALS_DIR / ".cache" / "demo"
 
 app = typer.Typer(add_completion=False)
@@ -163,8 +165,11 @@ def main(  # noqa: PLR0917
     repeat: Annotated[int, typer.Option(min=1, max=10)] = 1,
     concurrency: Annotated[int, typer.Option(min=1, max=16)] = 1,
     resume: Annotated[bool, typer.Option(help="Resume the newest partial run.")] = False,
+    report: Annotated[
+        bool, typer.Option("--report/--no-report", help="Write the report after a full run.")
+    ] = True,
 ) -> None:
-    """Answer the golden set and write traces to evals/traces."""
+    """Answer the golden set, write traces to evals/traces and, when done, the report."""
     if subset not in {"smoke", "full"}:
         raise typer.BadParameter("subset must be smoke or full")
     if mode not in {"tools", "baseline", "both"}:
@@ -197,6 +202,18 @@ def main(  # noqa: PLR0917
     if marker.exists():
         marker.unlink()
     typer.echo(f"{len(traces)} traces -> {out}")
+    if report:
+        try:
+            json_path, md_path = write_report(
+                [out],
+                data_dir=ensure_demo_data(DATA_DIR),
+                reports_dir=REPORTS_DIR,
+                traces_dir=TRACES_DIR,
+            )
+        except ReportError as exc:
+            typer.echo(f"Report not written: {exc}")
+            raise typer.Exit(EXIT_USAGE) from exc
+        typer.echo(f"report -> {json_path}\n{md_path}")
 
 
 if __name__ == "__main__":
