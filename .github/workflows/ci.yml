@@ -20,3 +20,19 @@ jobs:
       - run: uv run mypy
       - run: uv run pytest --cov --cov-report=term
       - run: uv build
+
+  docker:
+    # Proves the release image builds and starts; nothing is pushed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: pme-finance-mcp:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - run: docker run --rm pme-finance-mcp:ci --help

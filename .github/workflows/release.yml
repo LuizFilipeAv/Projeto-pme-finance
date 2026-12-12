@@ -4,8 +4,35 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: read
+
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag must match the package version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "Tag $TAG does not match version $version in pyproject.toml; nothing was published."
+            exit 1
+          fi
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-groups
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy --strict src evals
+      - run: uv run pytest -q
+
   pypi:
+    needs: checks
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
@@ -16,9 +43,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv build
+      - name: The wheel installs in a clean environment and the CLI runs
+        run: |
+          uv venv "$RUNNER_TEMP/wheel-check"
+          uv pip install --python "$RUNNER_TEMP/wheel-check" dist/*.whl
+          "$RUNNER_TEMP/wheel-check/bin/pme-finance-mcp" --help
       - run: uv publish --trusted-publishing always
 
   ghcr:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
