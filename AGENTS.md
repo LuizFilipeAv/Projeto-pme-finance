@@ -44,3 +44,9 @@
 - Data comes only from JSON in web/public/data/ produced by `pme-finance-mcp export-site`. The site never
   computes business numbers and never shows invented figures: missing data gets an honest empty state.
 - Accessible (WCAG AA contrast, keyboard focus, semantic HTML), responsive down to 360 px.
+
+## Release
+- Bump `version` in `pyproject.toml`, merge to main, then push the tag `vX.Y.Z` (same number). The
+  `Release` workflow first runs the checks and fails if the tag differs from the package version;
+  only then it builds and checks the wheel and publishes to PyPI (trusted publishing) and GHCR.
+- The `docker` job of CI builds the image on every PR without pushing. Never publish by hand.
