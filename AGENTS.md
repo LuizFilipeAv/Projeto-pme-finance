@@ -26,7 +26,12 @@
 - Generate demo data: uv run pme-finance-mcp generate --seed 42
 - Tool catalog: uv run pme-finance-mcp catalog
 - Site data: uv run pme-finance-mcp export-site
-- Evals (free): uv run python -m evals.run --provider ollama --subset smoke [--resume] [--no-report]
+- Evals (free): `uv run python -m evals.run --provider ollama --subset smoke --mode both [--resume] [--no-report]`, then
+  `uv run python -m evals.report --traces evals/traces/<run>.jsonl --judge` (the Gemini judge runs
+  here, locally, with `GEMINI_API_KEY`; it is not part of `evals.run` or of CI).
+  Quality gate: `uv run python -m evals.run --check-report evals/reports/<report>.json` (exit 4 if
+  below `evals/thresholds.yaml`). CI: `.github/workflows/evals.yml` (`evals-smoke` with the
+  `run-evals` PR label or on push to dev; `evals-full` by manual dispatch).
 - Web: cd web && npm ci && npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Conventions

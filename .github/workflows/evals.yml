@@ -1,0 +1,188 @@
+name: Evals
+
+# Local-model evals on the free GitHub runner (Ollama + qwen3:4b, no paid API, no secrets).
+# smoke: quality gate, on the `run-evals` PR label and on pushes to dev.
+# full: manual; the whole golden set; report and scored traces are uploaded as an artifact.
+# The Gemini judge is not used here (no GEMINI_API_KEY): run `evals.report --judge` locally.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      subset:
+        description: Question subset
+        type: choice
+        options: [full, smoke]
+        default: full
+      repeat:
+        description: Repeats per question
+        type: string
+        default: "3"
+      mode:
+        description: Modes to run
+        type: choice
+        options: [both, tools, baseline]
+        default: both
+
+permissions:
+  contents: read
+
+env:
+  OLLAMA_MODEL: qwen3:4b
+  OLLAMA_MODELS: ${{ github.workspace }}/.ollama-models
+
+jobs:
+  evals-smoke:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'run-evals'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency:
+      group: evals-smoke-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-groups
+      - name: Restore the model cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OLLAMA_MODELS }}
+          key: ollama-model-${{ env.OLLAMA_MODEL }}
+      - name: Start Ollama
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          # The installer may start its own service; run our own so the model folder is the cached one.
+          sudo systemctl stop ollama 2>/dev/null || true
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > ollama.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:11434/api/version > /dev/null; then
+              echo "Ollama is up after $attempt check(s)."
+              break
+            fi
+            if [ "$attempt" = 30 ]; then
+              echo "Ollama did not start:"
+              cat ollama.log
+              exit 1
+            fi
+            sleep 2
+          done
+          ollama pull "$OLLAMA_MODEL"
+          ollama list
+      - name: Run the smoke questions (tools and baseline, 1 repeat)
+        run: >-
+          uv run python -m evals.run --provider ollama --model "$OLLAMA_MODEL"
+          --subset smoke --mode both --repeat 1
+      - name: Report
+        if: always()
+        run: |
+          set -euo pipefail
+          traces="$(ls -t evals/traces/*.jsonl 2>/dev/null | grep -v '\.scored\.jsonl$' | head -n 1 || true)"
+          if [ -z "$traces" ]; then
+            echo "No traces file: the run did not finish, so there is no report."
+            exit 0
+          fi
+          uv run python -m evals.report --traces "$traces"
+          cat "$(ls -t evals/reports/*.md | head -n 1)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Quality gate
+        run: uv run python -m evals.run --check-report "$(ls -t evals/reports/*.json | head -n 1)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-smoke-report
+          path: |
+            evals/reports/
+            evals/traces/*.scored.jsonl
+          if-no-files-found: ignore
+
+  evals-full:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked --all-groups
+      - name: Restore the model cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.OLLAMA_MODELS }}
+          key: ollama-model-${{ env.OLLAMA_MODEL }}
+      # Every answer is cached by hash in evals/.cache/responses. A run that hits the time
+      # limit still saves them, and the next dispatch continues from there with no repeated call.
+      - name: Restore the answers of earlier runs
+        id: answers
+        uses: actions/cache/restore@v4
+        with:
+          path: evals/.cache/responses
+          key: evals-answers-${{ github.run_id }}
+          restore-keys: evals-answers-
+      - name: Start Ollama
+        run: |
+          set -euo pipefail
+          curl -fsSL https://ollama.com/install.sh | sh
+          # The installer may start its own service; run our own so the model folder is the cached one.
+          sudo systemctl stop ollama 2>/dev/null || true
+          mkdir -p "$OLLAMA_MODELS"
+          nohup ollama serve > ollama.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://localhost:11434/api/version > /dev/null; then
+              echo "Ollama is up after $attempt check(s)."
+              break
+            fi
+            if [ "$attempt" = 30 ]; then
+              echo "Ollama did not start:"
+              cat ollama.log
+              exit 1
+            fi
+            sleep 2
+          done
+          ollama pull "$OLLAMA_MODEL"
+          ollama list
+      - name: Run the golden set
+        # Stop before the job limit so the next steps (cache save, report) still run.
+        run: >-
+          timeout --kill-after=2m 325m
+          uv run python -m evals.run --provider ollama --model "$OLLAMA_MODEL"
+          --subset "$SUBSET" --mode "$MODE" --repeat "$REPEAT"
+        env:
+          SUBSET: ${{ inputs.subset }}
+          MODE: ${{ inputs.mode }}
+          REPEAT: ${{ inputs.repeat }}
+      - name: Save the answers for the next dispatch
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: evals/.cache/responses
+          key: evals-answers-${{ github.run_id }}
+      - name: Report
+        run: |
+          set -euo pipefail
+          traces="$(ls -t evals/traces/*.jsonl 2>/dev/null | grep -v '\.scored\.jsonl$' | head -n 1 || true)"
+          if [ -z "$traces" ]; then
+            echo "No traces file: the run did not finish, so there is no report."
+            exit 0
+          fi
+          uv run python -m evals.report --traces "$traces"
+          cat "$(ls -t evals/reports/*.md | head -n 1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals-full-report
+          path: |
+            evals/reports/
+            evals/traces/
+          if-no-files-found: ignore
