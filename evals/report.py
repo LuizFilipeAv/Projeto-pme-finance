@@ -20,8 +20,11 @@ import anyio
 import typer
 from mcp.client import Client
 
+from evals.calibration import LABELS_PATH, agreement, calibration_pairs, load_labels
 from evals.golden import GoldenItem, load_golden
 from evals.harness import Trace, tool_specs
+from evals.judge import JUDGE_CACHE_DIR, default_judge_provider, judge_all
+from evals.llm.base import Provider
 from evals.score import (
     GroupSummary,
     ScoredTrace,
@@ -43,6 +46,7 @@ COST_NOTE = (
     "estimated_cost_per_question_usd is an estimate of what the same tokens would cost on an "
     "equivalent paid model (evals/pricing.py); it was not charged."
 )
+NO_JUDGE_NOTE = "Judge not run: no judge provider; judge scores are null."
 LOCAL_PROVIDER = "ollama"
 CLOUD_PROVIDER = "gemini"
 
@@ -137,6 +141,10 @@ def build_comparisons(
     return result
 
 
+def _no_judge(eligible: int) -> dict[str, Any]:
+    return {"model": None, "judged": 0, "eligible": eligible, "partial": False, "agreement": None}
+
+
 def build_report(
     traces: list[Trace],
     scored: list[ScoredTrace],
@@ -145,6 +153,9 @@ def build_report(
     data_version: str,
     tools_version: str,
     generated_at: datetime,
+    judge: dict[str, Any] | None = None,
+    warnings: list[str] | None = None,
+    human_labels: int = 0,
 ) -> dict[str, Any]:
     keys = sorted({(t.provider, t.model, t.mode) for t in traces})
     groups: list[tuple[str, GroupSummary]] = []
@@ -163,8 +174,10 @@ def build_report(
         "tools_version": tools_version,
         "groups": [group.model_dump() for _, group in groups],
         "comparisons": build_comparisons(groups),
-        "judge_agreement_pct": None,
-        "human_labels": 0,
+        "judge": judge or _no_judge(0),
+        "judge_agreement_pct": ((judge or {}).get("agreement") or {}).get("within_one_pct"),
+        "human_labels": human_labels,
+        "warnings": warnings or [],
         "cost_note": COST_NOTE,
     }
 
@@ -180,6 +193,8 @@ def enriched_trace_lines(scored: list[ScoredTrace], items: list[GoldenItem]) -> 
             numeric_correct=s.numeric.correct,
             numeric_total=s.numeric.total,
             invented=list(s.provenance.ungrounded),
+            judge_score=s.judge.verdict.score if s.judge else None,
+            judge_rationale=s.judge.verdict.rationale if s.judge else None,
         )
         lines.append(json.dumps(payload, ensure_ascii=False, sort_keys=True))
     return lines
@@ -206,8 +221,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- Data version: `{report['data_version']}`; tools version: `{report['tools_version']}`",
         f"- Traces: `{report['traces_file']}`",
         "- Models: " + ", ".join(f"{p['provider']}/{p['model']}" for p in report["providers"]),
-        f"- Judge agreement with human labels: {_cell(report['judge_agreement_pct'])} "
-        f"({report['human_labels']} human labels)",
+        f"- Judge ({_cell(report['judge']['model'])}): scored {report['judge']['judged']} of "
+        f"{report['judge']['eligible']} traces"
+        + (" (partial)" if report["judge"]["partial"] else ""),
+        f"- Judge agreement with human labels (within 1 point): "
+        f"{_cell(report['judge_agreement_pct'])} ({report['human_labels']} human labels)",
+        *[f"- **Warning:** {w}" for w in report["warnings"]],
         "",
         "## Results per model and mode",
         "",
@@ -274,6 +293,45 @@ def render_markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _apply_judge(
+    scored: list[ScoredTrace],
+    items: list[GoldenItem],
+    provider: Provider | None,
+    note: str,
+    cache_dir: Path,
+) -> tuple[list[ScoredTrace], dict[str, Any], list[str]]:
+    eligible = sum(s.trace.error is None for s in scored)
+    if provider is None:
+        return scored, _no_judge(eligible), [note]
+    by_id = {item.id: item for item in items}
+    batch = anyio.run(
+        judge_all, provider, [(by_id[s.trace.question_id], s.trace) for s in scored], cache_dir
+    )
+    judged = [
+        s.model_copy(update={"judge": result})
+        for s, result in zip(scored, batch.results, strict=True)
+    ]
+    warnings: list[str] = []
+    missing = batch.eligible - batch.judged
+    if batch.daily_limit_reached:
+        warnings.append(
+            f"Judge daily limit reached: {batch.judged} of {batch.eligible} traces scored; "
+            "the report is partial. Run evals.report again tomorrow: cached scores are kept."
+        )
+    elif missing:
+        warnings.append(
+            f"{missing} judge replies were unavailable or invalid; those scores are null."
+        )
+    info = {
+        "model": provider.model,
+        "judged": batch.judged,
+        "eligible": batch.eligible,
+        "partial": missing > 0,
+        "agreement": None,
+    }
+    return judged, info, warnings
+
+
 def write_report(
     trace_paths: list[Path],
     *,
@@ -282,11 +340,26 @@ def write_report(
     traces_dir: Path = TRACES_DIR,
     now: datetime | None = None,
     items: list[GoldenItem] | None = None,
+    judge_provider: Provider | None = None,
+    judge_note: str = NO_JUDGE_NOTE,
+    judge_cache_dir: Path = JUDGE_CACHE_DIR,
+    labels_path: Path = LABELS_PATH,
 ) -> tuple[Path, Path]:
+    """Score the traces, optionally judge them, and write the report files.
+
+    Without ``judge_provider`` no model is called: judge scores stay null and a warning says why.
+    """
     generated_at = now or datetime.now(UTC)
     golden = items if items is not None else load_golden()
     traces = load_traces(trace_paths)
     scored = score_all(traces, golden, data_dir)
+    scored, judge_info, warnings = _apply_judge(
+        scored, golden, judge_provider, judge_note, judge_cache_dir
+    )
+    labels = load_labels(labels_path)
+    pairs = calibration_pairs(labels, scored)
+    if pairs:
+        judge_info["agreement"] = json.loads(agreement(pairs).model_dump_json())
     stem = report_stem(traces, generated_at)
     reports_dir.mkdir(parents=True, exist_ok=True)
     traces_dir.mkdir(parents=True, exist_ok=True)
@@ -306,6 +379,9 @@ def write_report(
         data_version=load_metadata(data_dir).data_version,
         tools_version=_tools_version(data_dir),
         generated_at=generated_at,
+        judge=judge_info,
+        warnings=warnings,
+        human_labels=len(labels),
     )
     json_path = reports_dir / f"{stem}.json"
     md_path = reports_dir / f"{stem}.md"
@@ -323,14 +399,34 @@ def main(
     traces: Annotated[
         list[Path], typer.Option("--traces", help="Traces .jsonl; repeat to compare runs.")
     ],
+    use_judge: Annotated[
+        bool,
+        typer.Option(
+            "--judge/--no-judge",
+            help="Score the answers with the free Gemini judge if a key is set.",
+        ),
+    ] = True,
 ) -> None:
     """Write the Markdown and JSON report for one or more traces files."""
+    provider = default_judge_provider() if use_judge else None
+    note = (
+        "Judge not run: --no-judge; judge scores are null."
+        if not use_judge
+        else "Judge not run: GEMINI_API_KEY is not set; judge scores are null."
+    )
     try:
-        json_path, md_path = write_report(traces, data_dir=ensure_demo_data(DATA_DIR))
+        json_path, md_path = write_report(
+            traces,
+            data_dir=ensure_demo_data(DATA_DIR),
+            judge_provider=provider,
+            judge_note=note,
+        )
     except ReportError as exc:
         typer.echo(f"Error: {exc}")
         raise typer.Exit(1) from exc
     typer.echo(f"{json_path}\n{md_path}")
+    for warning in json.loads(json_path.read_text("utf-8"))["warnings"]:
+        typer.echo(f"Warning: {warning}")
 
 
 if __name__ == "__main__":
