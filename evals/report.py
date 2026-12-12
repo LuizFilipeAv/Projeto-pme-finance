@@ -1,0 +1,337 @@
+"""Eval report: score traces and write evals/reports/<date>-<provider>-<model>.{md,json}.
+
+The JSON is the source of the site's Evals and Overview screens (see docs/site-data.md). The
+report also writes an enriched copy of the traces (`traces_file`) with the per-trace scores the site
+needs: question text, category, numeric_correct/numeric_total and the invented figures.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+from typing import Annotated, Any
+
+import anyio
+import typer
+from mcp.client import Client
+
+from evals.golden import GoldenItem, load_golden
+from evals.harness import Trace, tool_specs
+from evals.score import (
+    GroupSummary,
+    ScoredTrace,
+    dataset_values,
+    score_trace,
+    summarize_group,
+)
+from pme_finance_mcp.config import ensure_demo_data
+from pme_finance_mcp.data.loader import load_metadata
+from pme_finance_mcp.server.app import build_server
+
+EVALS_DIR = Path(__file__).parent
+REPORTS_DIR = EVALS_DIR / "reports"
+TRACES_DIR = EVALS_DIR / "traces"
+DATA_DIR = EVALS_DIR / ".cache" / "demo"
+
+COST_NOTE = (
+    "cost_per_question_usd is the real cost (always zero: only free providers). "
+    "estimated_cost_per_question_usd is an estimate of what the same tokens would cost on an "
+    "equivalent paid model (evals/pricing.py); it was not charged."
+)
+LOCAL_PROVIDER = "ollama"
+CLOUD_PROVIDER = "gemini"
+
+app = typer.Typer(add_completion=False)
+
+
+class ReportError(Exception):
+    """A problem the user can fix (missing, empty or inconsistent traces)."""
+
+
+def load_traces(paths: list[Path]) -> list[Trace]:
+    traces: list[Trace] = []
+    for path in paths:
+        if not path.is_file():
+            raise ReportError(f"Traces file not found: {path}")
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                traces.append(Trace.model_validate_json(line))
+            except ValueError as exc:
+                raise ReportError(f"{path}:{number}: not a valid trace: {exc}") from exc
+    if not traces:
+        raise ReportError("No traces to report on: the traces file is empty. Run evals.run first.")
+    return traces
+
+
+def _tools_version(data_dir: Path) -> str:
+    """Same hash that evals.run puts in the cache key: 12 hex chars over the tool specs."""
+
+    async def specs() -> str:
+        async with Client(build_server(data_dir)) as mcp:
+            tools = await tool_specs(mcp)
+        payload = json.dumps([t.model_dump(mode="json") for t in tools], sort_keys=True)
+        return hashlib.sha256(payload.encode()).hexdigest()[:12]
+
+    return anyio.run(specs)
+
+
+def score_all(traces: list[Trace], items: list[GoldenItem], data_dir: Path) -> list[ScoredTrace]:
+    by_id = {item.id: item for item in items}
+    raw_values = dataset_values(data_dir)
+    scored: list[ScoredTrace] = []
+    for trace in traces:
+        item = by_id.get(trace.question_id)
+        if item is None:
+            raise ReportError(
+                f"Trace for unknown question {trace.question_id!r} (not in golden set)"
+            )
+        scored.append(score_trace(trace, item, raw_values))
+    return scored
+
+
+def _delta(a: str | None, b: str | None) -> str | None:
+    if a is None or b is None:
+        return None
+    return str((Decimal(a) - Decimal(b)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+
+def _compare(label: str, a: GroupSummary, b: GroupSummary) -> dict[str, Any]:
+    """`a` is the first named side; deltas are a minus b in percentage points."""
+    keys = ("numeric_accuracy_pct", "invented_rate_pct", "avg_input_tokens", "latency_p50_s")
+    return {
+        "kind": label,
+        "a": a.model_dump(include=set(keys) | {"model", "mode"}),
+        "b": b.model_dump(include=set(keys) | {"model", "mode"}),
+        "delta_numeric_accuracy_pp": _delta(a.numeric_accuracy_pct, b.numeric_accuracy_pct),
+        "delta_invented_rate_pp": _delta(a.invented_rate_pct, b.invented_rate_pct),
+    }
+
+
+def build_comparisons(
+    groups: list[tuple[str, GroupSummary]],
+) -> list[dict[str, Any]]:
+    """Baseline x tools per model, and local x Gemini per mode (only when both exist)."""
+    result: list[dict[str, Any]] = []
+    lookup = {(provider, g.model, g.mode): g for provider, g in groups}
+    for provider, model in sorted({(p, g.model) for p, g in groups}):
+        tools, baseline = (
+            lookup.get((provider, model, "tools")),
+            lookup.get((provider, model, "baseline")),
+        )
+        if tools and baseline:
+            entry = _compare("tools_vs_baseline", tools, baseline)
+            result.append({**entry, "provider": provider})
+    for mode in ("tools", "baseline"):
+        local = [g for p, g in groups if p == LOCAL_PROVIDER and g.mode == mode]
+        cloud = [g for p, g in groups if p == CLOUD_PROVIDER and g.mode == mode]
+        if local and cloud:
+            entry = _compare("gemini_vs_local", cloud[0], local[0])
+            result.append({**entry, "provider": f"{CLOUD_PROVIDER} vs {LOCAL_PROVIDER}"})
+    return result
+
+
+def build_report(
+    traces: list[Trace],
+    scored: list[ScoredTrace],
+    *,
+    traces_file: str,
+    data_version: str,
+    tools_version: str,
+    generated_at: datetime,
+) -> dict[str, Any]:
+    keys = sorted({(t.provider, t.model, t.mode) for t in traces})
+    groups: list[tuple[str, GroupSummary]] = []
+    for provider, model, mode in keys:
+        members = [
+            s
+            for s in scored
+            if (s.trace.provider, s.trace.model, s.trace.mode) == (provider, model, mode)
+        ]
+        groups.append((provider, summarize_group(model, mode, members)))
+    return {
+        "generated_at": generated_at.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "traces_file": traces_file,
+        "providers": [{"provider": p, "model": m} for p, m in sorted({(p, m) for p, m, _ in keys})],
+        "data_version": data_version,
+        "tools_version": tools_version,
+        "groups": [group.model_dump() for _, group in groups],
+        "comparisons": build_comparisons(groups),
+        "judge_agreement_pct": None,
+        "human_labels": 0,
+        "cost_note": COST_NOTE,
+    }
+
+
+def enriched_trace_lines(scored: list[ScoredTrace], items: list[GoldenItem]) -> list[str]:
+    questions = {item.id: item.question for item in items}
+    lines: list[str] = []
+    for s in scored:
+        payload = s.trace.model_dump(mode="json")
+        payload.update(
+            question=questions[s.trace.question_id],
+            category=s.category,
+            numeric_correct=s.numeric.correct,
+            numeric_total=s.numeric.total,
+            invented=list(s.provenance.ungrounded),
+        )
+        lines.append(json.dumps(payload, ensure_ascii=False, sort_keys=True))
+    return lines
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", text).strip("-")
+
+
+def report_stem(traces: list[Trace], generated_at: datetime) -> str:
+    pairs = sorted({(t.provider or "unknown", t.model) for t in traces})
+    parts = "-".join(_slug(f"{provider}-{model}") for provider, model in pairs)
+    return f"{generated_at.astimezone(UTC):%Y-%m-%d}-{parts}"
+
+
+def _cell(value: object) -> str:
+    return "—" if value is None else str(value)
+
+
+def render_markdown(report: dict[str, Any]) -> str:
+    lines = [
+        f"# Eval report ({report['generated_at']})",
+        "",
+        f"- Data version: `{report['data_version']}`; tools version: `{report['tools_version']}`",
+        f"- Traces: `{report['traces_file']}`",
+        "- Models: " + ", ".join(f"{p['provider']}/{p['model']}" for p in report["providers"]),
+        f"- Judge agreement with human labels: {_cell(report['judge_agreement_pct'])} "
+        f"({report['human_labels']} human labels)",
+        "",
+        "## Results per model and mode",
+        "",
+        "| Model | Mode | Questions | Traces | Numeric accuracy % | All keys correct % | "
+        "Invented % (figures) | Refusals ok % | Tool selection % | Avg tool calls | "
+        "Judge mean (std) | Errors |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for g in report["groups"]:
+        judge = _cell(g["judge_mean"]) + (f" ({g['judge_std']})" if g["judge_mean"] else "")
+        lines.append(
+            f"| {g['model']} | {g['mode']} | {g['questions']} | {g['traces']} | "
+            f"{_cell(g['numeric_accuracy_pct'])} | {_cell(g['all_keys_correct_pct'])} | "
+            f"{_cell(g['invented_rate_pct'])} ({g['invented_figures']}/{g['figures_total']}) | "
+            f"{_cell(g['refusals_ok_pct'])} | {_cell(g['tool_selection_pct'])} | "
+            f"{_cell(g['avg_tool_calls'])} | {judge} | {g['errors']} |"
+        )
+    lines += [
+        "",
+        "## Repeats, tokens, latency and cost",
+        "",
+        "| Model | Mode | Accuracy by repeat (mean ± std) | Avg tokens in/out | "
+        "Latency p50 / p95 (s) | Cost per question (USD) | "
+        "Cost per question if paid (USD, estimated) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for g in report["groups"]:
+        lines.append(
+            f"| {g['model']} | {g['mode']} | {_cell(g['accuracy_by_repeat_mean'])} ± "
+            f"{_cell(g['accuracy_by_repeat_std'])} | {g['avg_input_tokens']} / "
+            f"{g['avg_output_tokens']} | {_cell(g['latency_p50_s'])} / "
+            f"{_cell(g['latency_p95_s'])} | {g['cost_per_question_usd']} | "
+            f"{g['estimated_cost_per_question_usd']} (estimated) |"
+        )
+    categories = sorted({c for g in report["groups"] for c in g["accuracy_by_category"]})
+    if categories:
+        lines += [
+            "",
+            "## Numeric accuracy % by category",
+            "",
+            "| Model | Mode | " + " | ".join(categories) + " |",
+            "|---|---|" + "---|" * len(categories),
+        ]
+        for g in report["groups"]:
+            cells = " | ".join(_cell(g["accuracy_by_category"].get(c)) for c in categories)
+            lines.append(f"| {g['model']} | {g['mode']} | {cells} |")
+    if report["comparisons"]:
+        lines += [
+            "",
+            "## Comparisons",
+            "",
+            "| Comparison | Provider | A | B | Δ accuracy (pp) | Δ invented rate (pp) |",
+            "|---|---|---|---|---|---|",
+        ]
+        for c in report["comparisons"]:
+            a, b = c["a"], c["b"]
+            lines.append(
+                f"| {c['kind']} | {c['provider']} | {a['model']} {a['mode']} "
+                f"({_cell(a['numeric_accuracy_pct'])}%) | {b['model']} {b['mode']} "
+                f"({_cell(b['numeric_accuracy_pct'])}%) | "
+                f"{_cell(c['delta_numeric_accuracy_pp'])} | {_cell(c['delta_invented_rate_pp'])} |"
+            )
+    lines += ["", f"> {report['cost_note']}", ""]
+    return "\n".join(lines)
+
+
+def write_report(
+    trace_paths: list[Path],
+    *,
+    data_dir: Path,
+    reports_dir: Path = REPORTS_DIR,
+    traces_dir: Path = TRACES_DIR,
+    now: datetime | None = None,
+    items: list[GoldenItem] | None = None,
+) -> tuple[Path, Path]:
+    generated_at = now or datetime.now(UTC)
+    golden = items if items is not None else load_golden()
+    traces = load_traces(trace_paths)
+    scored = score_all(traces, golden, data_dir)
+    stem = report_stem(traces, generated_at)
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    traces_dir.mkdir(parents=True, exist_ok=True)
+    traces_path = traces_dir / f"{stem}.scored.jsonl"
+    traces_path.write_text(
+        "\n".join(enriched_trace_lines(scored, golden)) + "\n", encoding="utf-8", newline="\n"
+    )
+    root = reports_dir.parent.parent
+    try:
+        traces_file = Path(os.path.relpath(traces_path, root)).as_posix()
+    except ValueError:
+        traces_file = traces_path.name
+    report = build_report(
+        traces,
+        scored,
+        traces_file=traces_file,
+        data_version=load_metadata(data_dir).data_version,
+        tools_version=_tools_version(data_dir),
+        generated_at=generated_at,
+    )
+    json_path = reports_dir / f"{stem}.json"
+    md_path = reports_dir / f"{stem}.md"
+    json_path.write_text(
+        json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    md_path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
+    return json_path, md_path
+
+
+@app.command()
+def main(
+    traces: Annotated[
+        list[Path], typer.Option("--traces", help="Traces .jsonl; repeat to compare runs.")
+    ],
+) -> None:
+    """Write the Markdown and JSON report for one or more traces files."""
+    try:
+        json_path, md_path = write_report(traces, data_dir=ensure_demo_data(DATA_DIR))
+    except ReportError as exc:
+        typer.echo(f"Error: {exc}")
+        raise typer.Exit(1) from exc
+    typer.echo(f"{json_path}\n{md_path}")
+
+
+if __name__ == "__main__":
+    app()
