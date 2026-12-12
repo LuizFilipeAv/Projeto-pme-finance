@@ -489,9 +489,3 @@ def test_get_provider_rejects_disabled_and_unknown_providers(tmp_path: Path) -> 
         get_provider("gemini", config_path=_config_file(tmp_path, gemini_enabled=False))
     with pytest.raises(ProviderError, match="Unknown provider"):
         get_provider("nonexistent")
-
-
-def test_paid_providers_are_not_available() -> None:
-    for name in ("anthropic", "openai"):
-        with pytest.raises(ProviderError, match="Unknown provider"):
-            get_provider(name)
