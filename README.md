@@ -1,6 +1,119 @@
 # pme-finance-mcp
 
-MCP server that gives any MCP client (Claude Desktop, Claude Code, Cursor) deterministic tools to analyze
-the finances of a small Brazilian company. **Tools compute, the model explains.**
+An MCP server that gives any MCP client deterministic tools to analyze the finances of a small
+Brazilian company. **Tools compute, the model explains.**
 
-> Work in progress. Educational project with synthetic data — not tax advice.
+<!-- TODO(T5.x): add a GIF or short video of an MCP client answering with these tools. Do not link a file that does not exist yet. -->
+*Demo GIF/video: coming soon.*
+
+> The company in this repository (Ipê Studio Digital) is fictitious and all data is synthetic.
+> This is an educational project, not tax advice.
+
+## Results
+
+Results pending the first eval run.
+
+Same questions, same model, two modes: raw data in the context (baseline) and deterministic MCP tools.
+
+| Model | Mode | Accuracy | Invented figures | Cost per question |
+|---|---|---|---|---|
+| Local (Ollama) | Without tools | | | |
+| Local (Ollama) | With tools | | | |
+| Gemini Flash-Lite (free tier) | Without tools | | | |
+| Gemini Flash-Lite (free tier) | With tools | | | |
+
+Empty cells mean no run has been recorded yet. Nothing here is estimated.
+
+## Why it exists
+
+Language models write fluent answers and get arithmetic wrong. They sum long tables badly, round
+inconsistently and sometimes invent a figure that looks plausible. Here the math lives in tested,
+deterministic code. The model only chooses which tool to call and explains the result.
+See [ADR 0001](docs/adr/0001-tools-compute-model-explains.md).
+
+## Install
+
+```bash
+# Claude Code
+claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo
+
+# Claude Desktop: in claude_desktop_config.json use
+#   "command": "uvx", "args": ["pme-finance-mcp", "serve", "--demo"]
+
+# Docker
+docker run -i ghcr.io/luizfilipeav/pme-finance-mcp serve --demo
+```
+
+`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP client works, for
+example Claude Desktop, Claude Code or Cursor.
+
+## Tools
+
+The server exposes 9 tools, 3 resources and 2 prompts: income statement (DRE), cash flow, margin by
+client, receivables aging, expense breakdown, anomaly detection, Simples Nacional Fator R and
+what-if scenarios. Every tool output carries `provenance`, and money is returned in integer cents.
+Full catalog and calculation rules: [docs/tools.md](docs/tools.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor, eval harness"]
+    subgraph server["pme-finance-mcp (FastMCP)"]
+        adapters["server/<br/>tools, resources, prompts"]
+        analytics["analytics/<br/>pure functions, all the math"]
+        db[("DuckDB<br/>synthetic data")]
+        adapters --> analytics --> db
+    end
+    client -- "stdio / HTTP" --> adapters
+    adapters -- "structured JSON + provenance" --> client
+```
+
+The model sits in the client. It never does the math: it calls a tool and explains the JSON it gets back.
+
+Decisions:
+
+- [ADR 0001: Tools compute, the model explains](docs/adr/0001-tools-compute-model-explains.md)
+- [ADR 0002: Integer cents for money](docs/adr/0002-integer-cents.md)
+- [ADR 0003: DuckDB as the analytical engine](docs/adr/0003-duckdb.md)
+- [ADR 0004: No agent framework in the eval harness](docs/adr/0004-no-agent-framework.md)
+
+## Run the evals
+
+The evals cost nothing. They use only a local model through [Ollama](https://ollama.com) and the
+Gemini free tier. No paid API key is needed for any step, and no test or CI job calls a real model.
+
+```bash
+uv sync --all-groups
+ollama pull qwen3:4b
+uv run python -m evals.run --provider ollama --subset smoke           # add --resume to continue a run
+GEMINI_API_KEY=... uv run python -m evals.run --provider gemini       # optional, free tier
+```
+
+- Keys come only from environment variables. With no key, everything runs on Ollama.
+- Every model call is cached by hash, so a repeated question is never sent twice.
+- The report is written by the harness and shown on the site under `#/evals`.
+
+## Site
+
+A static site shows the demo company dashboard, the eval report and the tool catalog:
+[luizfilipeav.github.io/Projeto-pme-finance](https://luizfilipeav.github.io/Projeto-pme-finance/).
+Its data comes only from JSON exported by `uv run pme-finance-mcp export-site`
+(see [docs/site-data.md](docs/site-data.md)).
+
+## Limitations
+
+- The data is synthetic and the company is fictitious.
+- The Simples Nacional rules are simplified from public legislation.
+- Not tax or accounting advice.
+
+## Development
+
+```bash
+uv sync --all-groups
+uv run ruff check . && uv run ruff format .
+uv run mypy
+uv run pytest
+```
+
+Repository: <https://github.com/LuizFilipeAv/Projeto-pme-finance>
