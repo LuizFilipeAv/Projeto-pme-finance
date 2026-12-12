@@ -3,7 +3,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EvalsScreen } from './EvalsScreen';
 import { EvalsReport } from './EvalsReport';
-import fixture from './__fixtures__/sample-report.fixture.json';
+import type { EvalTrace } from '../../data/types';
+import type { EvalReport } from './types';
+import raw from './__fixtures__/sample-report.fixture.json';
+
+const fixture = raw as unknown as { status: 'ready'; report: EvalReport; traces: EvalTrace[] };
 
 function mockFetch(body: unknown, ok = true) {
   vi.stubGlobal(
@@ -63,6 +67,40 @@ describe('EvalsScreen', () => {
 });
 
 describe('EvalsReport', () => {
+  it('shows the report-calculated changes, the cost note and the real vs estimated cost', () => {
+    renderReport();
+    expect(screen.getByText('+38,10 pp')).toBeTruthy();
+    expect(screen.getByText('−20,19 pp')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'About this report' })).toBeTruthy();
+    expect(screen.getByText(/estimated_cost_per_question_usd is an estimate/)).toBeTruthy();
+    expect(screen.getByText('Cost per question, real')).toBeTruthy();
+    expect(screen.getByText('Cost per question, estimate if paid')).toBeTruthy();
+    // Real cost is zero; the estimate keeps its decimals.
+    expect(screen.getAllByText('US$ 0,00').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('US$ 0,0018').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('16,400 s').length).toBeGreaterThan(0);
+  });
+
+  it('shows a dash for null fields instead of inventing a number', () => {
+    const report: EvalReport = structuredClone(fixture.report);
+    report.judge_agreement_pct = null;
+    report.groups[1].judge_mean = null;
+    report.groups[1].judge_std = null;
+    report.groups[1].tool_selection_pct = null;
+    report.groups[1].accuracy_by_category.dre = null;
+    report.comparisons = [];
+    render(
+      <MemoryRouter>
+        <EvalsReport report={report} traces={fixture.traces} />
+      </MemoryRouter>,
+    );
+    const row = screen.getByRole('row', { name: /^Judge score, mean ± std/ });
+    expect(within(row).getAllByText('—').length).toBeGreaterThan(0);
+    expect(screen.getByText(/— \(10 labels\)/)).toBeTruthy();
+    // Without a comparison the change cells read "—", never a computed delta.
+    expect(screen.queryByText('+38,10 pp')).toBeNull();
+  });
+
   it('opens a trace from the URL query and shows its tool calls and answer', () => {
     renderReport('/evals?q=q031&m=llama3.2%3A3b&mode=tools');
     expect(
