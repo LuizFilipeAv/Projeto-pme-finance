@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { ResponsiveContainer } from 'recharts';
-import { useChartMotion } from '../lib/motion';
+import { useChartMotion } from './motion';
 
 type SeriesMotion = ReturnType<typeof useChartMotion>['series'];
 

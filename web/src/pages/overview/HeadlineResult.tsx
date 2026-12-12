@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState';
 import type { Evals } from '../../data/types';
-import { prefersReducedMotion } from '../../lib/motion';
+import { prefersReducedMotion } from '../../components/motion';
 import { summarizeReport, type EvalSummary } from './evals';
 import styles from './HeadlineResult.module.css';
 
