@@ -69,7 +69,7 @@ export function TraceDetail({ trace }: { trace: EvalTrace }) {
   const headingId = `trace-${trace.question_id}-${trace.model}-${trace.mode}`;
 
   return (
-    <article className={styles.detail} aria-labelledby={headingId}>
+    <article className={`${styles.detail} state-enter`} aria-labelledby={headingId}>
       <header className={styles.header}>
         <h3 id={headingId}>{trace.question}</h3>
         <p className={styles.meta}>

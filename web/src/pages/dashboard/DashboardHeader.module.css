@@ -35,8 +35,8 @@
   color: var(--ink-2);
   font-variant-numeric: tabular-nums;
   transition:
-    background-color 120ms ease,
-    color 120ms ease;
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
 }
 
 .switch button:hover {

@@ -1,13 +1,5 @@
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartFrame } from '../../components/ChartFrame';
 import { DataState } from '../../components/DataState';
 import { EmptyState } from '../../components/EmptyState';
 import { useData } from '../../data/useData';
@@ -70,71 +62,74 @@ export function FatorRSection() {
       <div className={styles.layout}>
         <figure className={styles.chart}>
           <figcaption className="sr-only">{summary}</figcaption>
-          <ResponsiveContainer width="100%" height={280}>
-            <LineChart data={chartData} margin={{ top: 28, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="var(--rule)" />
-              <XAxis
-                dataKey="label"
-                interval={2}
-                tickFormatter={(value: string) => `${value.slice(0, 3)} ${value.slice(-2)}`}
-                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-                axisLine={{ stroke: 'var(--rule)' }}
-                tickLine={false}
-              />
-              <YAxis
-                domain={['auto', 'auto']}
-                tickFormatter={(value: number) => `${decimalBR(String(value))}%`}
-                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-                axisLine={false}
-                tickLine={false}
-                width={56}
-              />
-              <Tooltip
-                cursor={{ stroke: 'var(--rule)' }}
-                content={
-                  <ChartTooltip
-                    rows={[
-                      { label: 'Fator R', key: 'fatorText' },
-                      { label: 'Annex', key: 'annex' },
-                    ]}
-                  />
-                }
-              />
-              <ReferenceLine
-                y={Number(data.threshold_pct)}
-                stroke="var(--negative)"
-                strokeDasharray="4 4"
-                label={{
-                  value: `${pctBR(data.threshold_pct)} threshold`,
-                  position: 'insideTopLeft',
-                  fill: 'var(--negative)',
-                  fontSize: 12,
-                }}
-              />
-              {data.annex_changes.map((change) => (
+          <ChartFrame height={280}>
+            {(series) => (
+              <LineChart data={chartData} margin={{ top: 28, right: 16, left: 0, bottom: 0 }}>
+                <CartesianGrid vertical={false} stroke="var(--rule)" />
+                <XAxis
+                  dataKey="label"
+                  interval={2}
+                  tickFormatter={(value: string) => `${value.slice(0, 3)} ${value.slice(-2)}`}
+                  tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                  axisLine={{ stroke: 'var(--rule)' }}
+                  tickLine={false}
+                />
+                <YAxis
+                  domain={['auto', 'auto']}
+                  tickFormatter={(value: number) => `${decimalBR(String(value))}%`}
+                  tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={56}
+                />
+                <Tooltip
+                  cursor={{ stroke: 'var(--rule)' }}
+                  content={
+                    <ChartTooltip
+                      rows={[
+                        { label: 'Fator R', key: 'fatorText' },
+                        { label: 'Annex', key: 'annex' },
+                      ]}
+                    />
+                  }
+                />
                 <ReferenceLine
-                  key={change.month}
-                  x={monthLabel(change.month)}
-                  stroke="var(--ipe-ink)"
+                  y={Number(data.threshold_pct)}
+                  stroke="var(--negative)"
                   strokeDasharray="4 4"
                   label={{
-                    value: `${monthLabel(change.month)}: Anexo ${change.from_annex} → ${change.to_annex}`,
-                    position: 'insideTopRight',
-                    fill: 'var(--ipe-ink)',
+                    value: `${pctBR(data.threshold_pct)} threshold`,
+                    position: 'insideTopLeft',
+                    fill: 'var(--negative)',
                     fontSize: 12,
                   }}
                 />
-              ))}
-              <Line
-                type="stepAfter"
-                dataKey="fatorR"
-                name="Fator R"
-                stroke="var(--ipe)"
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+                {data.annex_changes.map((change) => (
+                  <ReferenceLine
+                    key={change.month}
+                    x={monthLabel(change.month)}
+                    stroke="var(--ipe-ink)"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `${monthLabel(change.month)}: Anexo ${change.from_annex} → ${change.to_annex}`,
+                      position: 'insideTopRight',
+                      fill: 'var(--ipe-ink)',
+                      fontSize: 12,
+                    }}
+                  />
+                ))}
+                <Line
+                  {...series}
+                  type="stepAfter"
+                  dataKey="fatorR"
+                  name="Fator R"
+                  stroke="var(--ipe)"
+                  strokeWidth={2}
+                  dot={false}
+                />
+              </LineChart>
+            )}
+          </ChartFrame>
         </figure>
 
         <dl className={styles.facts}>

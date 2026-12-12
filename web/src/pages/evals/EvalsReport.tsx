@@ -13,7 +13,7 @@ export interface EvalsReportProps {
 
 export function EvalsReport({ report, traces }: EvalsReportProps) {
   return (
-    <div className={styles.stack}>
+    <div className={`${styles.stack} stagger`}>
       <p className={styles.note}>
         The company is fictitious and its data is synthetic. The numbers on this page come from the
         latest eval report.

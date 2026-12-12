@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState';
 import type { Evals } from '../../data/types';
+import { prefersReducedMotion } from '../../lib/motion';
 import { summarizeReport, type EvalSummary } from './evals';
 import styles from './HeadlineResult.module.css';
 
@@ -40,7 +41,8 @@ function MetricBars({
         <div className={styles.track} aria-hidden="true">
           <div
             className={`${styles.bar} ${styles.baseline}`}
-            style={{ width: animate ? `${b}%` : '0%' }}
+            data-drawn={animate}
+            style={{ width: `${b}%` }}
           />
         </div>
         <span className={styles.value}>{formatPct(baseline)}</span>
@@ -50,7 +52,8 @@ function MetricBars({
         <div className={styles.track} aria-hidden="true">
           <div
             className={`${styles.bar} ${tone === 'accuracy' ? styles.tools : styles.inventedTools}`}
-            style={{ width: animate ? `${t}%` : '0%' }}
+            data-drawn={animate}
+            style={{ width: `${t}%` }}
           />
         </div>
         <span className={styles.value}>{formatPct(tools)}</span>
@@ -84,8 +87,7 @@ function ModelResult({ summary, animate }: { summary: EvalSummary; animate: bool
 export function HeadlineResult({ evals }: Props) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
-  const reduced =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = prefersReducedMotion();
 
   useEffect(() => {
     if (reduced) {

@@ -1,13 +1,5 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartFrame } from '../../components/ChartFrame';
 import { DataState } from '../../components/DataState';
 import { EmptyState } from '../../components/EmptyState';
 import { useData } from '../../data/useData';
@@ -67,45 +59,47 @@ export function DreSection({ year }: { year: string }) {
           Column chart of monthly gross revenue and operating result for {year}. The table below
           lists the annual totals.
         </figcaption>
-        <ResponsiveContainer width="100%" height={280}>
-          <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--rule)" />
-            <XAxis
-              dataKey="label"
-              tickFormatter={(value: string) => value.split(' ')[0]}
-              tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-              axisLine={{ stroke: 'var(--rule)' }}
-              tickLine={false}
-            />
-            <YAxis
-              tickFormatter={(value: number) => compactBRL(value)}
-              tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              width={72}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--surface)' }}
-              content={
-                <ChartTooltip
-                  rows={[
-                    { label: 'Gross revenue', key: 'grossBrl' },
-                    { label: 'Operating result', key: 'resultBrl' },
-                  ]}
-                />
-              }
-            />
-            <Bar dataKey="gross" name="Gross revenue" fill="var(--ipe)" />
-            <Bar dataKey="result" name="Operating result">
-              {chartData.map((row) => (
-                <Cell
-                  key={row.label}
-                  fill={row.result < 0 ? 'var(--negative)' : 'var(--positive)'}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+        <ChartFrame height={280}>
+          {(series) => (
+            <BarChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="var(--rule)" />
+              <XAxis
+                dataKey="label"
+                tickFormatter={(value: string) => value.split(' ')[0]}
+                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                axisLine={{ stroke: 'var(--rule)' }}
+                tickLine={false}
+              />
+              <YAxis
+                tickFormatter={(value: number) => compactBRL(value)}
+                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                width={72}
+              />
+              <Tooltip
+                cursor={{ fill: 'var(--surface)' }}
+                content={
+                  <ChartTooltip
+                    rows={[
+                      { label: 'Gross revenue', key: 'grossBrl' },
+                      { label: 'Operating result', key: 'resultBrl' },
+                    ]}
+                  />
+                }
+              />
+              <Bar {...series} dataKey="gross" name="Gross revenue" fill="var(--ipe)" />
+              <Bar {...series} dataKey="result" name="Operating result">
+                {chartData.map((row) => (
+                  <Cell
+                    key={row.label}
+                    fill={row.result < 0 ? 'var(--negative)' : 'var(--positive)'}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          )}
+        </ChartFrame>
       </figure>
 
       <DreTable total={total} year={year} categories={categories} />

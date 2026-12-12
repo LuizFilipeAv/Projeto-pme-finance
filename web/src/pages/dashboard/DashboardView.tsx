@@ -43,7 +43,7 @@ function DashboardContent({ meta }: { meta: Meta }) {
   return (
     <main className="page-shell">
       <DashboardHeader meta={meta} years={years} year={year} onYearChange={setYear} />
-      <div className={styles.sections}>
+      <div className={`${styles.sections} stagger`}>
         <KeyFigures year={year} />
         <DreSection year={year} />
         <CashSection />

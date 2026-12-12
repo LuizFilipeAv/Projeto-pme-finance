@@ -1,13 +1,5 @@
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Area, AreaChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { ChartFrame } from '../../components/ChartFrame';
 import { DataState } from '../../components/DataState';
 import { EmptyState } from '../../components/EmptyState';
 import { useData } from '../../data/useData';
@@ -69,60 +61,63 @@ export function CashSection() {
 
       <figure className={styles.chart}>
         <figcaption className="sr-only">{summary}</figcaption>
-        <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={chartData} margin={{ top: 24, right: 16, left: 0, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--rule)" />
-            <XAxis
-              dataKey="label"
-              interval={2}
-              tickFormatter={(value: string) => `${value.slice(0, 3)} ${value.slice(-2)}`}
-              tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-              axisLine={{ stroke: 'var(--rule)' }}
-              tickLine={false}
-            />
-            <YAxis
-              tickFormatter={(value: number) => compactBRL(value)}
-              tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              width={72}
-            />
-            <Tooltip
-              cursor={{ stroke: 'var(--rule)' }}
-              content={
-                <ChartTooltip
-                  rows={[
-                    { label: 'Closing balance', key: 'balanceBrl' },
-                    { label: 'Runway', key: 'runwayText' },
-                  ]}
-                />
-              }
-            />
-            <Area
-              type="monotone"
-              dataKey="balance"
-              name="Closing balance"
-              stroke="var(--ipe)"
-              strokeWidth={2}
-              fill="var(--ipe)"
-              fillOpacity={0.12}
-            />
-            {lowMonths.map((month) => (
-              <ReferenceLine
-                key={month.month}
-                x={monthLabel(month.month)}
-                stroke="var(--negative)"
-                strokeDasharray="4 4"
-                label={{
-                  value: `${monthLabel(month.month)} · ${runwayText(month)} of fixed cost`,
-                  position: 'insideTopLeft',
-                  fill: 'var(--negative)',
-                  fontSize: 12,
-                }}
+        <ChartFrame height={300}>
+          {(series) => (
+            <AreaChart data={chartData} margin={{ top: 24, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} stroke="var(--rule)" />
+              <XAxis
+                dataKey="label"
+                interval={2}
+                tickFormatter={(value: string) => `${value.slice(0, 3)} ${value.slice(-2)}`}
+                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                axisLine={{ stroke: 'var(--rule)' }}
+                tickLine={false}
               />
-            ))}
-          </AreaChart>
-        </ResponsiveContainer>
+              <YAxis
+                tickFormatter={(value: number) => compactBRL(value)}
+                tick={{ fill: 'var(--ink-2)', fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                width={72}
+              />
+              <Tooltip
+                cursor={{ stroke: 'var(--rule)' }}
+                content={
+                  <ChartTooltip
+                    rows={[
+                      { label: 'Closing balance', key: 'balanceBrl' },
+                      { label: 'Runway', key: 'runwayText' },
+                    ]}
+                  />
+                }
+              />
+              <Area
+                {...series}
+                type="monotone"
+                dataKey="balance"
+                name="Closing balance"
+                stroke="var(--ipe)"
+                strokeWidth={2}
+                fill="var(--ipe)"
+                fillOpacity={0.12}
+              />
+              {lowMonths.map((month) => (
+                <ReferenceLine
+                  key={month.month}
+                  x={monthLabel(month.month)}
+                  stroke="var(--negative)"
+                  strokeDasharray="4 4"
+                  label={{
+                    value: `${monthLabel(month.month)} · ${runwayText(month)} of fixed cost`,
+                    position: 'insideTopLeft',
+                    fill: 'var(--negative)',
+                    fontSize: 12,
+                  }}
+                />
+              ))}
+            </AreaChart>
+          )}
+        </ChartFrame>
       </figure>
 
       {lowMonths.length > 0 ? (

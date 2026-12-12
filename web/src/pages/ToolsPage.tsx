@@ -72,7 +72,7 @@ export function ToolsPage() {
     <Page title="Tools">
       <div className={styles.layout}>
         <ToolIndex tools={catalog.tools} active={target} />
-        <div className={styles.mainColumn}>
+        <div className={`${styles.mainColumn} stagger`}>
           <Intro />
           {catalog.tools.map((tool) => (
             <ToolSection key={tool.name} tool={tool} example={exampleByTool.get(tool.name)} />
