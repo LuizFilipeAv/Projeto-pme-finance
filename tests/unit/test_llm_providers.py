@@ -20,7 +20,6 @@ from evals.llm.base import (
 )
 from evals.llm.gemini import GeminiProvider, to_gemini_schema
 from evals.llm.ollama import OllamaProvider
-from evals.llm.optional import AnthropicProvider, OpenAIProvider
 from evals.llm.ratelimit import RateLimiter
 
 SCHEMA = {
@@ -425,16 +424,14 @@ async def test_gemini_without_key_explains_how_to_set_it(
     assert "Google AI Studio" in message
 
 
-def _config_file(tmp_path: Path, *, anthropic_enabled: bool) -> Path:
+def _config_file(tmp_path: Path, *, gemini_enabled: bool = True) -> Path:
     path = tmp_path / "providers.yaml"
-    enabled = str(anthropic_enabled).lower()
+    enabled = str(gemini_enabled).lower()
     path.write_text(
         "\n".join(
             [
                 'ollama: {model: "qwen3:4b"}',
-                'gemini: {model: "gemini-3.5-flash-lite", rpm: 15, rpd: 500}',
-                f'anthropic: {{enabled: {enabled}, model: "claude-haiku-5-5"}}',
-                'openai: {enabled: false, model: ""}',
+                f"gemini: {{enabled: {enabled}, model: gemini-3.5-flash-lite, rpm: 15, rpd: 500}}",
             ]
         )
         + "\n",
@@ -453,12 +450,12 @@ def test_load_config_reads_committed_defaults() -> None:
     assert config.gemini.model == "gemini-3.5-flash-lite"
     assert (config.gemini.rpm, config.gemini.rpd) == (15, 500)
     assert config.gemini.baseline_context_tokens is None
-    assert config.anthropic.enabled is False
-    assert config.openai.enabled is False
+    assert not hasattr(config, "anthropic")
+    assert not hasattr(config, "openai")
 
 
 def test_load_config_rejects_unknown_key(tmp_path: Path) -> None:
-    path = _config_file(tmp_path, anthropic_enabled=False)
+    path = _config_file(tmp_path)
     path.write_text(
         path.read_text(encoding="utf-8") + "unexpected: {model: 'x'}\n", encoding="utf-8"
     )
@@ -487,30 +484,14 @@ def test_get_provider_uses_gemini_free_tier_limits() -> None:
     assert provider.limiter.state_path.name == "gemini.json"
 
 
-def test_get_provider_rejects_disabled_and_unknown_providers() -> None:
+def test_get_provider_rejects_disabled_and_unknown_providers(tmp_path: Path) -> None:
     with pytest.raises(ProviderUnavailableError, match="disabled"):
-        get_provider("anthropic")
-    with pytest.raises(ProviderUnavailableError, match="disabled"):
-        get_provider("openai")
+        get_provider("gemini", config_path=_config_file(tmp_path, gemini_enabled=False))
     with pytest.raises(ProviderError, match="Unknown provider"):
         get_provider("nonexistent")
 
 
-def test_get_provider_builds_paid_adapter_without_loading_sdk(tmp_path: Path) -> None:
-    provider = get_provider("anthropic", config_path=_config_file(tmp_path, anthropic_enabled=True))
-
-    assert isinstance(provider, _LimitedProvider)
-    assert isinstance(provider.provider, AnthropicProvider)
-    assert (provider.name, provider.model) == ("anthropic", "claude-haiku-5-5")
-
-
-@pytest.mark.anyio
-async def test_paid_adapter_explains_missing_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
-    def missing_sdk(name: str) -> Any:
-        raise ImportError(name)
-
-    monkeypatch.setattr("evals.llm.optional.importlib.import_module", missing_sdk)
-    provider = OpenAIProvider("gpt-5-mini")
-
-    with pytest.raises(ProviderUnavailableError, match="evals-paid"):
-        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+def test_paid_providers_are_not_available() -> None:
+    for name in ("anthropic", "openai"):
+        with pytest.raises(ProviderError, match="Unknown provider"):
+            get_provider(name)

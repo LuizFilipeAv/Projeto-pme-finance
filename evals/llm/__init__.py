@@ -18,7 +18,6 @@ from evals.llm.base import (
 )
 from evals.llm.gemini import GeminiProvider
 from evals.llm.ollama import OllamaProvider
-from evals.llm.optional import AnthropicProvider, OpenAIProvider
 from evals.llm.ratelimit import RateLimiter
 
 _DEFAULT_CONFIG = Path(__file__).parents[1] / "providers.yaml"
@@ -45,8 +44,6 @@ class ProvidersConfig(BaseModel):
 
     ollama: ProviderConfig
     gemini: ProviderConfig
-    anthropic: ProviderConfig
-    openai: ProviderConfig
 
 
 def load_config(path: Path | None = None) -> ProvidersConfig:
@@ -90,10 +87,6 @@ def _build_provider(name: str, config: ProviderConfig, model: str) -> Provider:
             base_url=config.base_url or "https://generativelanguage.googleapis.com/v1beta",
             timeout_s=config.timeout_s,
         )
-    if name == "anthropic":
-        return AnthropicProvider(model, timeout_s=config.timeout_s)
-    if name == "openai":
-        return OpenAIProvider(model, timeout_s=config.timeout_s)
     raise ProviderError(f"Unknown provider: {name}")
 
 

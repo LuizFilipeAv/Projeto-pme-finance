@@ -18,13 +18,3 @@ gemini:
   rpd: 500
   estimate_price_as: "claude-haiku-5-5"
   baseline_context_tokens: null
-
-anthropic:
-  enabled: false
-  model: "claude-haiku-5-5"
-  timeout_s: 120
-
-openai:
-  enabled: false
-  model: ""
-  timeout_s: 120

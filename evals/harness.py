@@ -242,12 +242,7 @@ def cache_key(  # noqa: PLR0917
 def _costs(provider: Provider, usage: Usage) -> tuple[str, str]:
     entry = getattr(load_config(), provider.name)
     estimate = cost_usd(entry.estimate_price_as, usage) if entry.estimate_price_as in PRICES else 0
-    real = (
-        cost_usd(provider.model, usage)
-        if provider.name in {"anthropic", "openai"} and provider.model in PRICES
-        else 0
-    )
-    return str(real), str(estimate)
+    return "0", str(estimate)
 
 
 def _finish(trace: Trace, usage: Usage, started: float, text: str, provider: Provider) -> Trace:

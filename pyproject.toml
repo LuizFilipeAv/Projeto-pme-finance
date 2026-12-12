@@ -40,10 +40,6 @@ evals = [
     "pyyaml>=6",
     "tzdata>=2025.2",
 ]
-evals-paid = [
-    "anthropic>=1.0",
-    "openai>=1.0",
-]
 
 [build-system]
 requires = ["hatchling>=1.25"]
