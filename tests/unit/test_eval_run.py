@@ -21,7 +21,7 @@ from evals.llm.base import (
 )
 from evals.llm.ratelimit import RateLimiter
 from evals.report import ReportError
-from evals.run import _resume_paths, _write_traces, app, run_all
+from evals.run import _resume_paths, _write_traces, app, check_thresholds, run_all
 
 
 class LimitedProvider:
@@ -386,3 +386,68 @@ def test_report_failure_after_resume_has_the_same_behavior(
     assert provider.calls == 8  # 3 + 5, nothing repeated
     assert not list((cli / "traces").glob("*.partial"))
     _assert_traces_kept_without_report(cli, 8)
+
+
+def _gate_report(
+    accuracy: str | None = "75.00",
+    invented: int = 0,
+    selection: str | None = "87.50",
+    judge: str | None = None,
+    mode: str = "tools",
+) -> dict[str, object]:
+    group = {
+        "model": "m",
+        "mode": mode,
+        "numeric_accuracy_pct": accuracy,
+        "invented_figures": invented,
+        "tool_selection_pct": selection,
+        "judge_mean": judge,
+    }
+    return {"groups": [group]}
+
+
+GATE = {
+    "min_numeric_accuracy_pct": 60,
+    "max_invented_figures": 0,
+    "min_tool_selection_pct": 75,
+    "min_judge_score": 3.0,
+}
+
+
+def test_thresholds_pass_at_and_above_the_limits() -> None:
+    assert check_thresholds(_gate_report(), GATE) == []
+    assert check_thresholds(_gate_report("60.00", 0, "75.00", "3.00"), GATE) == []
+
+
+def test_thresholds_fail_below_the_limits() -> None:
+    (low,) = check_thresholds(_gate_report(accuracy="59.99"), GATE)
+    assert "numeric_accuracy_pct 59.99 is below min_numeric_accuracy_pct 60" in low
+    (select_low,) = check_thresholds(_gate_report(selection="74.99"), GATE)
+    assert "tool_selection_pct" in select_low
+    (judge_low,) = check_thresholds(_gate_report(judge="2.99"), GATE)
+    assert "judge_mean 2.99" in judge_low
+
+
+def test_thresholds_fail_on_invented_figures_in_tools_mode_only() -> None:
+    (problem,) = check_thresholds(_gate_report(invented=1), GATE)
+    assert "1 invented figure(s)" in problem
+    baseline = _gate_report(invented=9, mode="baseline")
+    assert check_thresholds(baseline, GATE) == ["No tools-mode results in the report."]
+
+
+def test_thresholds_fail_when_nothing_was_measured() -> None:
+    problems = check_thresholds(_gate_report(accuracy=None, selection=None), GATE)
+    assert len(problems) == 2
+    assert all("was not measured" in p for p in problems)
+
+
+def test_check_report_flag_sets_the_exit_code(tmp_path: Path) -> None:
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps(_gate_report()), encoding="utf-8")
+    bad = tmp_path / "bad.json"
+    bad.write_text(json.dumps(_gate_report(invented=2)), encoding="utf-8")
+    runner = CliRunner()
+    assert runner.invoke(app, ["--check-report", str(good)]).exit_code == 0
+    failed = runner.invoke(app, ["--check-report", str(bad)])
+    assert failed.exit_code == 4
+    assert "FAIL: m (tools): 2 invented figure(s)" in failed.output
