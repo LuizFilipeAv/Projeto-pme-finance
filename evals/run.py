@@ -127,7 +127,7 @@ def _write_traces(path: Path, traces: list[Trace]) -> None:
 
 
 def _resume_paths(resume: bool) -> tuple[Path, Path]:
-    TRACES_DIR.mkdir(exist_ok=True)
+    TRACES_DIR.mkdir(parents=True, exist_ok=True)
     if resume:
         partials = sorted(TRACES_DIR.glob("*.partial"), key=lambda path: path.stat().st_mtime)
         if not partials:
@@ -138,6 +138,18 @@ def _resume_paths(resume: bool) -> tuple[Path, Path]:
         return marker.with_suffix(".jsonl"), marker
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     return TRACES_DIR / f"{stamp}.jsonl", TRACES_DIR / f"{stamp}.partial"
+
+
+def _unavailable_cause(exc: BaseException) -> ProviderUnavailableError | None:
+    """Find a ProviderUnavailableError, also inside the exception groups of anyio task groups."""
+    if isinstance(exc, ProviderUnavailableError):
+        return exc
+    if isinstance(exc, BaseExceptionGroup):
+        for inner in exc.exceptions:
+            found = _unavailable_cause(inner)
+            if found is not None:
+                return found
+    return None
 
 
 @app.command()
@@ -168,9 +180,12 @@ def main(  # noqa: PLR0917
         traces, limited = anyio.run(
             run_all, selected, modes, select(load_golden(), subset), repeat, concurrency
         )
-    except ProviderUnavailableError as exc:
-        typer.echo(f"Provider unavailable: {exc}")
-        raise typer.Exit(EXIT_UNAVAILABLE) from exc
+    except (ProviderUnavailableError, BaseExceptionGroup) as exc:
+        unavailable = _unavailable_cause(exc)
+        if unavailable is None:
+            raise
+        typer.echo(f"Provider unavailable: {unavailable}")
+        raise typer.Exit(EXIT_UNAVAILABLE) from unavailable
     _write_traces(out, traces)
     if limited:
         marker.touch()
