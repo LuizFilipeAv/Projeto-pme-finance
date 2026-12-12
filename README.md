@@ -31,3 +31,50 @@ inconsistently and sometimes invent a figure that looks plausible. Here the math
 deterministic code. The model only chooses which tool to call and explains the result.
 See [ADR 0001](docs/adr/0001-tools-compute-model-explains.md).
 
+## Install
+
+```bash
+# Claude Code
+claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo
+
+# Claude Desktop: in claude_desktop_config.json use
+#   "command": "uvx", "args": ["pme-finance-mcp", "serve", "--demo"]
+
+# Docker
+docker run -i ghcr.io/luizfilipeav/pme-finance-mcp serve --demo
+```
+
+`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP client works, for
+example Claude Desktop, Claude Code or Cursor.
+
+## Tools
+
+The server exposes 9 tools, 3 resources and 2 prompts: income statement (DRE), cash flow, margin by
+client, receivables aging, expense breakdown, anomaly detection, Simples Nacional Fator R and
+what-if scenarios. Every tool output carries `provenance`, and money is returned in integer cents.
+Full catalog and calculation rules: [docs/tools.md](docs/tools.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor, eval harness"]
+    subgraph server["pme-finance-mcp (FastMCP)"]
+        adapters["server/<br/>tools, resources, prompts"]
+        analytics["analytics/<br/>pure functions, all the math"]
+        db[("DuckDB<br/>synthetic data")]
+        adapters --> analytics --> db
+    end
+    client -- "stdio / HTTP" --> adapters
+    adapters -- "structured JSON + provenance" --> client
+```
+
+The model sits in the client. It never does the math: it calls a tool and explains the JSON it gets back.
+
+Decisions:
+
+- [ADR 0001: Tools compute, the model explains](docs/adr/0001-tools-compute-model-explains.md)
+- [ADR 0002: Integer cents for money](docs/adr/0002-integer-cents.md)
+- [ADR 0003: DuckDB as the analytical engine](docs/adr/0003-duckdb.md)
+- [ADR 0004: No agent framework in the eval harness](docs/adr/0004-no-agent-framework.md)
+
