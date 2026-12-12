@@ -6,7 +6,14 @@ import pytest
 
 from evals import run
 from evals.golden import GoldenItem, load_golden
-from evals.llm.base import ChatResponse, DailyLimitReachedError, Message, ToolSpec, Usage
+from evals.llm.base import (
+    ChatResponse,
+    DailyLimitReachedError,
+    Message,
+    ToolCall,
+    ToolSpec,
+    Usage,
+)
 from evals.run import _resume_paths, _write_traces, run_all
 
 
@@ -60,3 +67,62 @@ async def test_daily_limit_leaves_cached_answers_for_resume(
     assert not limited
     assert len(completed) == 2
     assert second.calls == 1
+
+
+class ToolUseProvider:
+    """Scripted model: question -> tool call -> (tool result) -> final answer."""
+
+    name = "ollama"
+    model = "qwen3:4b"
+
+    def __init__(self) -> None:
+        self.requests: list[list[Message]] = []
+
+    async def chat(
+        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+    ) -> ChatResponse:
+        self.requests.append(list(messages))
+        if len(self.requests) == 1:
+            return ChatResponse(
+                text="",
+                tool_calls=[
+                    ToolCall(
+                        id="tu_1",
+                        name="compute_fator_r",
+                        arguments={"reference_month": "2026-12"},
+                    )
+                ],
+                stop="tool_calls",
+                usage=Usage(input_tokens=1_000, output_tokens=100),
+                latency_s=0,
+            )
+        return ChatResponse(
+            text='Pronto.\n```json\n{"month": "2026-07"}\n```',
+            stop="end",
+            usage=Usage(input_tokens=1_000, output_tokens=100),
+            latency_s=0,
+        )
+
+
+@pytest.mark.anyio
+async def test_run_all_runs_a_full_tool_use_loop(
+    demo_dir: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(run, "CACHE_DIR", tmp_path / "cache")
+    item = next(item for item in load_golden() if item.category == "fator_r")
+    provider = ToolUseProvider()
+    traces, limited = await run_all(provider, ["tools"], [item], 1, 1, data_dir=demo_dir)
+    assert not limited
+    (trace,) = traces
+    assert [call.name for call in trace.tool_calls] == ["compute_fator_r"]
+    assert '"annex_changes"' in trace.tool_calls[0].output
+    assert trace.answer_json == {"month": "2026-07"}
+    assert trace.error is None
+    assert (trace.api_calls, trace.input_tokens, trace.output_tokens) == (2, 2_000, 200)
+    assert trace.cost_usd == "0"
+    first, second = provider.requests
+    assert first[-1].role == "user"
+    assert item.question in first[-1].content
+    assert [m.role for m in second][-2:] == ["assistant", "tool"]
+    assert second[-1].tool_call_id == "tu_1"
+    assert len(list((tmp_path / "cache").glob("*.json"))) == 1
