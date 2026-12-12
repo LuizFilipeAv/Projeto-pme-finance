@@ -15,6 +15,7 @@ from evals import report
 from evals.golden import load_golden
 from evals.harness import ToolCall, Trace
 from evals.judge import JudgeResult, JudgeVerdict
+from evals.llm.base import ChatResponse, DailyLimitReachedError, Message, ToolSpec, Usage
 from evals.report import ReportError, app, load_traces, score_all, write_report
 from evals.score import ScoredTrace, percentile, summarize_group
 from pme_finance_mcp.data.loader import load_metadata
@@ -293,3 +294,176 @@ def test_cli_reports_errors_without_a_stack_trace(
     assert result.exit_code == 1
     assert "Error: No traces to report on" in result.output
     assert "Traceback" not in result.output
+
+
+class ScriptedJudge:
+    """Fake judge provider: replies with the scores in order; daily limit after `limit` calls."""
+
+    name = "gemini"
+    model = "fake-judge"
+
+    def __init__(self, scores: list[object], limit: int | None = None) -> None:
+        self.scores = scores
+        self.limit = limit
+        self.calls = 0
+
+    async def chat(
+        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+    ) -> ChatResponse:
+        if self.limit is not None and self.calls >= self.limit:
+            raise DailyLimitReachedError()
+        score = self.scores[self.calls]
+        self.calls += 1
+        text = (
+            score
+            if isinstance(score, str)
+            else f'{{"score": {score}, "rationale": "why{score}", "unsupported_claims": []}}'
+        )
+        return ChatResponse(
+            text=text, stop="end", usage=Usage(input_tokens=5, output_tokens=1), latency_s=0
+        )
+
+
+def _judged_report(
+    demo_dir: Path, tmp_path: Path, provider: ScriptedJudge | None, **extra: Any
+) -> dict[str, Any]:
+    source = _write_jsonl(tmp_path / "run.jsonl", _tools_traces())
+    (tmp_path / "no-labels.yaml").write_text("[]\n", encoding="utf-8")
+    json_path, _ = write_report(
+        [source],
+        data_dir=demo_dir,
+        reports_dir=tmp_path / "evals" / "reports",
+        traces_dir=tmp_path / "evals" / "traces",
+        now=NOW,
+        judge_provider=provider,
+        judge_cache_dir=tmp_path / "judge-cache",
+        labels_path=extra.pop("labels_path", tmp_path / "no-labels.yaml"),
+    )
+    return cast(dict[str, Any], json.loads(json_path.read_text("utf-8")))
+
+
+def test_judge_scores_feed_group_mean_std_and_scored_traces(demo_dir: Path, tmp_path: Path) -> None:
+    data = _judged_report(demo_dir, tmp_path, ScriptedJudge([4, 5, 3, 2]))
+    # mean (4+5+3+2)/4 = 3.50; sample variance (0.25+2.25+0.25+2.25)/3 = 5/3 -> std 1.29
+    (group,) = data["groups"]
+    assert (group["judge_mean"], group["judge_std"]) == ("3.50", "1.29")
+    assert data["judge"] == {
+        "model": "fake-judge",
+        "judged": 4,
+        "eligible": 4,
+        "partial": False,
+        "agreement": None,
+    }
+    assert data["warnings"] == []
+    scored_path = tmp_path / "evals" / "traces" / "2026-12-12-ollama-m.scored.jsonl"
+    lines = [json.loads(line) for line in scored_path.read_text("utf-8").splitlines()]
+    assert [line["judge_score"] for line in lines] == [4, 5, 3, 2]
+    assert lines[0]["judge_rationale"] == "why4"
+
+
+def test_second_report_makes_no_judge_calls(demo_dir: Path, tmp_path: Path) -> None:
+    first = ScriptedJudge([4, 5, 3, 2])
+    _judged_report(demo_dir, tmp_path, first)
+    assert first.calls == 4
+    second = ScriptedJudge([])
+    data = _judged_report(demo_dir, tmp_path, second)
+    assert second.calls == 0
+    assert data["groups"][0]["judge_mean"] == "3.50"
+
+
+def test_daily_limit_gives_a_partial_report_with_a_warning(demo_dir: Path, tmp_path: Path) -> None:
+    data = _judged_report(demo_dir, tmp_path, ScriptedJudge([4, 2], limit=2))
+    assert data["groups"][0]["judge_mean"] == "3.00"
+    assert data["judge"]["partial"] is True
+    assert (data["judge"]["judged"], data["judge"]["eligible"]) == (2, 4)
+    (warning,) = data["warnings"]
+    assert "2 of 4" in warning
+    assert "tomorrow" in warning
+    markdown = (tmp_path / "evals" / "reports" / "2026-12-12-ollama-m.md").read_text("utf-8")
+    assert "scored 2 of 4 traces (partial)" in markdown
+    assert "tomorrow" in markdown
+
+
+def test_without_a_judge_scores_are_null_with_a_warning(demo_dir: Path, tmp_path: Path) -> None:
+    data = _judged_report(demo_dir, tmp_path, None)
+    assert data["groups"][0]["judge_mean"] is None
+    assert data["judge"]["judged"] == 0
+    assert data["judge"]["model"] is None
+    assert data["judge_agreement_pct"] is None
+    assert len(data["warnings"]) == 1
+    assert "Judge not run" in data["warnings"][0]
+
+
+def test_invalid_judge_reply_makes_only_that_score_null(demo_dir: Path, tmp_path: Path) -> None:
+    data = _judged_report(demo_dir, tmp_path, ScriptedJudge([4, "not json", 2, 5]))
+    assert data["groups"][0]["judge_mean"] == "3.67"  # (4+2+5)/3
+    assert (data["judge"]["judged"], data["judge"]["eligible"]) == (3, 4)
+    assert "1 judge replies" in data["warnings"][0]
+
+
+def test_agreement_with_human_labels_reaches_the_report(demo_dir: Path, tmp_path: Path) -> None:
+    labels = tmp_path / "labels.yaml"
+    labels.write_text(
+        "- {question_id: q001, model: m, mode: tools, repeat: 0, human_score: 5}\n"
+        "- {question_id: q002, model: m, mode: tools, repeat: 0, human_score: 2}\n"
+        "- {question_id: q041, model: m, mode: tools, repeat: 0, human_score: 4}\n"
+        "- {question_id: q001, model: m, mode: tools, repeat: 1, human_score: null}\n",
+        encoding="utf-8",
+    )
+    data = _judged_report(demo_dir, tmp_path, ScriptedJudge([4, 5, 3, 2]), labels_path=labels)
+    # judge: q001 r0 = 4, q002 = 5, q041 = 2. Pairs (5,4) (2,5) (4,2): diffs 1, 3, 2.
+    # Within one point: 1 of 3 = 33.33%. Exact 0.00. Mean abs diff 6/3 = 2.00.
+    assert data["human_labels"] == 3
+    assert data["judge_agreement_pct"] == "33.33"
+    agreement = data["judge"]["agreement"]
+    assert (agreement["n"], agreement["exact_pct"], agreement["mean_abs_diff"]) == (
+        3,
+        "0.00",
+        "2.00",
+    )
+
+
+@pytest.fixture
+def cli_report(demo_dir: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    source = _write_jsonl(tmp_path / "run.jsonl", _tools_traces())
+    monkeypatch.setattr(report, "ensure_demo_data", lambda _path: demo_dir)
+    real = report.write_report
+
+    def into_tmp(paths: list[Path], **kwargs: Any) -> tuple[Path, Path]:
+        kwargs.update(
+            reports_dir=tmp_path / "evals" / "reports",
+            traces_dir=tmp_path / "evals" / "traces",
+            judge_cache_dir=tmp_path / "judge-cache",
+        )
+        return real(paths, **kwargs)
+
+    monkeypatch.setattr(report, "write_report", into_tmp)
+    return source
+
+
+def test_cli_without_a_key_writes_a_report_and_warns(
+    cli_report: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    result = CliRunner().invoke(app, ["--traces", str(cli_report)])
+    assert result.exit_code == 0, result.output
+    assert "GEMINI_API_KEY" in result.output
+    assert "Warning" in result.output
+    (json_path,) = (tmp_path / "evals" / "reports").glob("*.json")
+    assert json.loads(json_path.read_text("utf-8"))["groups"][0]["judge_mean"] is None
+
+
+def test_cli_judge_flag_uses_the_default_provider_and_no_judge_skips_it(
+    cli_report: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake = ScriptedJudge([4, 4, 4, 4])
+    monkeypatch.setattr(report, "default_judge_provider", lambda: fake)
+    skipped = CliRunner().invoke(app, ["--traces", str(cli_report), "--no-judge"])
+    assert skipped.exit_code == 0
+    assert fake.calls == 0
+    assert "--no-judge" in skipped.output
+    judged = CliRunner().invoke(app, ["--traces", str(cli_report), "--judge"])
+    assert judged.exit_code == 0, judged.output
+    assert fake.calls == 4
+    (json_path,) = (tmp_path / "evals" / "reports").glob("*.json")
+    assert json.loads(json_path.read_text("utf-8"))["groups"][0]["judge_mean"] == "4.00"
