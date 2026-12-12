@@ -1,13 +1,15 @@
 import type { EvalTrace } from '../../data/types';
+import type { EvalReport } from './types';
 import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
 import { InventedFigures } from './InventedFigures';
 import { ModelTable } from './ModelTable';
+import { ReportMeta } from './ReportMeta';
 import { TraceExplorer } from './TraceExplorer';
 import styles from './EvalsReport.module.css';
 
 export interface EvalsReportProps {
-  report: unknown;
+  report: EvalReport;
   traces: EvalTrace[];
 }
 
@@ -27,6 +29,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       <CategoryTable report={report} />
       <InventedFigures traces={traces} />
       <TraceExplorer traces={traces} />
+      <ReportMeta report={report} />
     </div>
   );
 }

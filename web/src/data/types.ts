@@ -2,6 +2,7 @@
 // The contract is docs/site-data.md. Percentages arrive as decimal strings ("30.37"), months as
 // "YYYY-MM", and money as integer cents plus a pre-formatted BRL string. The site never recomputes
 // business numbers from these values.
+import type { EvalReport } from '../pages/evals/types';
 
 export interface Money {
   cents: number;
@@ -225,10 +226,7 @@ export interface EvalTrace {
   invented: string[];
 }
 
-/**
- * evals.json. The report body is owned by evals/report.py and may grow, so it stays loose here;
- * the Evals screen narrows it with its own tolerant types.
- */
+/** evals.json. The report body is the contract typed in pages/evals/types.ts. */
 export type Evals =
   | { status: 'empty' }
-  | { status: 'ready'; report: Record<string, unknown>; traces: EvalTrace[] };
+  | { status: 'ready'; report: EvalReport; traces: EvalTrace[] };

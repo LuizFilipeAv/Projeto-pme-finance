@@ -5,6 +5,7 @@ import { OverviewPage } from '../OverviewPage';
 import catalog from './__fixtures__/catalog.json';
 import evalsEmpty from './__fixtures__/evals.empty.json';
 import evalsReady from './__fixtures__/evals.ready.json';
+import evalsNulls from './__fixtures__/evals.nulls.json';
 
 function mockFetch(payloads: Record<string, unknown>) {
   vi.stubGlobal(
@@ -55,18 +56,34 @@ describe('OverviewPage', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('qwen3:4b')).toBeTruthy();
-    expect(screen.getByText('97%')).toBeTruthy();
-    expect(screen.getByText('42%')).toBeTruthy();
-    // The tools group has no invented_rate_pct: it must read "—", never a made-up 0%.
-    expect(screen.getByText('—')).toBeTruthy();
-    expect(screen.queryByText('0%')).toBeNull();
+    expect(await screen.findByText('llama3.2:3b')).toBeTruthy();
+    // Headline values come from the tools_vs_baseline comparisons, not from the groups.
+    expect(screen.getAllByText('93%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('55%').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Change with tools: +38,10 pp').length).toBe(1);
+    expect(screen.getAllByText('Change with tools: −20,19 pp').length).toBe(1);
+    // gemini_vs_local is not a headline: only the two tools_vs_baseline models appear.
+    expect(screen.getAllByRole('article').length).toBe(2);
     expect(screen.getByText('9 tools, 3 resources, 2 prompts')).toBeTruthy();
     expect(
       screen.getByRole('heading', {
         name: /LLMs get the math wrong\. So the math moved into tools\./i,
       }),
     ).toBeTruthy();
+  });
+
+  it('shows a dash for a null value in a comparison, never a made-up 0', async () => {
+    mockFetch({ 'evals.json': evalsNulls, 'catalog.json': catalog });
+    render(
+      <MemoryRouter>
+        <OverviewPage />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('llama3.2:3b')).toBeTruthy();
+    expect(screen.getAllByText('—').length).toBe(1);
+    expect(screen.getByText('Change with tools: —')).toBeTruthy();
+    expect(screen.queryByText('0,00%')).toBeNull();
   });
 
   it('shows error state when evals fail to load', async () => {

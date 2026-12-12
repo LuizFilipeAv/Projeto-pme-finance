@@ -2,37 +2,32 @@ import { useEffect, useRef, useState } from 'react';
 import { EmptyState } from '../../components/EmptyState';
 import type { Evals } from '../../data/types';
 import { prefersReducedMotion } from '../../components/motion';
-import { summarizeReport, type EvalSummary } from './evals';
+import { points } from '../evals/metrics';
+import type { Decimal } from '../evals/types';
+import { barWidth, summarizeReport, wholePct, type EvalSummary } from './evals';
 import styles from './HeadlineResult.module.css';
 
 interface Props {
   evals: Evals;
 }
 
-function clampPct(value: number | null): number {
-  if (value === null || !Number.isFinite(value)) return 0;
-  return Math.max(0, Math.min(100, value));
-}
-
-function formatPct(value: number | null): string {
-  return value === null ? '—' : `${value.toFixed(0)}%`;
-}
-
 function MetricBars({
   label,
   baseline,
   tools,
+  delta,
   animate,
   tone,
 }: {
   label: string;
-  baseline: number | null;
-  tools: number | null;
+  baseline: Decimal;
+  tools: Decimal;
+  delta: Decimal;
   animate: boolean;
   tone: 'accuracy' | 'invented';
 }) {
-  const b = clampPct(baseline);
-  const t = clampPct(tools);
+  const b = barWidth(baseline);
+  const t = barWidth(tools);
   return (
     <div className={styles.metric}>
       <p className={styles.metricLabel}>{label}</p>
@@ -45,7 +40,7 @@ function MetricBars({
             style={{ width: `${b}%` }}
           />
         </div>
-        <span className={styles.value}>{formatPct(baseline)}</span>
+        <span className={styles.value}>{wholePct(baseline)}</span>
       </div>
       <div className={styles.row}>
         <span className={styles.rowLabel}>MCP tools</span>
@@ -56,8 +51,9 @@ function MetricBars({
             style={{ width: `${t}%` }}
           />
         </div>
-        <span className={styles.value}>{formatPct(tools)}</span>
+        <span className={styles.value}>{wholePct(tools)}</span>
       </div>
+      <p className={styles.delta}>Change with tools: {points(delta)}</p>
     </div>
   );
 }
@@ -70,6 +66,7 @@ function ModelResult({ summary, animate }: { summary: EvalSummary; animate: bool
         label="Numeric accuracy"
         baseline={summary.baselineAccuracy}
         tools={summary.toolsAccuracy}
+        delta={summary.accuracyDelta}
         animate={animate}
         tone="accuracy"
       />
@@ -77,6 +74,7 @@ function ModelResult({ summary, animate }: { summary: EvalSummary; animate: bool
         label="Invented figures"
         baseline={summary.baselineInvented}
         tools={summary.toolsInvented}
+        delta={summary.inventedDelta}
         animate={animate}
         tone="invented"
       />
@@ -127,7 +125,7 @@ export function HeadlineResult({ evals }: Props) {
     );
   }
 
-  const summaries = summarizeReport(evals.report as never);
+  const summaries = summarizeReport(evals.report);
   return (
     <section className={styles.section} aria-labelledby="headline-result" ref={ref}>
       <h2 id="headline-result">Headline result</h2>
@@ -141,7 +139,7 @@ export function HeadlineResult({ evals }: Props) {
       ) : (
         <div className={styles.models}>
           {summaries.map((summary) => (
-            <ModelResult key={summary.model} summary={summary} animate={visible || reduced} />
+            <ModelResult key={summary.key} summary={summary} animate={visible || reduced} />
           ))}
         </div>
       )}
