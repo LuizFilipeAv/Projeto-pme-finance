@@ -183,7 +183,7 @@ def _final_traces(directory: Path) -> list[Trace]:
 
 
 def _comparable(traces: list[Trace]) -> list[dict[str, object]]:
-    return [trace.model_dump(exclude={"cached"}) for trace in traces]
+    return [trace.model_dump(exclude={"cached", "latency_s"}) for trace in traces]
 
 
 @pytest.mark.anyio
