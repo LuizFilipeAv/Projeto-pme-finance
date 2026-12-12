@@ -17,7 +17,14 @@ from pydantic import BaseModel, Field
 
 from evals.golden import GoldenItem
 from evals.llm import load_config
-from evals.llm.base import DailyLimitReachedError, Message, Provider, ProviderError, ToolSpec
+from evals.llm.base import (
+    DailyLimitReachedError,
+    Message,
+    Provider,
+    ProviderError,
+    ProviderUnavailableError,
+    ToolSpec,
+)
 from evals.pricing import PRICES, Usage, cost_usd
 from pme_finance_mcp.data.schema import TABLES
 from pme_finance_mcp.server.app import INSTRUCTIONS
@@ -322,7 +329,7 @@ async def run_with_tools(
                 )
         else:
             trace.error = f"stopped after {MAX_TURNS} turns"
-    except DailyLimitReachedError:
+    except (DailyLimitReachedError, ProviderUnavailableError):
         raise
     except ProviderError as exc:
         trace.error = str(exc)
@@ -358,7 +365,7 @@ async def run_baseline(
             response.text,
             provider,
         )
-    except DailyLimitReachedError:
+    except (DailyLimitReachedError, ProviderUnavailableError):
         raise
     except ProviderError as exc:
         trace.error = str(exc)

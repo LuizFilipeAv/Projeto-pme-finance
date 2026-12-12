@@ -35,6 +35,13 @@ DATA_DIR = EVALS_DIR / ".cache" / "demo"
 
 app = typer.Typer(add_completion=False)
 
+# Exit codes: 0 = done, 1 = usage error such as --resume with nothing to resume,
+# 2 = provider unavailable (for example Ollama is not running),
+# 3 = daily free-tier limit reached (progress saved; run again with --resume).
+EXIT_USAGE = 1
+EXIT_UNAVAILABLE = 2
+EXIT_DAILY_LIMIT = 3
+
 
 def select(items: list[GoldenItem], subset: str) -> list[GoldenItem]:
     return [item for item in items if item.smoke] if subset == "smoke" else items
@@ -120,14 +127,29 @@ def _write_traces(path: Path, traces: list[Trace]) -> None:
 
 
 def _resume_paths(resume: bool) -> tuple[Path, Path]:
-    TRACES_DIR.mkdir(exist_ok=True)
+    TRACES_DIR.mkdir(parents=True, exist_ok=True)
     if resume:
         partials = sorted(TRACES_DIR.glob("*.partial"), key=lambda path: path.stat().st_mtime)
-        if partials:
-            marker = partials[-1]
-            return marker.with_suffix(".jsonl"), marker
+        if not partials:
+            raise FileNotFoundError(
+                "No partial run to resume in evals/traces; start without --resume."
+            )
+        marker = partials[-1]
+        return marker.with_suffix(".jsonl"), marker
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     return TRACES_DIR / f"{stamp}.jsonl", TRACES_DIR / f"{stamp}.partial"
+
+
+def _unavailable_cause(exc: BaseException) -> ProviderUnavailableError | None:
+    """Find a ProviderUnavailableError, also inside the exception groups of anyio task groups."""
+    if isinstance(exc, ProviderUnavailableError):
+        return exc
+    if isinstance(exc, BaseExceptionGroup):
+        for inner in exc.exceptions:
+            found = _unavailable_cause(inner)
+            if found is not None:
+                return found
+    return None
 
 
 @app.command()
@@ -148,20 +170,30 @@ def main(  # noqa: PLR0917
     if mode not in {"tools", "baseline", "both"}:
         raise typer.BadParameter("mode must be tools, baseline or both")
     try:
-        selected = get_provider(provider, model)
-    except ProviderUnavailableError as exc:
+        out, marker = _resume_paths(resume)
+    except FileNotFoundError as exc:
         typer.echo(str(exc))
-        raise typer.Exit(2) from exc
-    modes: list[Mode] = ["tools", "baseline"] if mode == "both" else [cast(Mode, mode)]
-    traces, limited = anyio.run(
-        run_all, selected, modes, select(load_golden(), subset), repeat, concurrency
-    )
-    out, marker = _resume_paths(resume)
+        raise typer.Exit(EXIT_USAGE) from exc
+    try:
+        selected = get_provider(provider, model)
+        modes: list[Mode] = ["tools", "baseline"] if mode == "both" else [cast(Mode, mode)]
+        traces, limited = anyio.run(
+            run_all, selected, modes, select(load_golden(), subset), repeat, concurrency
+        )
+    except (ProviderUnavailableError, BaseExceptionGroup) as exc:
+        unavailable = _unavailable_cause(exc)
+        if unavailable is None:
+            raise
+        typer.echo(f"Provider unavailable: {unavailable}")
+        raise typer.Exit(EXIT_UNAVAILABLE) from unavailable
     _write_traces(out, traces)
     if limited:
         marker.touch()
-        typer.echo("Daily free-tier limit reached; run again tomorrow with --resume")
-        return
+        typer.echo(
+            f"Daily free-tier limit reached; {len(traces)} traces saved to {out}; "
+            "run again tomorrow with --resume"
+        )
+        raise typer.Exit(EXIT_DAILY_LIMIT)
     if marker.exists():
         marker.unlink()
     typer.echo(f"{len(traces)} traces -> {out}")

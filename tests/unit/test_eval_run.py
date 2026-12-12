@@ -1,20 +1,25 @@
 """Caching and daily-limit handling for the eval command."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from typer.testing import CliRunner
 
 from evals import run
 from evals.golden import GoldenItem, load_golden
+from evals.harness import Trace
 from evals.llm.base import (
     ChatResponse,
     DailyLimitReachedError,
     Message,
+    ProviderUnavailableError,
     ToolCall,
     ToolSpec,
     Usage,
 )
-from evals.run import _resume_paths, _write_traces, run_all
+from evals.llm.ratelimit import RateLimiter
+from evals.run import _resume_paths, _write_traces, app, run_all
 
 
 class LimitedProvider:
@@ -126,3 +131,158 @@ async def test_run_all_runs_a_full_tool_use_loop(
     assert [m.role for m in second][-2:] == ["assistant", "tool"]
     assert second[-1].tool_call_id == "tu_1"
     assert len(list((tmp_path / "cache").glob("*.json"))) == 1
+
+
+NOON = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+
+
+class MeteredProvider:
+    """Fake provider with a daily request limit; every accepted call is counted."""
+
+    name = "gemini"
+    model = "gemini-3.5-flash-lite"
+
+    def __init__(self, state: Path, rpd: int | None) -> None:
+        self.calls = 0
+        self.unavailable = False
+        self.set_limit(state, rpd)
+
+    def set_limit(self, state: Path, rpd: int | None) -> None:
+        self.limiter = RateLimiter(None, rpd, state, clock=lambda: NOON)
+
+    async def chat(
+        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+    ) -> ChatResponse:
+        if self.unavailable:
+            raise ProviderUnavailableError("Ollama is not running; start it with `ollama serve`.")
+        await self.limiter.acquire()
+        self.calls += 1
+        return ChatResponse(
+            text=f'ok\n```json\n{{"n": {len(messages)}}}\n```',
+            stop="end",
+            usage=Usage(input_tokens=10, output_tokens=1),
+            latency_s=0,
+        )
+
+
+@pytest.fixture
+def cli(demo_dir: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    monkeypatch.setattr(run, "CACHE_DIR", tmp_path / "cache")
+    monkeypatch.setattr(run, "TRACES_DIR", tmp_path / "traces")
+    monkeypatch.setattr(run, "ensure_demo_data", lambda _path: demo_dir)
+    return tmp_path
+
+
+def _use(monkeypatch: pytest.MonkeyPatch, provider: MeteredProvider) -> None:
+    monkeypatch.setattr(run, "get_provider", lambda name, model=None: provider)
+
+
+def _final_traces(directory: Path) -> list[Trace]:
+    (path,) = sorted(directory.glob("*.jsonl"))
+    return [Trace.model_validate_json(line) for line in path.read_text("utf-8").splitlines()]
+
+
+def _comparable(traces: list[Trace]) -> list[dict[str, object]]:
+    return [trace.model_dump(exclude={"cached", "latency_s"}) for trace in traces]
+
+
+@pytest.mark.anyio
+async def test_second_run_makes_no_calls(demo_dir: Path, cli: Path) -> None:
+    items = load_golden()[:2]
+    provider = MeteredProvider(cli / "limit.json", None)
+    first, _ = await run_all(provider, ["tools"], items, 1, 1, data_dir=demo_dir)
+    assert provider.calls == 2
+    second, _ = await run_all(provider, ["tools"], items, 1, 1, data_dir=demo_dir)
+    assert provider.calls == 2
+    assert all(trace.cached for trace in second)
+    assert _comparable(first) == _comparable(second)
+
+
+@pytest.mark.anyio
+async def test_cache_key_separates_provider_model_mode_and_repeat(
+    demo_dir: Path, cli: Path
+) -> None:
+    item = load_golden()[0]
+    provider = MeteredProvider(cli / "limit.json", None)
+    await run_all(provider, ["tools"], [item], 1, 1, data_dir=demo_dir)
+    provider.model = "another-model"
+    await run_all(provider, ["tools"], [item], 1, 1, data_dir=demo_dir)
+    await run_all(provider, ["tools"], [item], 2, 1, data_dir=demo_dir)  # repeat 1 is new
+    assert provider.calls == 3
+
+
+@pytest.mark.anyio
+async def test_repeat_and_mode_both_give_distinct_traces(demo_dir: Path, cli: Path) -> None:
+    item = load_golden()[0]
+    provider = MeteredProvider(cli / "limit.json", None)
+    traces, limited = await run_all(
+        provider, ["tools", "baseline"], [item], 3, 1, data_dir=demo_dir
+    )
+    assert not limited
+    assert sorted((t.mode, t.repeat) for t in traces) == [
+        ("baseline", 0),
+        ("baseline", 1),
+        ("baseline", 2),
+        ("tools", 0),
+        ("tools", 1),
+        ("tools", 2),
+    ]
+    assert provider.calls == 6
+
+
+def test_daily_limit_exits_3_saves_partial_and_resume_finishes(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner = CliRunner()
+    state = cli / "limit.json"
+    provider = MeteredProvider(state, rpd=3)
+    _use(monkeypatch, provider)
+
+    stopped = runner.invoke(app, ["--provider", "gemini", "--subset", "smoke"])
+    assert stopped.exit_code == 3
+    assert "run again tomorrow with --resume" in stopped.output
+    assert len(_final_traces(cli / "traces")) == 3
+    assert len(list((cli / "traces").glob("*.partial"))) == 1
+    assert provider.calls == 3
+
+    provider.set_limit(cli / "next-day.json", rpd=100)  # a new day
+    resumed = runner.invoke(app, ["--provider", "gemini", "--subset", "smoke", "--resume"])
+    assert resumed.exit_code == 0, resumed.output
+    assert provider.calls == 8  # 3 + 5: no call was repeated
+    assert not list((cli / "traces").glob("*.partial"))
+    interrupted = _final_traces(cli / "traces")
+    assert len(interrupted) == 8
+
+    # The same set as one uninterrupted run with an empty cache.
+    clean_dir = cli / "clean"
+    monkeypatch.setattr(run, "CACHE_DIR", clean_dir / "cache")
+    monkeypatch.setattr(run, "TRACES_DIR", clean_dir / "traces")
+    fresh = MeteredProvider(clean_dir / "limit.json", rpd=None)
+    _use(monkeypatch, fresh)
+    assert runner.invoke(app, ["--provider", "gemini", "--subset", "smoke"]).exit_code == 0
+    assert fresh.calls == 8
+    assert _comparable(interrupted) == _comparable(_final_traces(clean_dir / "traces"))
+
+
+def test_resume_without_a_partial_run_is_a_clear_error(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = MeteredProvider(cli / "limit.json", None)
+    _use(monkeypatch, provider)
+    result = CliRunner().invoke(app, ["--provider", "gemini", "--resume"])
+    assert result.exit_code == 1
+    assert "No partial run to resume" in result.output
+    assert provider.calls == 0
+
+
+def test_unavailable_provider_exits_2_with_a_short_message(
+    cli: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = MeteredProvider(cli / "limit.json", None)
+    provider.unavailable = True
+    _use(monkeypatch, provider)
+    result = CliRunner().invoke(app, ["--provider", "gemini", "--subset", "smoke"])
+    assert result.exit_code == 2
+    assert "Provider unavailable: Ollama is not running" in result.output
+    assert "Traceback" not in result.output
+    assert isinstance(result.exception, SystemExit)

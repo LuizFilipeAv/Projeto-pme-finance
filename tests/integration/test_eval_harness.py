@@ -14,6 +14,7 @@ from evals.harness import (
     tool_specs,
     user_prompt,
 )
+from evals.llm import load_config
 from evals.llm.base import ChatResponse, Message, ToolCall, ToolSpec, Usage
 from pme_finance_mcp.server.app import build_server
 
@@ -111,3 +112,20 @@ def test_baseline_context_is_full_for_gemini(demo_dir: Path) -> None:
     assert not truncated
     assert "## invoices.csv" in context
     assert "## definitions" in context
+
+
+def test_configured_budgets_ollama_aggregated_gemini_full(demo_dir: Path) -> None:
+    config = load_config()
+    assert config.ollama.baseline_context_tokens == 8_000
+    assert config.gemini.baseline_context_tokens is None
+    full_invoices = (demo_dir / "invoices.csv").read_text("utf-8")
+    for item in load_golden():
+        local, truncated = baseline_context(demo_dir, item, config.ollama.baseline_context_tokens)
+        assert len(local) <= 8_000 * 4, item.id  # ~4 characters per token
+        assert truncated == (item.category == "clients" or item.id == "q040"), item.id
+        assert full_invoices not in local  # aggregated by month, not the raw table
+        free, free_truncated = baseline_context(
+            demo_dir, item, config.gemini.baseline_context_tokens
+        )
+        assert not free_truncated
+        assert full_invoices in free  # the complete CSV
