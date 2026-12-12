@@ -450,8 +450,7 @@ def test_load_config_reads_committed_defaults() -> None:
     assert config.gemini.model == "gemini-3.5-flash-lite"
     assert (config.gemini.rpm, config.gemini.rpd) == (15, 500)
     assert config.gemini.baseline_context_tokens is None
-    assert not hasattr(config, "anthropic")
-    assert not hasattr(config, "openai")
+    assert set(type(config).model_fields) == {"ollama", "gemini"}
 
 
 def test_load_config_rejects_unknown_key(tmp_path: Path) -> None:
