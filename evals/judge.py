@@ -7,16 +7,17 @@ conversation. It never sees the evaluated model's reasoning.
 from __future__ import annotations
 
 import json
-from typing import Any
+import os
 
-import anthropic
-from pydantic import BaseModel, ConfigDict, Field
+import typer
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from evals.golden import GoldenItem
 from evals.harness import Trace
-from evals.pricing import Usage, cost_usd
+from evals.llm import get_provider
+from evals.llm.base import Message, Provider, ProviderUnavailableError
 
-JUDGE_MODEL = "claude-opus-5-5"
+JUDGE_PROVIDER = "gemini"
 MAX_TOKENS = 4_000
 
 JUDGE_SYSTEM = """\
@@ -41,6 +42,9 @@ clearly and does not invent numbers scores 4 or 5; an answer that invents number
 
 List in unsupported_claims every statement of the answer that the tool outputs do not support
 (use an empty list if there are none). Keep the rationale to one or two sentences.
+
+Reply with a single JSON object and nothing else, with exactly these keys:
+score (integer 1-5), rationale (string), unsupported_claims (list of strings).
 """
 
 
@@ -87,37 +91,46 @@ def judge_prompt(item: GoldenItem, trace: Trace) -> str:
     )
 
 
-def verdict_schema() -> dict[str, Any]:
-    schema = JudgeVerdict.model_json_schema()
-    schema["additionalProperties"] = False
-    return schema
+def default_judge_provider() -> Provider | None:
+    """The free Gemini judge, or None (with a warning) when GEMINI_API_KEY is not set."""
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        typer.echo("Warning: GEMINI_API_KEY is not set; skipping the judge (scores stay null).")
+        return None
+    return get_provider(JUDGE_PROVIDER)
+
+
+def _parse_verdict(text: str) -> JudgeVerdict:
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError(f"Judge reply has no JSON object: {text[:200]!r}")
+    return JudgeVerdict.model_validate_json(text[start : end + 1])
 
 
 async def judge(
-    api: anthropic.AsyncAnthropic,
+    provider: Provider | None,
     item: GoldenItem,
     trace: Trace,
-    model: str = JUDGE_MODEL,
-) -> JudgeResult:
-    response = await api.messages.create(
-        model=model,
-        max_tokens=MAX_TOKENS,
-        system=JUDGE_SYSTEM,
-        messages=[{"role": "user", "content": judge_prompt(item, trace)}],
-        output_config={"format": {"type": "json_schema", "schema": verdict_schema()}},
-    )
-    text = "".join(block.text for block in response.content if block.type == "text")
-    verdict = JudgeVerdict.model_validate_json(text)
-    u = response.usage
-    usage = Usage(
-        input_tokens=u.input_tokens,
-        output_tokens=u.output_tokens,
-        cache_creation_input_tokens=u.cache_creation_input_tokens or 0,
-        cache_read_input_tokens=u.cache_read_input_tokens or 0,
-    )
+) -> JudgeResult | None:
+    """Score one trace; None when there is no provider or it is unavailable (judge skipped)."""
+    if provider is None:
+        return None
+    messages = [
+        Message(role="system", content=JUDGE_SYSTEM),
+        Message(role="user", content=judge_prompt(item, trace)),
+    ]
+    try:
+        response = await provider.chat(messages, [], max_tokens=MAX_TOKENS)
+    except ProviderUnavailableError as exc:
+        typer.echo(f"Warning: judge skipped: {exc}")
+        return None
+    try:
+        verdict = _parse_verdict(response.text)
+    except (ValueError, ValidationError) as exc:
+        typer.echo(f"Warning: judge reply could not be parsed: {exc}")
+        return None
     return JudgeResult(
         verdict=verdict,
-        input_tokens=usage.input_tokens,
-        output_tokens=usage.output_tokens,
-        cost_usd=str(cost_usd(model, usage)),
+        input_tokens=response.usage.input_tokens,
+        output_tokens=response.usage.output_tokens,
+        cost_usd="0",
     )

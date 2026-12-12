@@ -11,7 +11,7 @@
 ## Zero-cost rules
 - No required step may need a paid API key. Server, data, analytics, tests, CI and the web site use no LLM.
 - Evals go through `evals/llm/` providers: `ollama` (default, local), `gemini` (free tier, Flash-Lite),
-  `anthropic`/`openai` (optional, off by default). No test, script or CI job may depend on a paid provider.
+  only free providers: ollama and gemini (free tier). No test, script or CI job may depend on a paid provider.
 - Keys only from environment variables (`GEMINI_API_KEY`). With no key at all, everything runs on Ollama.
 - Dev machine: 8 GB RAM, no GPU, Windows. Local models up to ~4B parameters, 4-bit, one loaded at a time;
   Ollama runs natively on Windows (not Docker). Generous timeouts. Every model call is cached by hash

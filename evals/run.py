@@ -1,8 +1,4 @@
-"""Run the golden set: python -m evals.run --model claude-opus-5-5 --subset smoke --repeat 3
-
-Costs money (Anthropic API). Answers are cached by (question, model, mode, repeat, tool
-descriptions, data version) in evals/.cache, so re-running only pays for what changed.
-"""
+"""Run cached golden-set evals with a configured zero-cost provider."""
 
 from __future__ import annotations
 
@@ -10,12 +6,10 @@ import hashlib
 import json
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, cast
 
-import anthropic
 import anyio
 import typer
-from anthropic.types import ToolParam
 from mcp.client import Client
 
 from evals.golden import GoldenItem, load_golden
@@ -26,9 +20,10 @@ from evals.harness import (
     cache_key,
     run_baseline,
     run_with_tools,
-    tool_params,
+    tool_specs,
 )
-from evals.pricing import PRICES
+from evals.llm import get_provider, load_config
+from evals.llm.base import DailyLimitReachedError, Provider, ProviderUnavailableError
 from pme_finance_mcp.config import ensure_demo_data
 from pme_finance_mcp.data.loader import load_metadata
 from pme_finance_mcp.server.app import build_server
@@ -45,73 +40,130 @@ def select(items: list[GoldenItem], subset: str) -> list[GoldenItem]:
     return [item for item in items if item.smoke] if subset == "smoke" else items
 
 
+def _cache_path(
+    item: GoldenItem, provider: Provider, mode: Mode, repeat: int, version: str
+) -> Path:
+    return (
+        CACHE_DIR / f"{cache_key(item, provider.name, provider.model, mode, repeat, version)}.json"
+    )
+
+
 async def run_all(
-    models: list[str], modes: list[Mode], items: list[GoldenItem], repeat: int, concurrency: int
-) -> list[Trace]:
-    data_dir = ensure_demo_data(DATA_DIR)
-    data_version = load_metadata(data_dir).data_version
-    context = baseline_context(data_dir)
-    api = anthropic.AsyncAnthropic(max_retries=4)
+    provider: Provider,
+    modes: list[Mode],
+    items: list[GoldenItem],
+    repeat: int,
+    concurrency: int,
+    *,
+    data_dir: Path | None = None,
+) -> tuple[list[Trace], bool]:
+    """Run each uncached trace once; return whether a daily free-tier limit stopped the run."""
+    del concurrency  # Calls are deliberately serialized: one local CPU model is loaded at a time.
+    demo_dir = data_dir or ensure_demo_data(DATA_DIR)
+    data_version = load_metadata(demo_dir).data_version
+    config = getattr(load_config(), provider.name)
     traces: list[Trace] = []
-    limiter = anyio.Semaphore(concurrency)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
-    async with Client(build_server(data_dir)) as mcp:
-        tools = await tool_params(mcp)
-        tools_hash = hashlib.sha256(json.dumps(tools, sort_keys=True).encode()).hexdigest()[:12]
-
-        async def one(
-            item: GoldenItem, model: str, mode: Mode, rep: int, tools: list[ToolParam]
-        ) -> None:
-            version = f"{data_version}:{tools_hash if mode == 'tools' else 'baseline'}"
-            path = CACHE_DIR / f"{cache_key(item, model, mode, rep, version)}.json"
-            if path.is_file():
-                trace = Trace.model_validate_json(path.read_text("utf-8"))
-                traces.append(trace.model_copy(update={"cached": True}))
-                return
-            async with limiter:
-                try:
+    async with Client(build_server(demo_dir)) as mcp:
+        tools = await tool_specs(mcp)
+        tools_hash = hashlib.sha256(
+            json.dumps([tool.model_dump(mode="json") for tool in tools], sort_keys=True).encode()
+        ).hexdigest()[:12]
+        for mode in modes:
+            for item in items:
+                for rep in range(repeat):
                     if mode == "tools":
-                        trace = await run_with_tools(api, mcp, tools, item, model=model, repeat=rep)
+                        version = f"{data_version}:{tools_hash}"
                     else:
-                        trace = await run_baseline(api, context, item, model, rep)
-                except anthropic.APIError as exc:
-                    trace = Trace(
-                        question_id=item.id, model=model, mode=mode, repeat=rep, error=str(exc)
+                        version = f"{data_version}:baseline:{config.baseline_context_tokens}"
+                    path = _cache_path(item, provider, mode, rep, version)
+                    if path.is_file():
+                        traces.append(
+                            Trace.model_validate_json(path.read_text("utf-8")).model_copy(
+                                update={"cached": True}
+                            )
+                        )
+                        continue
+                    try:
+                        if mode == "tools":
+                            trace = await run_with_tools(provider, mcp, tools, item, repeat=rep)
+                        else:
+                            context, truncated = baseline_context(
+                                demo_dir, item, config.baseline_context_tokens
+                            )
+                            trace = await run_baseline(provider, context, item, repeat=rep)
+                            trace.context_truncated = truncated
+                    except DailyLimitReachedError:
+                        return sorted(traces, key=_trace_key), True
+                    if trace.error is None:
+                        path.write_text(
+                            trace.model_dump_json(indent=2), encoding="utf-8", newline="\n"
+                        )
+                    traces.append(trace)
+                    typer.echo(
+                        f"{provider.name}/{provider.model} {mode} {item.id} r{rep}: "
+                        f"${trace.cost_usd} (${trace.estimated_cost_usd} estimated) "
+                        f"{trace.latency_s}s"
                     )
-            if trace.error is None:
-                path.write_text(trace.model_dump_json(indent=2), encoding="utf-8")
-            traces.append(trace)
-            typer.echo(f"{model} {mode} {item.id} r{rep}: ${trace.cost_usd} {trace.latency_s}s")
+    return sorted(traces, key=_trace_key), False
 
-        async with anyio.create_task_group() as group:
-            for model in models:
-                for mode in modes:
-                    for item in items:
-                        for rep in range(repeat):
-                            group.start_soon(one, item, model, mode, rep, tools)
-    return sorted(traces, key=lambda t: (t.model, t.mode, t.question_id, t.repeat))
+
+def _trace_key(trace: Trace) -> tuple[str, str, str, int]:
+    return trace.model, trace.mode, trace.question_id, trace.repeat
+
+
+def _write_traces(path: Path, traces: list[Trace]) -> None:
+    path.write_text(
+        "".join(trace.model_dump_json() + "\n" for trace in traces), encoding="utf-8", newline="\n"
+    )
+
+
+def _resume_paths(resume: bool) -> tuple[Path, Path]:
+    TRACES_DIR.mkdir(exist_ok=True)
+    if resume:
+        partials = sorted(TRACES_DIR.glob("*.partial"), key=lambda path: path.stat().st_mtime)
+        if partials:
+            marker = partials[-1]
+            return marker.with_suffix(".jsonl"), marker
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    return TRACES_DIR / f"{stamp}.jsonl", TRACES_DIR / f"{stamp}.partial"
 
 
 @app.command()
-def main(
-    model: Annotated[list[str], typer.Option(help="Model id; repeat the flag to compare.")],
-    subset: Annotated[str, typer.Option(help="smoke (10 questions) or full.")] = "smoke",
-    mode: Annotated[str, typer.Option(help="tools, baseline or both.")] = "tools",
+def main(  # noqa: PLR0917
+    provider: Annotated[
+        str, typer.Option(help="Provider name from evals/providers.yaml.")
+    ] = "ollama",
+    model: Annotated[str | None, typer.Option(help="Optional model override.")] = None,
+    subset: Annotated[str, typer.Option(help="smoke or full.")] = "smoke",
+    mode: Annotated[str, typer.Option(help="tools, baseline, or both.")] = "tools",
     repeat: Annotated[int, typer.Option(min=1, max=10)] = 1,
-    concurrency: Annotated[int, typer.Option(min=1, max=16)] = 4,
+    concurrency: Annotated[int, typer.Option(min=1, max=16)] = 1,
+    resume: Annotated[bool, typer.Option(help="Resume the newest partial run.")] = False,
 ) -> None:
-    """Answer the golden set and write traces to evals/traces/<timestamp>.jsonl."""
-    unknown = [m for m in model if m not in PRICES]
-    if unknown:
-        raise typer.BadParameter(f"no price for {unknown}; add it to evals/pricing.py")
-    modes: list[Mode] = ["tools", "baseline"] if mode == "both" else [mode]  # type: ignore[list-item]
-    items = select(load_golden(), subset)
-    traces = anyio.run(run_all, model, modes, items, repeat, concurrency)
-    TRACES_DIR.mkdir(exist_ok=True)
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    out = TRACES_DIR / f"{stamp}.jsonl"
-    out.write_text("".join(t.model_dump_json() + "\n" for t in traces), encoding="utf-8")
+    """Answer the golden set and write traces to evals/traces."""
+    if subset not in {"smoke", "full"}:
+        raise typer.BadParameter("subset must be smoke or full")
+    if mode not in {"tools", "baseline", "both"}:
+        raise typer.BadParameter("mode must be tools, baseline or both")
+    try:
+        selected = get_provider(provider, model)
+    except ProviderUnavailableError as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(2) from exc
+    modes: list[Mode] = ["tools", "baseline"] if mode == "both" else [cast(Mode, mode)]
+    traces, limited = anyio.run(
+        run_all, selected, modes, select(load_golden(), subset), repeat, concurrency
+    )
+    out, marker = _resume_paths(resume)
+    _write_traces(out, traces)
+    if limited:
+        marker.touch()
+        typer.echo("Daily free-tier limit reached; run again tomorrow with --resume")
+        return
+    if marker.exists():
+        marker.unlink()
     typer.echo(f"{len(traces)} traces -> {out}")
 
 

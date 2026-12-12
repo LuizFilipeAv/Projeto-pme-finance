@@ -11,7 +11,7 @@ call tools, and measure the outcome: numeric correctness, provenance, tool selec
 tokens, cost and latency. The loop is short: send the question, run the requested tool calls through
 the MCP client, append the results, and repeat until the model stops.
 
-Agent frameworks such as LangGraph and the OpenAI Agents SDK provide this loop along with state
+Agent frameworks such as LangGraph and vendor agent SDKs provide this loop along with state
 management, handoffs and tracing. The project must show what enters the model's context and what
 each run costs, so the abstraction choice is part of the evidence.
 
@@ -19,8 +19,8 @@ each run costs, so the abstraction choice is part of the evidence.
 
 - The tool-use loop is written directly against a thin provider interface (`evals/llm/`: one `chat`
   call with messages and tool specs). Providers are plain HTTP adapters: Ollama (default, a local 4B
-  model, free) and the Gemini free tier; Anthropic and OpenAI are optional and off by default, so the
-  project runs at zero cost. Tools are discovered and invoked through the official `mcp` Python SDK
+  model, free) and the Gemini free tier; only free providers are
+  supported, so the project runs at zero cost. Tools are discovered and invoked through the official `mcp` Python SDK
   client.
 - Every message appended to the conversation is built explicitly, so the context at each step is the
   one the trace records.
@@ -52,5 +52,5 @@ None of these exists in the harness today. If one appears, this decision should 
 
 - LangGraph: checkpoints and explicit state graphs, valuable for the cases above, but it hides the
   message list this project must show.
-- OpenAI Agents SDK: handoffs and built-in tracing for multi-agent flows. The project has one agent
+- Vendor agent SDKs: handoffs and built-in tracing for multi-agent flows. The project has one agent
   and compares models across providers, which a provider-specific SDK complicates.
