@@ -33,6 +33,8 @@ class ProviderConfig(BaseModel):
     timeout_s: float = 120
     num_ctx: int = 16384
     keep_alive: str = "10m"
+    think: bool = False
+    num_predict: int | None = None
     rpm: int | None = None
     rpd: int | None = None
     estimate_price_as: str | None = None
@@ -80,6 +82,8 @@ def _build_provider(name: str, config: ProviderConfig, model: str) -> Provider:
             timeout_s=config.timeout_s,
             num_ctx=config.num_ctx,
             keep_alive=config.keep_alive,
+            think=config.think,
+            num_predict=config.num_predict,
         )
     if name == "gemini":
         return GeminiProvider(

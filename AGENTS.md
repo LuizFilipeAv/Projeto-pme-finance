@@ -16,6 +16,9 @@
 - Dev machine: 8 GB RAM, no GPU, Windows. Local models up to ~4B parameters, 4-bit, one loaded at a time;
   Ollama runs natively on Windows (not Docker). Generous timeouts. Every model call is cached by hash
   (question + provider + model + tools version) and never repeated.
+- Local model: `qwen3:4b-instruct`. The plain `qwen3:4b` is thinking-only: Ollama ignores `think: false` and
+  the reasoning leaks into the answer, so one call runs past 15 minutes on a 2-core CPU. `providers.yaml` sets
+  `think` (sent in both modes) and `num_predict` (output cap); a call that exceeds `timeout_s` becomes an error trace.
 - Tests use fake providers. Never call a real model from a test.
 
 ## Commands

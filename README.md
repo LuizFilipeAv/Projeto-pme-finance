@@ -85,7 +85,7 @@ Gemini free tier. No paid API key is needed for any step, and no test or CI job 
 
 ```bash
 uv sync --all-groups
-ollama pull qwen3:4b
+ollama pull qwen3:4b-instruct
 uv run python -m evals.run --provider ollama --subset smoke           # add --resume to continue a run
 GEMINI_API_KEY=... uv run python -m evals.run --provider gemini       # optional, free tier
 ```

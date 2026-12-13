@@ -1,6 +1,6 @@
 name: Evals
 
-# Local-model evals on the free GitHub runner (Ollama + qwen3:4b, no paid API, no secrets).
+# Local-model evals on the free GitHub runner (Ollama + qwen3:4b-instruct, no paid API, no secrets).
 # smoke: quality gate, on the `run-evals` PR label and on pushes to dev.
 # full: manual; the whole golden set; report and scored traces are uploaded as an artifact.
 # The Gemini judge is not used here (no GEMINI_API_KEY): run `evals.report --judge` locally.
@@ -31,7 +31,7 @@ permissions:
   contents: read
 
 env:
-  OLLAMA_MODEL: qwen3:4b
+  OLLAMA_MODEL: qwen3:4b-instruct
   OLLAMA_MODELS: ${{ github.workspace }}/.ollama-models
 
 jobs:

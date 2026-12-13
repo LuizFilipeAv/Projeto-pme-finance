@@ -85,12 +85,14 @@ class OllamaProvider:
 
     def __init__(
         self,
-        model: str = "qwen3:4b",
+        model: str = "qwen3:4b-instruct",
         *,
         base_url: str = "http://localhost:11434",
         timeout_s: float = 900,
         num_ctx: int = 16384,
         keep_alive: str = "10m",
+        think: bool = False,
+        num_predict: int | None = None,
         client: httpx.AsyncClient | None = None,
     ) -> None:
         self.model = model
@@ -98,6 +100,8 @@ class OllamaProvider:
         self.timeout_s = timeout_s
         self.num_ctx = num_ctx
         self.keep_alive = keep_alive
+        self.think = think
+        self.num_predict = num_predict
         self._client = client
 
     async def chat(
@@ -107,13 +111,15 @@ class OllamaProvider:
             "model": self.model,
             "messages": [_message_payload(message) for message in messages],
             "stream": False,
-            "think": False,
+            "think": self.think,
             "tools": [_tool_payload(tool) for tool in tools],
             "options": {
                 "num_ctx": self.num_ctx,
                 "temperature": 0,
                 "seed": 42,
-                "num_predict": max_tokens,
+                "num_predict": (
+                    max_tokens if self.num_predict is None else min(max_tokens, self.num_predict)
+                ),
             },
             "keep_alive": self.keep_alive,
         }
@@ -129,6 +135,12 @@ class OllamaProvider:
             raise ProviderUnavailableError(
                 f"Ollama is not running at {self.base_url}; start it with `ollama serve` "
                 f"and pull the model with `ollama pull {self.model}`."
+            ) from exc
+        except httpx.TimeoutException as exc:
+            raise ProviderError(
+                f"Ollama request timed out after {time.perf_counter() - started:.0f}s "
+                f"(timeout_s={self.timeout_s:g}, model {self.model}); "
+                "the model is too slow for this machine or is generating without stopping."
             ) from exc
         except httpx.HTTPError as exc:
             raise ProviderError(f"Ollama request failed: {exc}") from exc
