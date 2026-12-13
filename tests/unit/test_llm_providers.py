@@ -484,7 +484,7 @@ def test_load_config_reads_committed_defaults() -> None:
     config = load_config()
 
     assert config.ollama.model == "qwen3:4b-instruct"
-    assert config.ollama.timeout_s == 600
+    assert config.ollama.timeout_s == 900
     assert config.ollama.think is False
     assert config.ollama.num_predict == 1024
     assert config.ollama.num_ctx == 16384

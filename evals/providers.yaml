@@ -8,8 +8,8 @@ ollama:
   model: "qwen3:4b-instruct"
   base_url: "http://localhost:11434"
   # Seconds without a response before one call fails with an explicit "timed out" error
-  # (the trace counts as an error). Baseline prompts of ~6k tokens need ~2 min on 2 CPUs.
-  timeout_s: 600
+  # (the trace counts as an error). Baseline prompts of ~6k tokens need 2 to 10 min on 2 CPUs (seen: up to 596 s).
+  timeout_s: 900
   num_ctx: 16384
   keep_alive: "10m"
   # Sent as `think` in every chat request, tools and baseline alike, so both modes are
