@@ -177,11 +177,6 @@ pre {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
 }
-pre button {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-}
 .pill {
   border-radius: 999px;
   padding: 2px var(--space-2);
