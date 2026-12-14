@@ -1,0 +1,14 @@
+title = "pme-finance-mcp gitleaks config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+# False positive: docs/site-data.md and evals/report.py list report field names such as
+# `avg_input_tokens, latency_p50_s`. The word "tokens" next to a long identifier makes the
+# generic-api-key rule read the field name "latency_p50_s" as a key. It is not a secret.
+# Only this exact value is allowed, and only for this one rule.
+description = "Report field name latency_p50_s flagged as a generic API key"
+targetRules = ["generic-api-key"]
+regexTarget = "secret"
+regexes = ['''^latency_p50_s$''']
