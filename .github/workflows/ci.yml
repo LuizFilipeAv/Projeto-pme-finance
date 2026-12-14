@@ -87,3 +87,51 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: uvx zizmor@1.33.1 --no-progress .github/workflows
+  audit-python:
+    # Blocks PRs on vulnerable RUNTIME dependencies (the ones we can fix now).
+    # The full audit (dev groups too) runs weekly in audit.yml.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - name: Audit runtime dependencies (real lock, no re-resolve)
+        run: |
+          set -euo pipefail
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
+          echo "pinned packages in export: $(grep -c '==' "$RUNNER_TEMP/requirements.txt")"
+          echo "packages in uv.lock (without the project): $(( $(grep -c '^\[\[package\]\]' uv.lock) - 1 ))"
+          # Exceptions (accepted CVEs) go here as: --ignore-vuln ID  # reason, review date. None today.
+          uvx pip-audit@2.10.1 -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps --format json -o "$RUNNER_TEMP/audit.json"
+          python3 - "$RUNNER_TEMP/audit.json" <<'PY'
+          import json, sys
+          deps = json.load(open(sys.argv[1]))["dependencies"]
+          vulns = [d["name"] for d in deps if d.get("vulns")]
+          skipped = [d["name"] for d in deps if "skip_reason" in d]
+          print(f"pip-audit audited {len(deps) - len(skipped)} packages, skipped {len(skipped)}, vulnerable {len(vulns)}")
+          sys.exit(1 if vulns else 0)
+          PY
+
+  audit-npm:
+    # Blocks PRs on high or critical vulnerabilities in the web/ runtime dependencies.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm ci --no-fund --no-audit
+      - run: npm audit --omit=dev --audit-level=high
