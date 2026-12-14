@@ -9,7 +9,7 @@
 - Portfolio project: simple, but well made.
 
 ## Zero-cost rules
-- No required step may need a paid API key. Server, data, analytics, tests, CI and the web site use no LLM.
+- No required step may need a paid API key. Server, data, analytics, tests and the web site use no LLM; the mandatory PR CI (`ci.yml`) never uses an LLM.
 - Evals go through `evals/llm/` providers: `ollama` (default, local), `gemini` (free tier, Flash-Lite),
   only free providers: ollama and gemini (free tier). No test, script or CI job may depend on a paid provider.
 - Keys only from environment variables (`GEMINI_API_KEY`). With no key at all, everything runs on Ollama.
@@ -20,6 +20,19 @@
   the reasoning leaks into the answer, so one call runs past 15 minutes on a 2-core CPU. `providers.yaml` sets
   `think` (sent in both modes) and `num_predict` (output cap); a call that exceeds `timeout_s` becomes an error trace.
 - Tests use fake providers. Never call a real model from a test.
+
+## LLMs and keys in CI
+- The mandatory PR CI (`ci.yml`) never uses an LLM.
+- The evals smoke on PRs is optional: it runs only with the `run-evals` label, only with the local Ollama
+  on the runner, with no secret. It also runs on push to dev and by `workflow_dispatch`. Pushes to dev
+  queue behind a running smoke; a newer run of the same PR cancels the older one.
+- No workflow that runs on PRs may use `GEMINI_API_KEY` or any other LLM key. The Gemini judge will have
+  its own workflow, `workflow_dispatch` only.
+- `evals.yml` never uses `pull_request_target`. Any workflow that uses `GEMINI_API_KEY`: `workflow_dispatch`
+  only, never `pull_request_target`, never prints the key or anything derived from it.
+- Workflows are audited by `zizmor` (pinned, job `zizmor` in `ci.yml`): actions pinned by full commit SHA
+  with a `# vX.Y.Z` comment, minimal `permissions:`, `persist-credentials: false` on checkout, no PR data
+  inside `run:` (pass it through `env:`).
 
 ## Commands
 - Install: uv sync --all-groups
