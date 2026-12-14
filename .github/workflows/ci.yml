@@ -68,3 +68,22 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$file" -C "$RUNNER_TEMP" gitleaks
       - name: Scan the full history
         run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --log-opts="--all" .'
+
+  zizmor:
+    # Audits the workflows themselves (pinned actions, minimal permissions, injection).
+    # Fails on any finding. Online audits use only the built-in GITHUB_TOKEN.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          python-version: "3.12"
+          enable-cache: false
+      - name: Audit .github/workflows
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: uvx zizmor@1.33.1 --no-progress .github/workflows
