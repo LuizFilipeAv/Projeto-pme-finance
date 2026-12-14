@@ -177,6 +177,13 @@ pre {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
 }
+
+/* On narrow screens the Copy button sits above the code, not over it. */
+@media (max-width: 600px) {
+  pre {
+    padding-top: calc(var(--space-4) + 2rem);
+  }
+}
 .pill {
   border-radius: 999px;
   padding: 2px var(--space-2);
