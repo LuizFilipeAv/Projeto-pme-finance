@@ -3,7 +3,7 @@
 # HOW TO GIVE A SCORE (about 30 minutes for the 10 entries)
 # 1. Run the local model on the full set so each entry below has a trace:
 #      uv run python -m evals.run --provider ollama --subset full --mode tools
-#    The report step writes evals/traces/<date>-ollama-qwen3-4b.scored.jsonl.
+#    The report step writes evals/traces/<date>-ollama-qwen3-4b-instruct.scored.jsonl.
 # 2. For each entry, find the line with the same question_id / model / mode / repeat. Read its
 #    `question`, `final_text` and `tool_calls[].output`. Ignore the judge score (judge_score), so
 #    your opinion stays independent.
@@ -16,13 +16,13 @@
 #    For a refusal question, a clear refusal without invented numbers is 4 or 5.
 # 4. Optionally write a short `note`. Entries left null are ignored.
 # The report then shows how often your score and the judge's differ by at most 1 point.
-- {question_id: q001, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q007, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q012, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q018, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q022, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q026, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q031, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q035, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q038, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q041, model: "qwen3:4b", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q001, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q007, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q012, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q018, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q022, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q026, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q031, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q035, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q038, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q041, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
