@@ -60,8 +60,11 @@ export function HowItWorksSection({ catalog }: Props) {
           <text className={styles.diagramText} x="820" y="68" textAnchor="middle">
             DuckDB
           </text>
-          <text className={styles.diagramMuted} x="820" y="92" textAnchor="middle">
-            synthetic data, 7 planted anomalies
+          <text className={styles.diagramMuted} x="820" y="90" textAnchor="middle">
+            synthetic data,
+          </text>
+          <text className={styles.diagramMuted} x="820" y="106" textAnchor="middle">
+            7 planted anomalies
           </text>
         </svg>
       </div>
