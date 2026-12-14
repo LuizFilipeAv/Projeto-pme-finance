@@ -2,11 +2,24 @@ name: Audit
 
 # Full weekly dependency audit: ALL dependency groups, npm including dev, any severity.
 # Fails visibly (red run, GitHub notifies the repo watchers). Scheduled runs use the
-# default branch of the repository.
+# default branch of the repository, so the audit also runs on pushes to dev that touch
+# dependency files.
 on:
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
+  push:
+    branches: [dev]
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - web/package-lock.json
+      - web/package.json
+      - .github/workflows/audit.yml
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
