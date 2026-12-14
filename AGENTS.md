@@ -85,3 +85,5 @@
   `S101` only.
 - Dependabot (`.github/dependabot.yml`) opens weekly PRs (max 5 per ecosystem, minor and patch grouped)
   for uv, npm and GitHub Actions, always against `dev`. A bumped action must stay pinned by full SHA.
+- `schedule` and Dependabot only become active when `dev` reaches `main` (the default branch). Until then
+  the full audit runs on pushes to `dev` that touch dependency files.
