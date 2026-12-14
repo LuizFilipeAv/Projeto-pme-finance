@@ -44,7 +44,9 @@ jobs:
     timeout-minutes: 60
     concurrency:
       group: evals-smoke-${{ github.ref }}
-      cancel-in-progress: true
+      # Pushes to dev queue behind a running smoke instead of cancelling it (GitHub keeps one
+      # pending run per group); only a newer run of the same pull request cancels the older one.
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
