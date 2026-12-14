@@ -1,3 +1,5 @@
+# `dev` is the default branch of the repository until the project ends (then it goes back to
+# `main`). Version updates therefore run against `dev`, and every ecosystem targets it explicitly.
 version: 2
 updates:
   - package-ecosystem: "uv"

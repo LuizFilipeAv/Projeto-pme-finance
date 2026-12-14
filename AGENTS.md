@@ -85,5 +85,10 @@
   `S101` only.
 - Dependabot (`.github/dependabot.yml`) opens weekly PRs (max 5 per ecosystem, minor and patch grouped)
   for uv, npm and GitHub Actions, always against `dev`. A bumped action must stay pinned by full SHA.
-- `schedule` and Dependabot only become active when `dev` reaches `main` (the default branch). Until then
-  the full audit runs on pushes to `dev` that touch dependency files.
+- `dev` is the default branch until the project ends (then it goes back to `main`), so `schedule` and
+  Dependabot are active. The full audit also runs on pushes to `dev` that touch dependency files.
+
+## Protected `dev`
+- `dev` accepts changes only through a PR (no direct push, no force-push, no deletion), also for admins.
+- Required checks: `checks`, `docker`, `gitleaks`, `zizmor`, `audit-python`, `audit-npm`. No review approval
+  is required. QA merges with `gh pr merge --merge`. `main` blocks force-push and deletion.
