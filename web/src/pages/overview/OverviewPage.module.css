@@ -85,6 +85,69 @@
   display: block;
 }
 
+.flow {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.flowStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.flowStep strong {
+  font-size: var(--text-sm);
+  color: var(--ink);
+}
+
+.flowStep + .flowStep {
+  margin-top: var(--space-6);
+  position: relative;
+}
+
+/* Down arrow between boxes, drawn with borders so no hex or image is needed. */
+.flowStep + .flowStep::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--space-6) + 2px);
+  left: 50%;
+  height: calc(var(--space-6) - 10px);
+  border-left: 1.5px solid var(--ink-2);
+}
+
+.flowStep + .flowStep::after {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+@media (max-width: 600px) {
+  .flow {
+    display: block;
+  }
+
+  .diagram svg {
+    display: none;
+  }
+}
+
 .diagramText {
   fill: var(--ink);
   font-size: 14px;
