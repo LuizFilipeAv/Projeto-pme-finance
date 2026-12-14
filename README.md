@@ -116,4 +116,26 @@ uv run mypy
 uv run pytest
 ```
 
+### Secret scanning (gitleaks)
+
+A pre-commit hook blocks any commit whose staged changes contain a secret, and CI scans the
+whole git history on every pull request. Enable the hook once per clone:
+
+```bash
+uv run pre-commit install
+```
+
+The hook is the official `gitleaks` pre-commit repo, pinned in `.pre-commit-config.yaml`;
+pre-commit builds it on first use, so nothing else has to be installed. To run the scanner by
+hand, install the `gitleaks` binary:
+
+```bash
+winget install gitleaks.gitleaks   # Windows (or: scoop install gitleaks)
+brew install gitleaks              # macOS
+# Linux: download the release binary from https://github.com/gitleaks/gitleaks/releases
+gitleaks git --redact --verbose    # scan the history of this repository
+```
+
+If a finding is a real false positive, allow it in `.gitleaks.toml` with a comment saying why.
+
 Repository: <https://github.com/LuizFilipeAv/Projeto-pme-finance>
