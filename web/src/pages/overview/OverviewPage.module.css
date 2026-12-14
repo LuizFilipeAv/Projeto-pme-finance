@@ -5,6 +5,31 @@
   gap: var(--space-16);
 }
 
+/* The opening section is a full-bleed blue band (60% of the first screen); see .page-heading in
+   base.css for the technique. */
+.page > :first-child {
+  margin-top: calc(var(--space-16) * -1);
+  padding-block: var(--space-12);
+  background: var(--brand-solid);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 100vmax var(--brand-solid);
+  clip-path: inset(0 -100vmax);
+}
+
+.page > :first-child .lead,
+.page > :first-child a {
+  color: var(--on-brand);
+}
+
+.page > :first-child a:hover {
+  color: var(--on-brand);
+  text-decoration-thickness: 2px;
+}
+
+.page > :first-child :focus-visible {
+  outline-color: var(--on-brand);
+}
+
 .section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -28,9 +53,18 @@
   align-items: center;
 }
 
-.primaryLink {
-  color: var(--ipe-ink);
-  font-weight: 600;
+.page > :first-child a.primaryLink {
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius);
+  background: var(--flame);
+  color: var(--on-flame);
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+.page > :first-child a.primaryLink:active {
+  transform: scale(0.98);
 }
 
 .note {
@@ -53,7 +87,6 @@
 
 .diagramText {
   fill: var(--ink);
-  font-family: 'Public Sans', sans-serif;
   font-size: 14px;
 }
 
@@ -63,7 +96,7 @@
 }
 
 .diagramBox {
-  fill: var(--paper);
+  fill: var(--bg);
   stroke: var(--rule);
   stroke-width: 1;
 }
@@ -96,7 +129,6 @@
 
 .installItem h3 {
   font-size: var(--text-sm);
-  font-family: 'Public Sans', sans-serif;
   font-weight: 600;
   margin-bottom: var(--space-2);
 }

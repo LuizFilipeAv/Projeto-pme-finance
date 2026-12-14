@@ -108,12 +108,12 @@ export function FatorRSection() {
                   <ReferenceLine
                     key={change.month}
                     x={monthLabel(change.month)}
-                    stroke="var(--ipe-ink)"
+                    stroke="var(--brand-ink)"
                     strokeDasharray="4 4"
                     label={{
                       value: `${monthLabel(change.month)}: Anexo ${change.from_annex} → ${change.to_annex}`,
                       position: 'insideTopRight',
-                      fill: 'var(--ipe-ink)',
+                      fill: 'var(--brand-ink)',
                       fontSize: 12,
                     }}
                   />
@@ -123,7 +123,7 @@ export function FatorRSection() {
                   type="stepAfter"
                   dataKey="fatorR"
                   name="Fator R"
-                  stroke="var(--ipe)"
+                  stroke="var(--brand)"
                   strokeWidth={2}
                   dot={false}
                 />

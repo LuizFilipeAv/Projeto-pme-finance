@@ -91,7 +91,7 @@
 }
 
 .indexList a[aria-current='location'] {
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
   font-weight: 600;
 }
 
@@ -246,7 +246,7 @@
 }
 
 .tokNumber {
-  color: var(--info);
+  color: var(--sky-strong);
 }
 
 .tokLiteral {

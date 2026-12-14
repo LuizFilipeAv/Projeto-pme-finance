@@ -96,9 +96,9 @@ export function CashSection() {
                 type="monotone"
                 dataKey="balance"
                 name="Closing balance"
-                stroke="var(--ipe)"
+                stroke="var(--brand)"
                 strokeWidth={2}
-                fill="var(--ipe)"
+                fill="var(--brand)"
                 fillOpacity={0.12}
               />
               {lowMonths.map((month) => (

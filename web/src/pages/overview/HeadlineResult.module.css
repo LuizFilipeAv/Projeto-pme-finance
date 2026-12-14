@@ -28,7 +28,6 @@
 }
 
 .modelName {
-  font-family: 'Public Sans', sans-serif;
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -80,7 +79,7 @@
 }
 
 .tools {
-  background: var(--ipe);
+  background: var(--brand);
 }
 
 .inventedTools {
