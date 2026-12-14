@@ -63,7 +63,7 @@ export function CashSection() {
         <figcaption className="sr-only">{summary}</figcaption>
         <ChartFrame height={300}>
           {(series) => (
-            <AreaChart data={chartData} margin={{ top: 24, right: 16, left: 0, bottom: 0 }}>
+            <AreaChart data={chartData} margin={{ top: 36, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--rule)" />
               <XAxis
                 dataKey="label"
@@ -109,7 +109,7 @@ export function CashSection() {
                   strokeDasharray="4 4"
                   label={{
                     value: `${monthLabel(month.month)} · ${runwayText(month)} of fixed cost`,
-                    position: 'insideTopLeft',
+                    position: 'top',
                     fill: 'var(--negative)',
                     fontSize: 12,
                   }}
