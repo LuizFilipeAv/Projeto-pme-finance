@@ -169,7 +169,7 @@ def baseline_context(  # noqa: PLR0912
     conn = duckdb.connect()
     for table in TABLES:
         source = str(data_dir / f"{table}.csv").replace("'", "''")
-        conn.execute(f"CREATE VIEW {table} AS SELECT * FROM read_csv_auto('{source}')")
+        conn.execute(f"CREATE VIEW {table} AS SELECT * FROM read_csv_auto('{source}')")  # noqa: S608 - table is a module constant; the CSV path quotes are escaped
     wanted = set(item.expected_tools)
     sections: list[str] = []
 
