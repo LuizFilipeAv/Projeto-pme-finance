@@ -243,6 +243,46 @@ async def test_ollama_maps_text_and_length_stop() -> None:
     assert response.tool_calls == []
 
 
+async def _ollama_body(provider_kwargs: dict[str, Any], max_tokens: int) -> dict[str, Any]:
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(200, json={"message": {"role": "assistant", "content": "ok"}})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = OllamaProvider(client=client, **provider_kwargs)
+    await provider.chat([Message(role="user", content="q?")], [], max_tokens=max_tokens)
+    await client.aclose()
+    return bodies[0]
+
+
+@pytest.mark.anyio
+async def test_ollama_sends_think_false_by_default_and_when_configured() -> None:
+    assert (await _ollama_body({}, 100))["think"] is False
+    assert (await _ollama_body({"think": False}, 100))["think"] is False
+    assert (await _ollama_body({"think": True}, 100))["think"] is True
+
+
+@pytest.mark.anyio
+async def test_ollama_num_predict_is_capped_by_the_configured_limit() -> None:
+    assert (await _ollama_body({"num_predict": 1024}, 4096))["options"]["num_predict"] == 1024
+    assert (await _ollama_body({"num_predict": 1024}, 300))["options"]["num_predict"] == 300
+    assert (await _ollama_body({}, 4096))["options"]["num_predict"] == 4096
+
+
+@pytest.mark.anyio
+async def test_ollama_timeout_is_an_explicit_error() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("", request=request)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = OllamaProvider(model="qwen3:4b-instruct", timeout_s=600, client=client)
+    with pytest.raises(ProviderError, match=r"timed out.*timeout_s=600.*qwen3:4b-instruct"):
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
+
+
 @pytest.mark.anyio
 async def test_ollama_down_explains_how_to_start_it() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
@@ -443,7 +483,10 @@ def _config_file(tmp_path: Path, *, gemini_enabled: bool = True) -> Path:
 def test_load_config_reads_committed_defaults() -> None:
     config = load_config()
 
-    assert config.ollama.model == "qwen3:4b"
+    assert config.ollama.model == "qwen3:4b-instruct"
+    assert config.ollama.timeout_s == 900
+    assert config.ollama.think is False
+    assert config.ollama.num_predict == 1024
     assert config.ollama.num_ctx == 16384
     assert config.ollama.keep_alive == "10m"
     assert config.ollama.baseline_context_tokens == 8000
@@ -468,7 +511,9 @@ def test_get_provider_wraps_free_tier_provider_with_limiter() -> None:
 
     assert isinstance(provider, _LimitedProvider)
     assert isinstance(provider.provider, OllamaProvider)
-    assert (provider.name, provider.model) == ("ollama", "qwen3:4b")
+    assert (provider.name, provider.model) == ("ollama", "qwen3:4b-instruct")
+    assert provider.provider.think is False
+    assert provider.provider.num_predict == 1024
     assert isinstance(provider.limiter, RateLimiter)
     assert (provider.limiter.rpm, provider.limiter.rpd) == (None, None)
     assert provider.limiter.state_path.name == "ollama.json"

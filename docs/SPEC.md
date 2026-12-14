@@ -34,7 +34,7 @@ O projeto inteiro roda com **custo zero**. Nenhuma etapa obrigatória pode exigi
 - Os evals usam a camada `evals/llm/` com provedores intercambiáveis e a mesma interface (chat + tool calling): `ollama` (**padrão**, modelo local pequeno), `gemini` (plano gratuito, **Gemini Flash-Lite**: modelo de comparação e juiz). Só provedores gratuitos: `ollama` e `gemini` (plano gratuito); nenhum teste, script ou job do CI depende de provedor pago).
 - Chaves só por variável de ambiente (`GEMINI_API_KEY`). Sem chave nenhuma, tudo roda com o Ollama.
 - Máquina de desenvolvimento: Ryzen 7, 8 GB de RAM, sem GPU, Windows. Só modelos locais de até ~4B parâmetros quantizados em 4 bits, nunca dois carregados ao mesmo tempo; Ollama nativo no Windows; timeouts generosos; cache obrigatório.
-- Modelo local sugerido: `qwen3:4b` (tool calling mais estável nessa faixa, thinking desligado); alternativa mais leve: `llama3.2:3b`.
+- Modelo local sugerido: `qwen3:4b-instruct` (tool calling estável nessa faixa; o `qwen3:4b` puro é só-thinking e estoura o tempo em CPU); alternativa mais leve: `llama3.2:3b`.
 
 ### 1.3 A ideia em uma frase
 Um servidor MCP que dá a qualquer cliente compatível (Claude Desktop, Claude Code, Cursor etc.) ferramentas para analisar as finanças de uma pequena empresa: DRE, fluxo de caixa, margem por cliente, inadimplência, anomalias, Fator R do Simples Nacional e simulações. **As contas são feitas em código determinístico. O modelo só escolhe as ferramentas, compõe a resposta e explica.**

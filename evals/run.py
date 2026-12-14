@@ -5,11 +5,13 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, cast
+from typing import Annotated, Any, cast
 
 import anyio
 import typer
+import yaml
 from mcp.client import Client
 
 from evals.golden import GoldenItem, load_golden
@@ -34,6 +36,7 @@ CACHE_DIR = EVALS_DIR / ".cache" / "responses"
 TRACES_DIR = EVALS_DIR / "traces"
 REPORTS_DIR = EVALS_DIR / "reports"
 DATA_DIR = EVALS_DIR / ".cache" / "demo"
+THRESHOLDS_PATH = EVALS_DIR / "thresholds.yaml"
 
 app = typer.Typer(add_completion=False)
 
@@ -43,6 +46,50 @@ app = typer.Typer(add_completion=False)
 EXIT_USAGE = 1
 EXIT_UNAVAILABLE = 2
 EXIT_DAILY_LIMIT = 3
+EXIT_THRESHOLD = 4  # --check-report: a quality limit of evals/thresholds.yaml is broken
+
+
+def check_thresholds(report: dict[str, Any], thresholds: dict[str, Any]) -> list[str]:
+    """Quality gate: the problems found in the tools-mode groups of a report (empty = pass).
+
+    Checks `min_numeric_accuracy_pct`, `max_invented_figures` and `min_tool_selection_pct` per
+    tools group (a missing measurement fails), and `min_judge_score` only when a judge ran.
+    """
+    groups = [g for g in report["groups"] if g["mode"] == "tools"]
+    if not groups:
+        return ["No tools-mode results in the report."]
+    problems: list[str] = []
+    for g in groups:
+        who = f"{g['model']} (tools)"
+        for key, field in (
+            ("min_numeric_accuracy_pct", "numeric_accuracy_pct"),
+            ("min_tool_selection_pct", "tool_selection_pct"),
+        ):
+            value = g[field]
+            if value is None:
+                problems.append(f"{who}: {field} was not measured.")
+            elif Decimal(value) < Decimal(str(thresholds[key])):
+                problems.append(f"{who}: {field} {value} is below {key} {thresholds[key]}.")
+        if g["invented_figures"] > thresholds["max_invented_figures"]:
+            problems.append(
+                f"{who}: {g['invented_figures']} invented figure(s); "
+                f"max_invented_figures is {thresholds['max_invented_figures']}."
+            )
+        judge = g["judge_mean"]
+        if judge is not None and Decimal(judge) < Decimal(str(thresholds["min_judge_score"])):
+            problems.append(f"{who}: judge_mean {judge} is below min_judge_score.")
+    return problems
+
+
+def _gate(report_path: Path) -> int:
+    report = json.loads(report_path.read_text("utf-8"))
+    thresholds = yaml.safe_load(THRESHOLDS_PATH.read_text("utf-8"))
+    problems = check_thresholds(report, thresholds)
+    for problem in problems:
+        typer.echo(f"FAIL: {problem}")
+    if not problems:
+        typer.echo("Quality gate passed.")
+    return EXIT_THRESHOLD if problems else 0
 
 
 def select(items: list[GoldenItem], subset: str) -> list[GoldenItem]:
@@ -168,8 +215,14 @@ def main(  # noqa: PLR0917
     report: Annotated[
         bool, typer.Option("--report/--no-report", help="Write the report after a full run.")
     ] = True,
+    check_report: Annotated[
+        Path | None,
+        typer.Option(help="Only check a report JSON against evals/thresholds.yaml (exit 4)."),
+    ] = None,
 ) -> None:
     """Answer the golden set, write traces to evals/traces and, when done, the report."""
+    if check_report is not None:
+        raise typer.Exit(_gate(check_report))
     if subset not in {"smoke", "full"}:
         raise typer.BadParameter("subset must be smoke or full")
     if mode not in {"tools", "baseline", "both"}:

@@ -16,6 +16,9 @@
 - Dev machine: 8 GB RAM, no GPU, Windows. Local models up to ~4B parameters, 4-bit, one loaded at a time;
   Ollama runs natively on Windows (not Docker). Generous timeouts. Every model call is cached by hash
   (question + provider + model + tools version) and never repeated.
+- Local model: `qwen3:4b-instruct`. The plain `qwen3:4b` is thinking-only: Ollama ignores `think: false` and
+  the reasoning leaks into the answer, so one call runs past 15 minutes on a 2-core CPU. `providers.yaml` sets
+  `think` (sent in both modes) and `num_predict` (output cap); a call that exceeds `timeout_s` becomes an error trace.
 - Tests use fake providers. Never call a real model from a test.
 
 ## Commands
@@ -26,7 +29,12 @@
 - Generate demo data: uv run pme-finance-mcp generate --seed 42
 - Tool catalog: uv run pme-finance-mcp catalog
 - Site data: uv run pme-finance-mcp export-site
-- Evals (free): uv run python -m evals.run --provider ollama --subset smoke [--resume] [--no-report]
+- Evals (free): `uv run python -m evals.run --provider ollama --subset smoke --mode both [--resume] [--no-report]`, then
+  `uv run python -m evals.report --traces evals/traces/<run>.jsonl --judge` (the Gemini judge runs
+  here, locally, with `GEMINI_API_KEY`; it is not part of `evals.run` or of CI).
+  Quality gate: `uv run python -m evals.run --check-report evals/reports/<report>.json` (exit 4 if
+  below `evals/thresholds.yaml`). CI: `.github/workflows/evals.yml` (`evals-smoke` with the
+  `run-evals` PR label or on push to dev; `evals-full` by manual dispatch).
 - Web: cd web && npm ci && npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Conventions

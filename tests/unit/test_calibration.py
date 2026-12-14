@@ -51,7 +51,9 @@ def test_load_labels_skips_null_scores(tmp_path: Path) -> None:
 def test_shipped_template_has_ten_local_tools_entries() -> None:
     raw = yaml.safe_load(LABELS_PATH.read_text("utf-8"))
     assert len(raw) == 10
-    assert {(e["model"], e["mode"], e["repeat"]) for e in raw} == {("qwen3:4b", "tools", 0)}
+    assert {(e["model"], e["mode"], e["repeat"]) for e in raw} == {
+        ("qwen3:4b-instruct", "tools", 0)
+    }
     assert len({e["question_id"] for e in raw}) == 10
     assert len({load_golden_category(e["question_id"]) for e in raw}) >= 7
     assert all(e["human_score"] is None for e in raw)

@@ -14,12 +14,15 @@ from evals.golden import load_golden
 from evals.harness import (
     baseline_context,
     extract_answer_json,
+    run_baseline,
     run_with_tools,
     tool_specs,
     user_prompt,
 )
 from evals.llm import load_config
-from evals.llm.base import ChatResponse, Message, ToolCall, ToolSpec, Usage
+from evals.llm.base import ChatResponse, Message, ProviderError, ToolCall, ToolSpec, Usage
+from evals.report import score_all
+from evals.score import summarize_group
 from pme_finance_mcp.server.app import build_server
 
 
@@ -87,6 +90,33 @@ async def test_loop_runs_tools_and_records_usage(mcp: Client) -> None:
     result = fake.requests[1][-1]
     assert (result.role, result.tool_call_id, result.name) == ("tool", "tu_1", "compute_fator_r")
     assert "Keys for the final JSON block" in user_prompt(item)
+
+
+class TimingOutProvider:
+    name = "ollama"
+    model = "qwen3:4b-instruct"
+
+    async def chat(
+        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+    ) -> ChatResponse:
+        raise ProviderError("Ollama request timed out after 600s (timeout_s=600)")
+
+
+@pytest.mark.anyio
+async def test_timed_out_call_becomes_an_error_trace_in_both_modes(
+    mcp: Client, demo_dir: Path
+) -> None:
+    item = load_golden()[0]
+    tools_trace = await run_with_tools(TimingOutProvider(), mcp, [], item, repeat=0)
+    baseline_trace = await run_baseline(TimingOutProvider(), "context", item, repeat=0)
+
+    for trace in (tools_trace, baseline_trace):
+        assert trace.error is not None
+        assert "timed out" in trace.error
+        assert trace.final_text == ""
+    group = summarize_group("m", "tools", score_all([tools_trace], load_golden(), demo_dir))
+    assert group.errors == 1
+    assert group.numeric_accuracy_pct == "0.00"
 
 
 def test_extract_answer_json_takes_the_last_valid_block() -> None:
