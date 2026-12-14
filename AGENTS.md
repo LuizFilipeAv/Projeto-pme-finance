@@ -71,3 +71,17 @@
   `Release` workflow first runs the checks and fails if the tag differs from the package version;
   only then it builds and checks the wheel and publishes to PyPI (trusted publishing) and GHCR.
 - The `docker` job of CI builds the image on every PR without pushing. Never publish by hand.
+
+## Dependency audits
+- Blocking on PRs and pushes (`ci.yml`), only what can be fixed now: `audit-python` (pip-audit on the
+  runtime export of `uv.lock`, `uv export --frozen --no-dev`, no re-resolve) and `audit-npm`
+  (`npm audit --omit=dev --audit-level=high` in `web/`).
+- Full audit (`audit.yml`, weekly cron and `workflow_dispatch`): all uv groups plus `npm audit` with dev
+  dependencies and any severity. It fails visibly; a CVE found only there (dev tool, unrelated to the
+  current card) gets its own small PR, never a fix bundled into another card.
+- Accepted exceptions: only through `--ignore-vuln ID` in the audit step, with a comment holding the
+  reason and a review date. Today the list is empty. No silent ignores.
+- Ruff `S` (bandit) rules are on. A `# noqa: S###` needs a short reason on the same line; tests ignore
+  `S101` only.
+- Dependabot (`.github/dependabot.yml`) opens weekly PRs (max 5 per ecosystem, minor and patch grouped)
+  for uv, npm and GitHub Actions, always against `dev`. A bumped action must stay pinned by full SHA.
