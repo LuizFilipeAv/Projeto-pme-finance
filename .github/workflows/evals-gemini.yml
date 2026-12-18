@@ -64,6 +64,14 @@ jobs:
           path: evals/.cache/responses
           key: evals-gemini-answers-${{ github.run_id }}
           restore-keys: evals-gemini-answers-
+      # The daily request counter must survive between dispatches (the limiter resets it by
+      # Pacific date, so a file from an earlier day is harmless).
+      - name: Restore the Gemini request counter
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: evals/.cache/ratelimit
+          key: evals-gemini-ratelimit-${{ github.run_id }}
+          restore-keys: evals-gemini-ratelimit-
       - name: Run the golden set with Gemini
         id: run
         # Exit 3 = daily free-tier limit: partial, not a failure. Any other code fails the job.
@@ -90,6 +98,12 @@ jobs:
         with:
           path: evals/.cache/responses
           key: evals-gemini-answers-${{ github.run_id }}
+      - name: Save the Gemini request counter
+        if: always()
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: evals/.cache/ratelimit
+          key: evals-gemini-ratelimit-${{ github.run_id }}
       - name: Summary
         if: always()
         env:
