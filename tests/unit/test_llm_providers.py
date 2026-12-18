@@ -9,8 +9,9 @@ from typing import Any
 import httpx
 import pytest
 
-from evals.llm import _LimitedProvider, get_provider, load_config
+from evals.llm import _LimitedProvider, estimate_tokens, get_provider, load_config
 from evals.llm.base import (
+    DailyLimitReachedError,
     Message,
     ProviderError,
     ProviderUnavailableError,
@@ -491,7 +492,7 @@ def test_load_config_reads_committed_defaults() -> None:
     assert config.ollama.keep_alive == "10m"
     assert config.ollama.baseline_context_tokens == 8000
     assert config.gemini.model == "gemini-3.5-flash-lite"
-    assert (config.gemini.rpm, config.gemini.rpd) == (15, 500)
+    assert (config.gemini.rpm, config.gemini.rpd, config.gemini.tpm) == (14, 500, 150000)
     assert config.gemini.baseline_context_tokens is None
     assert set(type(config).model_fields) == {"ollama", "gemini"}
 
@@ -524,7 +525,8 @@ def test_get_provider_uses_gemini_free_tier_limits() -> None:
 
     assert isinstance(provider, _LimitedProvider)
     assert isinstance(provider.provider, GeminiProvider)
-    assert (provider.limiter.rpm, provider.limiter.rpd) == (15, 500)
+    assert (provider.limiter.rpm, provider.limiter.rpd) == (14, 500)
+    assert provider.limiter.tpm == 150000
     assert provider.limiter.state_path.name == "gemini.json"
 
 
@@ -533,3 +535,73 @@ def test_get_provider_rejects_disabled_and_unknown_providers(tmp_path: Path) -> 
         get_provider("gemini", config_path=_config_file(tmp_path, gemini_enabled=False))
     with pytest.raises(ProviderError, match="Unknown provider"):
         get_provider("nonexistent")
+
+
+def _quota_429(quota_id: str) -> httpx.Response:
+    return httpx.Response(
+        429,
+        json={
+            "error": {
+                "code": 429,
+                "status": "RESOURCE_EXHAUSTED",
+                "details": [
+                    {
+                        "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                        "violations": [
+                            {
+                                "quotaMetric": "generativelanguage.googleapis.com/generate_content",
+                                "quotaId": quota_id,
+                            }
+                        ],
+                    },
+                    {"@type": "google.rpc.RetryInfo", "retryDelay": "30s"},
+                ],
+            }
+        },
+    )
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "quota_id", ["GenerateRequestsPerDayPerProjectPerModel-FreeTier", "requests_per_day"]
+)
+async def test_gemini_daily_quota_429_is_a_daily_limit(
+    monkeypatch: pytest.MonkeyPatch, quota_id: str
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: _quota_429(quota_id)))
+    with pytest.raises(DailyLimitReachedError):
+        await GeminiProvider(client=client).chat(
+            [Message(role="user", content="q?")], [], max_tokens=10
+        )
+    await client.aclose()
+
+
+@pytest.mark.anyio
+async def test_gemini_per_minute_quota_429_stays_retryable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    quota_id = "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _: _quota_429(quota_id)))
+    with pytest.raises(RateLimitedError) as raised:
+        await GeminiProvider(client=client).chat(
+            [Message(role="user", content="q?")], [], max_tokens=10
+        )
+    await client.aclose()
+    assert raised.value.retry_after_s == 30.0
+
+
+def test_estimate_tokens_uses_two_characters_per_token() -> None:
+    messages = [
+        Message(role="system", content="a" * 100),
+        Message(
+            role="assistant",
+            content="b" * 50,
+            tool_calls=[ToolCall(id="1", name="t", arguments={})],
+        ),
+        Message(role="tool", content="c" * 30, tool_call_id="1", name="t"),
+    ]
+    tools = [ToolSpec(name="t", description="d" * 20, parameters={})]
+    # 100+2 (empty call list "[]") + 50+4 ("[{}]") + 30+2 + 20+2 (schema "{}") = 210 characters
+    assert estimate_tokens(messages, tools) == 210 // 2 + 1

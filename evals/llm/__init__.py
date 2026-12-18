@@ -69,12 +69,15 @@ def load_config(path: Path | None = None) -> ProvidersConfig:
 
 
 def estimate_tokens(messages: list[Message], tools: list[ToolSpec]) -> int:
-    """Cheap, slightly high prompt-size estimate (3 characters per token) for tpm pacing."""
+    """Conservative prompt-size estimate (2 characters per token) for tpm pacing.
+
+    Counts system prompt, user text, tool-call arguments, tool results and tool schemas.
+    """
     chars = sum(
         len(m.content) + len(json.dumps([c.arguments for c in m.tool_calls])) for m in messages
     )
     chars += sum(len(t.description) + len(json.dumps(t.parameters)) for t in tools)
-    return chars // 3 + 1
+    return chars // 2 + 1
 
 
 class _LimitedProvider:

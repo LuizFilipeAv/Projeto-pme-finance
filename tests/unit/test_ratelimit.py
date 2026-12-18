@@ -114,3 +114,18 @@ async def test_tpm_lets_one_oversized_call_through_alone(tmp_path: Path) -> None
     await limiter.acquire(500)
 
     assert clock.sleeps == []
+
+
+@pytest.mark.anyio
+async def test_counter_stored_by_an_earlier_run_is_kept_and_enforced(tmp_path: Path) -> None:
+    clock = FakeClock(datetime(2026, 1, 1, 20, 0, tzinfo=UTC))
+    path = tmp_path / "gemini.json"
+    first = RateLimiter(None, 3, path, clock=clock, sleep=clock.sleep)
+    await first.acquire()
+    await first.acquire()
+
+    second = RateLimiter(None, 3, path, clock=clock, sleep=clock.sleep)
+    await second.acquire()
+    with pytest.raises(DailyLimitReachedError):
+        await second.acquire()
+    assert json.loads(path.read_text(encoding="utf-8"))["count"] == 3
