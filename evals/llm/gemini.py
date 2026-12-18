@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from evals.llm.base import (
     ChatResponse,
+    DailyLimitReachedError,
     Message,
     ProviderError,
     ProviderUnavailableError,
@@ -218,6 +219,29 @@ def _request_payload(
     return payload
 
 
+def _is_daily_quota(response: httpx.Response) -> bool:
+    """True when the 429 says the exhausted quota is per day (QuotaFailure violations)."""
+    try:
+        body: Any = response.json()
+    except ValueError:
+        return False
+    details = body.get("error", {}).get("details", []) if isinstance(body, dict) else []
+    if not isinstance(details, list):
+        return False
+    for detail in details:
+        violations = detail.get("violations", []) if isinstance(detail, dict) else []
+        if not isinstance(violations, list):
+            continue
+        for violation in violations:
+            if not isinstance(violation, dict):
+                continue
+            for field in ("quotaId", "quotaMetric"):
+                value = violation.get(field)
+                if isinstance(value, str) and re.search(r"per_?day", value, re.IGNORECASE):
+                    return True
+    return False
+
+
 def _retry_after(response: httpx.Response) -> float:
     header = response.headers.get("retry-after")
     if header is not None:
@@ -273,6 +297,11 @@ def _error_text(response: httpx.Response) -> str:
 
 def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
     if response.status_code == 429:
+        if _is_daily_quota(response):
+            raise DailyLimitReachedError(
+                "Gemini reported the free-tier daily quota is exhausted; resume after the "
+                "midnight Pacific reset."
+            )
         raise RateLimitedError(_retry_after(response))
     if response.status_code >= 500:
         raise ServerError(response.status_code)
