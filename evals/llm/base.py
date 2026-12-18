@@ -58,6 +58,14 @@ class RateLimitedError(ProviderError):
         super().__init__(f"Rate limited; retry after {retry_after_s:g} s")
 
 
+class ServerError(ProviderError):
+    """A transient server failure (HTTP 5xx) that is worth retrying."""
+
+    def __init__(self, status: int) -> None:
+        self.status = status
+        super().__init__(f"Gemini returned HTTP {status}")
+
+
 class DailyLimitReachedError(ProviderError):
     def __init__(self, message: str = "Daily request limit reached; resume tomorrow.") -> None:
         super().__init__(message)

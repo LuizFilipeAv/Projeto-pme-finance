@@ -305,7 +305,7 @@ def test_to_gemini_schema_inlines_refs_and_drops_unsupported_keys() -> None:
 
 
 def test_to_gemini_schema_rejects_unsupported_unions() -> None:
-    schema = {"type": "object", "anyOf": [{"type": "string"}, {"type": "number"}]}
+    schema = {"type": "object", "anyOf": [{"type": "object"}, {"type": "number"}]}
     with pytest.raises(ProviderError, match="anyOf"):
         to_gemini_schema(schema)
 

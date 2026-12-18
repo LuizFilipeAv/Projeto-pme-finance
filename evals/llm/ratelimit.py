@@ -33,21 +33,27 @@ class RateLimiter:
         clock: Clock | None = None,
         sleep: Sleep | None = None,
         tz: str = "America/Los_Angeles",
+        tpm: int | None = None,
     ) -> None:
         if rpm is not None and rpm < 1:
             raise ValueError("rpm must be at least 1")
         if rpd is not None and rpd < 1:
             raise ValueError("rpd must be at least 1")
+        if tpm is not None and tpm < 1:
+            raise ValueError("tpm must be at least 1")
         self.rpm = rpm
+        self.tpm = tpm
         self.rpd = rpd
         self.state_path = state_path
         self._clock = clock or (lambda: datetime.now(UTC))
         self._sleep = sleep or asyncio.sleep
         self._tz = ZoneInfo(tz)
         self._times: deque[datetime] = deque()
+        self._tokens: deque[tuple[datetime, int]] = deque()
         self._lock = asyncio.Lock()
 
-    async def acquire(self) -> None:
+    async def acquire(self, tokens: int = 0) -> None:
+        """Wait for a free slot; ``tokens`` is the estimated prompt size for the tpm window."""
         async with self._lock:
             while True:
                 now = self._clock()
@@ -61,6 +67,9 @@ class RateLimiter:
                 today = self._today(now)
                 if self._daily_exhausted(today):
                     continue
+                now = await self._wait_for_tokens(now, tokens)
+                if self.tpm is not None:
+                    self._tokens.append((now, tokens))
                 if self.rpm is not None:
                     self._times.append(now)
                 if self.rpd is not None:
@@ -88,6 +97,21 @@ class RateLimiter:
             if len(self._times) < self.rpm:
                 return now
             wait_s = (self._times[0] + timedelta(seconds=60) - now).total_seconds()
+            await self._sleep(max(0.0, wait_s))
+            now = self._clock()
+
+    async def _wait_for_tokens(self, now: datetime, tokens: int) -> datetime:
+        if self.tpm is None:
+            return now
+        while True:
+            cutoff = now - timedelta(seconds=60)
+            while self._tokens and self._tokens[0][0] <= cutoff:
+                self._tokens.popleft()
+            used = sum(count for _, count in self._tokens)
+            # A single call larger than tpm goes alone: it cannot be split.
+            if not self._tokens or used + tokens <= self.tpm:
+                return now
+            wait_s = (self._tokens[0][0] + timedelta(seconds=60) - now).total_seconds()
             await self._sleep(max(0.0, wait_s))
             now = self._clock()
 

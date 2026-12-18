@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
+import json
+import random
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +18,8 @@ from evals.llm.base import (
     Provider,
     ProviderError,
     ProviderUnavailableError,
+    RateLimitedError,
+    ServerError,
     ToolSpec,
 )
 from evals.llm.gemini import GeminiProvider
@@ -37,6 +43,8 @@ class ProviderConfig(BaseModel):
     num_predict: int | None = None
     rpm: int | None = None
     rpd: int | None = None
+    tpm: int | None = None
+    retries: int = 0
     estimate_price_as: str | None = None
     baseline_context_tokens: int | None = None
 
@@ -60,18 +68,54 @@ def load_config(path: Path | None = None) -> ProvidersConfig:
         raise ProviderError(f"Invalid provider config at {target}: {exc}") from exc
 
 
+def estimate_tokens(messages: list[Message], tools: list[ToolSpec]) -> int:
+    """Cheap, slightly high prompt-size estimate (3 characters per token) for tpm pacing."""
+    chars = sum(
+        len(m.content) + len(json.dumps([c.arguments for c in m.tool_calls])) for m in messages
+    )
+    chars += sum(len(t.description) + len(json.dumps(t.parameters)) for t in tools)
+    return chars // 3 + 1
+
+
 class _LimitedProvider:
-    def __init__(self, provider: Provider, limiter: RateLimiter) -> None:
+    """Paces calls and retries transient failures; a daily limit is never retried."""
+
+    def __init__(
+        self,
+        provider: Provider,
+        limiter: RateLimiter,
+        *,
+        retries: int = 0,
+        sleep: Callable[[float], Awaitable[None]] | None = None,
+        jitter: Callable[[], float] | None = None,
+    ) -> None:
         self.provider = provider
         self.limiter = limiter
         self.name = provider.name
         self.model = provider.model
+        self.retries = retries
+        self._sleep = sleep or asyncio.sleep
+        self._jitter = jitter or (lambda: random.uniform(0.0, 2.0))  # noqa: S311  # not security
 
     async def chat(
         self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
     ) -> ChatResponse:
-        await self.limiter.acquire()
-        return await self.provider.chat(messages, tools, max_tokens=max_tokens)
+        tokens = estimate_tokens(messages, tools)
+        attempt = 0
+        while True:
+            await self.limiter.acquire(tokens)
+            try:
+                return await self.provider.chat(messages, tools, max_tokens=max_tokens)
+            except RateLimitedError as exc:
+                if attempt >= self.retries:
+                    raise
+                delay = exc.retry_after_s + self._jitter()
+            except ServerError:
+                if attempt >= self.retries:
+                    raise
+                delay = min(60.0, 2.0 ** (attempt + 1)) + self._jitter()
+            attempt += 1
+            await self._sleep(delay)
 
 
 def _build_provider(name: str, config: ProviderConfig, model: str) -> Provider:
@@ -107,5 +151,5 @@ def get_provider(name: str, model: str | None = None, config_path: Path | None =
     if not selected_model:
         raise ProviderError(f"Provider '{name}' is enabled but has no model configured")
     provider = _build_provider(name, entry, selected_model)
-    limiter = RateLimiter(entry.rpm, entry.rpd, _CACHE_DIR / f"{name}.json")
-    return _LimitedProvider(provider, limiter)
+    limiter = RateLimiter(entry.rpm, entry.rpd, _CACHE_DIR / f"{name}.json", tpm=entry.tpm)
+    return _LimitedProvider(provider, limiter, retries=entry.retries)

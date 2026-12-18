@@ -17,6 +17,7 @@ from evals.llm.base import (
     ProviderError,
     ProviderUnavailableError,
     RateLimitedError,
+    ServerError,
     ToolCall,
     ToolSpec,
     Usage,
@@ -41,6 +42,27 @@ def _resolve_reference(
     return result
 
 
+_SCALAR_TYPES = ("number", "integer", "boolean", "string")
+
+
+def _merge_union(options: list[dict[str, Any]]) -> dict[str, Any]:
+    """Collapse a union of scalar types into one type Gemini accepts.
+
+    Gemini has no anyOf. A number-or-string union (a Decimal field) becomes number: the
+    server parses a number the same way as the string. Other scalar mixes become string.
+    """
+    types = [option.get("type") for option in options]
+    if not all(t in _SCALAR_TYPES for t in types):
+        raise ProviderError("Gemini supports anyOf only for nullable fields and scalar unions")
+    if "number" in types:
+        merged = "number"
+    elif len(set(types)) == 1:
+        merged = str(types[0])
+    else:
+        merged = "string"
+    return {"type": merged}
+
+
 def _clean_nullable(node: dict[str, Any], clean: _Cleaner, seen: frozenset[str]) -> dict[str, Any]:
     options = node["anyOf"]
     if not isinstance(options, list):
@@ -48,10 +70,12 @@ def _clean_nullable(node: dict[str, Any], clean: _Cleaner, seen: frozenset[str])
     non_null = [
         option for option in options if isinstance(option, dict) and option.get("type") != "null"
     ]
-    if len(non_null) != 1 or len(non_null) == len(options):
-        raise ProviderError("Gemini supports anyOf only for nullable fields")
-    result = clean(non_null[0], seen)
-    result["nullable"] = True
+    if not non_null or not all(isinstance(option, dict) for option in options):
+        raise ProviderError("Gemini schema anyOf has invalid options")
+    cleaned = [clean(option, seen) for option in non_null]
+    result = cleaned[0] if len(cleaned) == 1 else _merge_union(cleaned)
+    if len(non_null) != len(options):
+        result["nullable"] = True
     result.update(clean({k: v for k, v in node.items() if k != "anyOf"}, seen))
     return result
 
@@ -211,6 +235,8 @@ def _stop(
 def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
     if response.status_code == 429:
         raise RateLimitedError(_retry_after(response))
+    if response.status_code >= 500:
+        raise ServerError(response.status_code)
     if response.status_code >= 400:
         raise ProviderError(f"Gemini returned HTTP {response.status_code}")
     try:
