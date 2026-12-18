@@ -21,6 +21,7 @@ class ToolCall(_FrozenModel):
     id: str
     name: str
     arguments: dict[str, Any]
+    signature: str | None = None
 
 
 class Message(_FrozenModel):

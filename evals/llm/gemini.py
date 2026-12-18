@@ -126,6 +126,7 @@ class _FunctionCallPayload(BaseModel):
 class _PartPayload(BaseModel):
     text: str | None = None
     function_call: _FunctionCallPayload | None = Field(default=None, alias="functionCall")
+    thought_signature: str | None = Field(default=None, alias="thoughtSignature")
 
 
 class _ContentPayload(BaseModel):
@@ -156,7 +157,10 @@ def _content_payload(message: Message) -> dict[str, Any]:
             function_call: dict[str, Any] = {"name": call.name, "args": call.arguments}
             if call.id:
                 function_call["id"] = call.id
-            parts.append({"functionCall": function_call})
+            part: dict[str, Any] = {"functionCall": function_call}
+            if call.signature:
+                part["thoughtSignature"] = call.signature
+            parts.append(part)
         role = "model"
     elif message.role == "tool":
         name = message.name or message.tool_call_id
@@ -172,11 +176,27 @@ def _content_payload(message: Message) -> dict[str, Any]:
     return {"role": role, "parts": parts or [{"text": ""}]}
 
 
+def _contents(messages: list[Message]) -> list[dict[str, Any]]:
+    """Map messages to contents; results of parallel calls share one user turn."""
+    contents: list[dict[str, Any]] = []
+    previous_was_tool = False
+    for message in messages:
+        if message.role == "system":
+            continue
+        content = _content_payload(message)
+        if message.role == "tool" and previous_was_tool:
+            contents[-1]["parts"].extend(content["parts"])
+        else:
+            contents.append(content)
+        previous_was_tool = message.role == "tool"
+    return contents
+
+
 def _request_payload(
     messages: list[Message], tools: list[ToolSpec], max_tokens: int
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
-        "contents": [_content_payload(message) for message in messages if message.role != "system"],
+        "contents": _contents(messages),
         "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0},
     }
     system_texts = [message.content for message in messages if message.role == "system"]
@@ -232,13 +252,32 @@ def _stop(
     raise ProviderError(f"Gemini stopped with {reason}")
 
 
+def _error_text(response: httpx.Response) -> str:
+    """Describe a 4xx reply with the API's own status and message, never the key."""
+    text = f"Gemini returned HTTP {response.status_code}"
+    try:
+        body: Any = response.json()
+    except ValueError:
+        return text
+    error = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(error, dict):
+        return text
+    detail = " ".join(
+        str(error[key]) for key in ("status", "message") if isinstance(error.get(key), str)
+    )
+    detail = re.sub(r"(?i)(key=)[^\s&\"']+", r"\1REDACTED", detail)
+    if len(detail) > 300:
+        detail = detail[:300] + "..."
+    return f"{text}: {detail}" if detail else text
+
+
 def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
     if response.status_code == 429:
         raise RateLimitedError(_retry_after(response))
     if response.status_code >= 500:
         raise ServerError(response.status_code)
     if response.status_code >= 400:
-        raise ProviderError(f"Gemini returned HTTP {response.status_code}")
+        raise ProviderError(_error_text(response))
     try:
         parsed = _ResponsePayload.model_validate(response.json())
     except (ValueError, ValidationError) as exc:
@@ -260,6 +299,7 @@ def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
                 id=function_call.id or f"call_{index}",
                 name=function_call.name,
                 arguments=function_call.args,
+                signature=part.thought_signature,
             )
         )
     return ChatResponse(
