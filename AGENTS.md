@@ -33,6 +33,11 @@
 - Workflows are audited by `zizmor` (pinned, job `zizmor` in `ci.yml`): actions pinned by full commit SHA
   with a `# vX.Y.Z` comment, minimal `permissions:`, `persist-credentials: false` on checkout, no PR data
   inside `run:` (pass it through `env:`).
+- `evals-gemini.yml` is the only workflow that uses `GEMINI_API_KEY`: `workflow_dispatch` only, the key is
+  in step-level `env:` of the steps that call Gemini. `task=run` runs the golden set with Gemini and
+  resumes across days through the answer cache (exit 3 = daily limit = partial, dispatch again the next
+  day). `task=judge` scores the traces of `source_run_id` with `evals.report --judge`; judge scores are
+  cached too, so a judge stopped by the limit resumes on the next dispatch.
 
 ## Commands
 - Install: uv sync --all-groups
@@ -48,6 +53,8 @@
   Quality gate: `uv run python -m evals.run --check-report evals/reports/<report>.json` (exit 4 if
   below `evals/thresholds.yaml`). CI: `.github/workflows/evals.yml` (`evals-smoke` with the
   `run-evals` PR label or on push to dev; `evals-full` by manual dispatch).
+  Gemini run and judge in CI, manual only: `gh workflow run evals-gemini.yml -f task=run -f subset=full
+  -f repeat=3 -f mode=both`, then `gh workflow run evals-gemini.yml -f task=judge -f source_run_id=<run id>`.
 - Web: cd web && npm ci && npm run dev | npm run build | npm run lint | npm run typecheck
 
 ## Conventions
