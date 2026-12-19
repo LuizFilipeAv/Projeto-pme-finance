@@ -77,5 +77,10 @@ class Provider(Protocol):
     model: str
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse: ...

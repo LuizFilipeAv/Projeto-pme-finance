@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from typer.testing import CliRunner
@@ -33,7 +34,12 @@ class LimitedProvider:
         self.calls = 0
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         self.calls += 1
         if self.calls > self.limit_after:
@@ -86,7 +92,12 @@ class ToolUseProvider:
         self.requests: list[list[Message]] = []
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         self.requests.append(list(messages))
         if len(self.requests) == 1:
@@ -153,7 +164,12 @@ class MeteredProvider:
         self.limiter = RateLimiter(None, rpd, state, clock=lambda: NOON)
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         if self.unavailable:
             raise ProviderUnavailableError("Ollama is not running; start it with `ollama serve`.")

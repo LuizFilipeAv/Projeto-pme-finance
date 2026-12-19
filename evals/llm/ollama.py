@@ -105,7 +105,13 @@ class OllamaProvider:
         self._client = client
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any]
+        | None = None,  # accepted for the Provider protocol; Ollama ignores it
     ) -> ChatResponse:
         payload: dict[str, Any] = {
             "model": self.model,

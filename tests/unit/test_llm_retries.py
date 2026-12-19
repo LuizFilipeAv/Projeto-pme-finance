@@ -3,13 +3,14 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
 from mcp.client import Client
 
 from evals.harness import tool_specs
-from evals.llm import _LimitedProvider
+from evals.llm import _LimitedProvider, estimate_tokens
 from evals.llm.base import (
     ChatResponse,
     DailyLimitReachedError,
@@ -41,10 +42,17 @@ class Scripted:
     def __init__(self, outcomes: list[Exception | ChatResponse]) -> None:
         self.outcomes = outcomes
         self.calls = 0
+        self.schemas: list[dict[str, Any] | None] = []
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
+        self.schemas.append(response_schema)
         outcome = self.outcomes[min(self.calls, len(self.outcomes) - 1)]
         self.calls += 1
         if isinstance(outcome, Exception):
@@ -151,3 +159,25 @@ def test_decimal_or_string_union_becomes_nullable_number() -> None:
     }
 
     assert to_gemini_schema(schema)["properties"]["pct"] == {"type": "number", "nullable": True}
+
+
+@pytest.mark.anyio
+async def test_limited_provider_forwards_response_schema_without_changing_the_estimate(
+    tmp_path: Path,
+) -> None:
+    provider = Scripted([OK])
+    tokens: list[int] = []
+
+    class SpyLimiter(RateLimiter):
+        async def acquire(self, tokens_used: int = 0) -> None:
+            tokens.append(tokens_used)
+            await super().acquire(tokens_used)
+
+    wrapped = _LimitedProvider(provider, SpyLimiter(None, None, tmp_path / "state.json"))
+    schema = {"type": "object", "properties": {"score": {"type": "integer"}}}
+
+    await wrapped.chat(MESSAGES, [], max_tokens=10)
+    await wrapped.chat(MESSAGES, [], max_tokens=10, response_schema=schema)
+
+    assert provider.schemas == [None, schema]
+    assert tokens[0] == tokens[1] == estimate_tokens(MESSAGES, [])
