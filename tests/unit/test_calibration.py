@@ -45,7 +45,6 @@ def test_load_labels_skips_null_scores(tmp_path: Path) -> None:
     )
     labels = load_labels(path)
     assert [(label.question_id, label.human_score) for label in labels] == [("q001", 4)]
-    assert load_labels() == []  # the shipped template has no scores yet
 
 
 def test_shipped_template_has_ten_local_tools_entries() -> None:
@@ -56,7 +55,8 @@ def test_shipped_template_has_ten_local_tools_entries() -> None:
     }
     assert len({e["question_id"] for e in raw}) == 10
     assert len({load_golden_category(e["question_id"]) for e in raw}) >= 7
-    assert all(e["human_score"] is None for e in raw)
+    assert all(e["human_score"] in range(1, 6) for e in raw)
+    assert len(load_labels()) == 10
 
 
 def load_golden_category(question_id: str) -> str:
