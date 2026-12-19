@@ -36,6 +36,46 @@ See [ADR 0001](docs/adr/0001-tools-compute-model-explains.md).
 
 ## Install
 
+> **Not published yet:** PyPI and GHCR releases are pending.
+> Until then, run from a clone.
+
+```bash
+git clone https://github.com/LuizFilipeAv/Projeto-pme-finance.git
+cd Projeto-pme-finance
+uv sync
+uv run pme-finance-mcp serve --demo
+```
+
+To use it from an MCP client, point the client at `uv run` in the clone:
+
+```bash
+# Claude Code
+claude mcp add pme-finance -- uv run \
+  --directory /path/to/Projeto-pme-finance pme-finance-mcp serve --demo
+```
+
+```json
+{
+  "mcpServers": {
+    "pme-finance": {
+      "command": "uv",
+      "args": [
+        "run", "--directory", "/path/to/Projeto-pme-finance",
+        "pme-finance-mcp", "serve", "--demo"
+      ]
+    }
+  }
+}
+```
+
+The JSON goes in `claude_desktop_config.json` for Claude Desktop. Other clients
+use the same `command` and `args`.
+
+`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP
+client works, for example Claude Desktop, Claude Code or Cursor.
+
+### After the first release
+
 ```bash
 # Claude Code
 claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo
@@ -46,9 +86,6 @@ claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo
 # Docker
 docker run -i ghcr.io/luizfilipeav/pme-finance-mcp serve --demo
 ```
-
-`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP client works, for
-example Claude Desktop, Claude Code or Cursor.
 
 ## Tools
 
