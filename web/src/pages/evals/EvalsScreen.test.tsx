@@ -67,6 +67,32 @@ describe('EvalsScreen', () => {
 });
 
 describe('EvalsReport', () => {
+  it('shows the judge warning and coverage when the judge has not run', () => {
+    const report = {
+      ...fixture.report,
+      judge: { judged: 0, eligible: 500 },
+      warnings: ['Judge not run: GEMINI_API_KEY is not set; judge scores are null.'],
+    };
+    render(
+      <MemoryRouter>
+        <EvalsReport report={report} traces={fixture.traces} />
+      </MemoryRouter>,
+    );
+    const notice = screen.getByRole('complementary', { name: 'Judge status' });
+    expect(notice.textContent).toContain('0 of 500 traces scored');
+    expect(notice.textContent).toContain('Judge not run');
+  });
+
+  it('shows no judge notice when the judge scored traces and there are no warnings', () => {
+    const report = { ...fixture.report, judge: { judged: 10, eligible: 10 }, warnings: [] };
+    render(
+      <MemoryRouter>
+        <EvalsReport report={report} traces={fixture.traces} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('complementary', { name: 'Judge status' })).toBeNull();
+  });
+
   it('shows the report-calculated changes, the cost note and the real vs estimated cost', () => {
     renderReport();
     expect(screen.getByText('+38,10 pp')).toBeTruthy();
