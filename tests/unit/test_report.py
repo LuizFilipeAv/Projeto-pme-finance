@@ -15,8 +15,23 @@ from evals import report
 from evals.golden import load_golden
 from evals.harness import ToolCall, Trace
 from evals.judge import JudgeResult, JudgeVerdict
-from evals.llm.base import ChatResponse, DailyLimitReachedError, Message, ToolSpec, Usage
-from evals.report import ReportError, app, load_traces, score_all, write_report
+from evals.llm.base import (
+    ChatResponse,
+    DailyLimitReachedError,
+    Message,
+    ProviderError,
+    ToolSpec,
+    Usage,
+)
+from evals.report import (
+    EXIT_JUDGE_STOPPED,
+    JudgeStoppedError,
+    ReportError,
+    app,
+    load_traces,
+    score_all,
+    write_report,
+)
 from evals.score import ScoredTrace, percentile, summarize_group
 from pme_finance_mcp.data.loader import load_metadata
 from pme_finance_mcp.site_export import export_evals
@@ -389,6 +404,64 @@ def test_daily_limit_gives_a_partial_report_with_a_warning(demo_dir: Path, tmp_p
     markdown = (tmp_path / "evals" / "reports" / "2026-12-12-ollama-m.md").read_text("utf-8")
     assert "scored 2 of 4 traces (partial)" in markdown
     assert "tomorrow" in markdown
+
+
+BAD_REQUEST = "Gemini returned HTTP 400: INVALID_ARGUMENT: Invalid JSON payload received."
+
+
+class RejectingJudge(ScriptedJudge):
+    """Judge that answers twice, then the API rejects the request with HTTP 400."""
+
+    async def chat(
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
+    ) -> ChatResponse:
+        if self.calls == 2:
+            self.calls += 1
+            raise ProviderError(BAD_REQUEST)
+        return await super().chat(messages, tools, max_tokens=max_tokens)
+
+
+def test_a_rejected_request_stops_the_judge_and_still_writes_a_partial_report(
+    demo_dir: Path, tmp_path: Path
+) -> None:
+    fake = RejectingJudge([4, 2, 5, 5])
+    with pytest.raises(JudgeStoppedError, match="HTTP 400") as stopped:
+        _judged_report(demo_dir, tmp_path, fake)
+    assert fake.calls == 3  # the 4th trace is never sent
+    assert len(list((tmp_path / "judge-cache").glob("*.json"))) == 2
+    data = json.loads(stopped.value.json_path.read_text("utf-8"))
+    assert stopped.value.md_path.is_file()
+    assert (data["judge"]["judged"], data["judge"]["eligible"]) == (2, 4)
+    assert data["judge"]["partial"] is True
+    assert data["groups"][0]["judge_mean"] == "3.00"
+    (warning,) = data["warnings"]
+    assert "Judge stopped" in warning
+    assert "HTTP 400" in warning
+    assert "2 of 4" in warning
+    # the next run reuses the cached scores and only asks for the traces still missing
+    again = ScriptedJudge([5, 5])
+    assert _judged_report(demo_dir, tmp_path, again)["judge"]["judged"] == 4
+    assert again.calls == 2
+
+
+def test_cli_stops_cleanly_on_a_rejected_request(
+    cli_report: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake = RejectingJudge([4, 2, 5, 5])
+    monkeypatch.setattr(report, "default_judge_provider", lambda: fake)
+    result = CliRunner().invoke(app, ["--traces", str(cli_report), "--judge"])
+    assert result.exit_code == EXIT_JUDGE_STOPPED == 4
+    assert result.output.splitlines()[0] == f"Judge stopped: {BAD_REQUEST}"
+    assert "Traceback" not in result.output
+    assert "Warning: Judge stopped" in result.output
+    assert fake.calls == 3
+    (json_path,) = (tmp_path / "evals" / "reports").glob("*.json")
+    assert json.loads(json_path.read_text("utf-8"))["judge"]["judged"] == 2
 
 
 def test_without_a_judge_scores_are_null_with_a_warning(demo_dir: Path, tmp_path: Path) -> None:
