@@ -11,18 +11,20 @@ Brazilian company. **Tools compute, the model explains.**
 
 ## Results
 
-Results pending the first eval run.
-
 Same questions, same model, two modes: raw data in the context (baseline) and deterministic MCP tools.
 
 | Model | Mode | Accuracy | Invented figures | Cost per question |
 |---|---|---|---|---|
-| Local (Ollama) | Without tools | | | |
-| Local (Ollama) | With tools | | | |
-| Gemini Flash-Lite (free tier) | Without tools | | | |
-| Gemini Flash-Lite (free tier) | With tools | | | |
+| Local (Ollama qwen3:4b-instruct) | Without tools | 14.44% | 69.44% | $0 (est. $0.000764 if paid) |
+| Local (Ollama qwen3:4b-instruct) | With tools | 78.33% | 4.92% | $0 (est. $0.001119 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | Without tools | 31.11% | 59.93% | $0 (est. $0.008742 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | With tools | 95.00% | 5.62% | $0 (est. $0.001070 if paid) |
 
-Empty cells mean no run has been recorded yet. Nothing here is estimated.
+Setup: 42 synthetic questions x 3 repeats per mode, with deterministic numeric checks. Runs on 18-19 Dec 2026: [Ollama](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50358814151), [Gemini](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50525439482). Real cost was $0; the "if paid" figures are estimates in USD and were not charged.
+
+Tools raise accuracy by about 64 points on both models and cut invented figures from 60-69% to about 5-6%.
+
+Limits: synthetic data, our own question set, and the LLM judge and human calibration have not run yet.
 
 ## Why it exists
 
