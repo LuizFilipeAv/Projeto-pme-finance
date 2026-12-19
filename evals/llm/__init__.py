@@ -101,14 +101,23 @@ class _LimitedProvider:
         self._jitter = jitter or (lambda: random.uniform(0.0, 2.0))  # noqa: S311  # not security
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         tokens = estimate_tokens(messages, tools)
         attempt = 0
         while True:
             await self.limiter.acquire(tokens)
             try:
-                return await self.provider.chat(messages, tools, max_tokens=max_tokens)
+                if response_schema is None:
+                    return await self.provider.chat(messages, tools, max_tokens=max_tokens)
+                return await self.provider.chat(
+                    messages, tools, max_tokens=max_tokens, response_schema=response_schema
+                )
             except RateLimitedError as exc:
                 if attempt >= self.retries:
                     raise

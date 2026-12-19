@@ -6,6 +6,7 @@ import re
 from collections.abc import AsyncIterator
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 import pytest
 from mcp.client import Client
@@ -35,7 +36,12 @@ class FakeProvider:
         self.requests: list[list[Message]] = []
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         self.requests.append(messages)
         return self.script[len(self.requests) - 1]
@@ -97,7 +103,12 @@ class TimingOutProvider:
     model = "qwen3:4b-instruct"
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         raise ProviderError("Ollama request timed out after 600s (timeout_s=600)")
 

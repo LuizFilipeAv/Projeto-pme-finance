@@ -360,7 +360,12 @@ class GeminiProvider:
         self._client = client
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
@@ -370,6 +375,10 @@ class GeminiProvider:
             )
 
         payload = _request_payload(messages, tools, max_tokens)
+        if response_schema is not None:
+            # Structured output: the reply is JSON that follows this (flattened) schema.
+            payload["generationConfig"]["responseMimeType"] = "application/json"
+            payload["generationConfig"]["responseSchema"] = to_gemini_schema(response_schema)
         url = f"{self.base_url}/models/{self.model}:generateContent"
         headers = {"x-goog-api-key": api_key}
         started = time.perf_counter()

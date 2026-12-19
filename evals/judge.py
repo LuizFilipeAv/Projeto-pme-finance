@@ -21,7 +21,7 @@ from evals.llm.base import DailyLimitReachedError, Message, Provider, ProviderUn
 
 JUDGE_PROVIDER = "gemini"
 # Bump when JUDGE_SYSTEM or judge_prompt change: it invalidates every cached score.
-JUDGE_PROMPT_VERSION = "1"
+JUDGE_PROMPT_VERSION = "1"  # the retry/structured output do not change what is scored
 JUDGE_CACHE_DIR = Path(__file__).parent / ".cache" / "judge"
 MAX_TOKENS = 4_000
 
@@ -123,21 +123,46 @@ async def judge(
         Message(role="system", content=JUDGE_SYSTEM),
         Message(role="user", content=judge_prompt(item, trace)),
     ]
-    try:
-        response = await provider.chat(messages, [], max_tokens=MAX_TOKENS)
-    except ProviderUnavailableError as exc:
-        typer.echo(f"Warning: judge skipped: {exc}")
-        return None
-    try:
-        verdict = _parse_verdict(response.text)
-    except (ValueError, ValidationError) as exc:
-        typer.echo(f"Warning: judge reply could not be parsed: {exc}")
-        return None
-    return JudgeResult(
-        verdict=verdict,
-        input_tokens=response.usage.input_tokens,
-        output_tokens=response.usage.output_tokens,
-        cost_usd="0",
+    input_tokens = output_tokens = 0
+    for attempt in range(2):
+        try:
+            response = await provider.chat(
+                messages,
+                [],
+                max_tokens=MAX_TOKENS,
+                response_schema=JudgeVerdict.model_json_schema(),
+            )
+        except ProviderUnavailableError as exc:
+            typer.echo(f"Warning: judge skipped: {exc}")
+            return None
+        input_tokens += response.usage.input_tokens
+        output_tokens += response.usage.output_tokens
+        try:
+            verdict = _parse_verdict(response.text)
+        except (ValueError, ValidationError) as exc:
+            if attempt == 0:
+                messages = [
+                    *messages,
+                    Message(role="assistant", content=response.text),
+                    Message(role="user", content=_retry_message(exc)),
+                ]
+                continue
+            typer.echo(f"Warning: judge reply could not be parsed: {exc}")
+            return None
+        return JudgeResult(
+            verdict=verdict,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cost_usd="0",
+        )
+    return None  # unreachable: the second attempt always returns above
+
+
+def _retry_message(error: Exception) -> str:
+    return (
+        f"Your reply was rejected: {str(error)[:500]}\n"
+        "Reply again with a single valid JSON object with exactly these keys and no others: "
+        "score (integer 1-5), rationale (string), unsupported_claims (list of strings)."
     )
 
 

@@ -310,7 +310,12 @@ class ScriptedJudge:
         self.calls = 0
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         if self.limit is not None and self.calls >= self.limit:
             raise DailyLimitReachedError()
@@ -397,7 +402,9 @@ def test_without_a_judge_scores_are_null_with_a_warning(demo_dir: Path, tmp_path
 
 
 def test_invalid_judge_reply_makes_only_that_score_null(demo_dir: Path, tmp_path: Path) -> None:
-    data = _judged_report(demo_dir, tmp_path, ScriptedJudge([4, "not json", 2, 5]))
+    data = _judged_report(
+        demo_dir, tmp_path, ScriptedJudge([4, "not json", "still not json", 2, 5])
+    )
     assert data["groups"][0]["judge_mean"] == "3.67"  # (4+2+5)/3
     assert (data["judge"]["judged"], data["judge"]["eligible"]) == (3, 4)
     assert "1 judge replies" in data["warnings"][0]

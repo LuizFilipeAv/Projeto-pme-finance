@@ -605,3 +605,51 @@ def test_estimate_tokens_uses_two_characters_per_token() -> None:
     tools = [ToolSpec(name="t", description="d" * 20, parameters={})]
     # 100+2 (empty call list "[]") + 50+4 ("[{}]") + 30+2 + 20+2 (schema "{}") = 210 characters
     assert estimate_tokens(messages, tools) == 210 // 2 + 1
+
+
+@pytest.mark.anyio
+async def test_gemini_request_carries_the_response_schema_only_when_given(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    bodies: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        bodies.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [{"content": {"parts": [{"text": "{}"}]}, "finishReason": "STOP"}],
+                "usageMetadata": {"promptTokenCount": 1, "candidatesTokenCount": 1},
+            },
+        )
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    schema = {
+        "type": "object",
+        "title": "Verdict",
+        "additionalProperties": False,
+        "properties": {
+            "score": {"type": "integer", "minimum": 1, "title": "Score"},
+            "claims": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["score", "claims"],
+    }
+    messages = [Message(role="user", content="q?")]
+    await provider.chat(messages, [], max_tokens=10)
+    await provider.chat(messages, [], max_tokens=10, response_schema=schema)
+    await client.aclose()
+
+    assert "responseSchema" not in bodies[0]["generationConfig"]
+    assert "responseMimeType" not in bodies[0]["generationConfig"]
+    config = bodies[1]["generationConfig"]
+    assert config["responseMimeType"] == "application/json"
+    assert config["responseSchema"] == {
+        "type": "object",
+        "properties": {
+            "score": {"type": "integer"},
+            "claims": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["score", "claims"],
+    }

@@ -1,6 +1,7 @@
 """Judge request/response handling with a scripted fake provider."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -30,11 +31,18 @@ class FakeProvider:
         self.text = text
         self.unavailable = unavailable
         self.requests: list[tuple[list[Message], list[ToolSpec], int]] = []
+        self.schemas: list[dict[str, Any] | None] = []
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         self.requests.append((messages, tools, max_tokens))
+        self.schemas.append(response_schema)
         if self.unavailable:
             raise ProviderUnavailableError("no key")
         return ChatResponse(
@@ -144,12 +152,19 @@ class ScriptedJudge:
         self.replies = replies
         self.limit = limit
         self.calls = 0
+        self.requests: list[list[Message]] = []
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         if self.limit is not None and self.calls >= self.limit:
             raise DailyLimitReachedError()
+        self.requests.append(messages)
         reply = self.replies[self.calls]
         self.calls += 1
         return ChatResponse(
@@ -199,10 +214,11 @@ async def test_judge_all_daily_limit_keeps_partial_scores(tmp_path: Path) -> Non
 @pytest.mark.anyio
 async def test_judge_all_invalid_reply_is_null_and_not_cached(tmp_path: Path) -> None:
     pairs = _pairs(2)
-    bad = ScriptedJudge(["nonsense", _reply(4)])
+    bad = ScriptedJudge(["nonsense", "still nonsense", _reply(4)])
     batch = await judge_all(bad, pairs, tmp_path)
     assert [r is not None for r in batch.results] == [False, True]
     assert (batch.eligible, batch.judged) == (2, 1)
+    assert bad.calls == 3  # the first trace was asked twice (one retry), the second once
     retry = ScriptedJudge([_reply(3)])
     again = await judge_all(retry, pairs, tmp_path)
     assert retry.calls == 1  # only the failed one is asked again
@@ -227,3 +243,34 @@ def test_cache_key_changes_with_judge_model_and_answer() -> None:
     assert base != judge_cache_key(item, _trace(), "judge-b")
     other = _trace().model_copy(update={"final_text": "Outra resposta."})
     assert base != judge_cache_key(item, other, "judge-a")
+
+
+@pytest.mark.anyio
+async def test_judge_asks_for_structured_output_with_the_verdict_schema() -> None:
+    fake = FakeProvider(VERDICT)
+    await judge(fake, load_golden()[0], _trace())
+    assert fake.schemas == [JudgeVerdict.model_json_schema()]
+
+
+@pytest.mark.anyio
+async def test_judge_extra_key_is_retried_with_the_error_and_then_succeeds() -> None:
+    extra = '{"score": 4, "rufus": 1, "rufus_rationale": "x", "unsupported_claims": []}'
+    fake = ScriptedJudge([extra, _reply(4)])
+    result = await judge(fake, load_golden()[0], _trace())
+    assert result is not None
+    assert (result.verdict.score, fake.calls) == (4, 2)
+    assert (result.input_tokens, result.output_tokens) == (20, 4)  # both calls are counted
+    retry_messages = fake.requests[1]
+    assert [m.role for m in retry_messages[-2:]] == ["assistant", "user"]
+    assert retry_messages[-2].content == extra
+    assert "Extra inputs are not permitted" in retry_messages[-1].content
+    assert "exactly these keys" in retry_messages[-1].content
+
+
+@pytest.mark.anyio
+async def test_judge_invalid_json_twice_is_a_failure_and_is_not_cached(tmp_path: Path) -> None:
+    fake = ScriptedJudge(['{"score": 4, "rationale": "r" "unsupported_claims": []}', "{oops}"])
+    batch = await judge_all(fake, _pairs(1), tmp_path)
+    assert fake.calls == 2  # one retry, then give up
+    assert (batch.results, batch.judged, batch.eligible) == ([None], 0, 1)
+    assert list(tmp_path.glob("*.json")) == []
