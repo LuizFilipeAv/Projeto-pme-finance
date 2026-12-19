@@ -19,7 +19,7 @@ from evals.llm.base import (
     ChatResponse,
     DailyLimitReachedError,
     Message,
-    ProviderError,
+    RequestRejectedError,
     ToolSpec,
     Usage,
 )
@@ -422,7 +422,7 @@ class RejectingJudge(ScriptedJudge):
     ) -> ChatResponse:
         if self.calls == 2:
             self.calls += 1
-            raise ProviderError(BAD_REQUEST)
+            raise RequestRejectedError(BAD_REQUEST)
         return await super().chat(messages, tools, max_tokens=max_tokens)
 
 

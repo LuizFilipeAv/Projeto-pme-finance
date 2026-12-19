@@ -18,9 +18,11 @@ from evals.llm.base import (
     ProviderError,
     ProviderUnavailableError,
     RateLimitedError,
+    RequestRejectedError,
     ServerError,
     ToolCall,
     ToolSpec,
+    TransientProviderError,
     Usage,
 )
 
@@ -306,7 +308,7 @@ def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
     if response.status_code >= 500:
         raise ServerError(response.status_code)
     if response.status_code >= 400:
-        raise ProviderError(_error_text(response))
+        raise RequestRejectedError(_error_text(response))
     try:
         parsed = _ResponsePayload.model_validate(response.json())
     except (ValueError, ValidationError) as exc:
@@ -389,5 +391,8 @@ class GeminiProvider:
                 async with httpx.AsyncClient(timeout=self.timeout_s) as client:
                     response = await client.post(url, json=payload, headers=headers)
         except httpx.HTTPError as exc:
-            raise ProviderError(f"Gemini request failed: {exc}") from exc
+            detail = re.sub(r"(?i)key=[^\s&\"']+", "[redacted]", str(exc))
+            raise TransientProviderError(
+                f"Gemini request failed: {type(exc).__name__}{': ' + detail if detail else ''}"
+            ) from exc
         return _chat_response(response, time.perf_counter() - started)

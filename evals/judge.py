@@ -23,6 +23,7 @@ from evals.llm.base import (
     Provider,
     ProviderError,
     ProviderUnavailableError,
+    RequestRejectedError,
 )
 
 JUDGE_PROVIDER = "gemini"
@@ -197,6 +198,10 @@ class JudgeBatch(BaseModel):
     stop_reason: str | None = None  # one line: the provider error that ended the run
 
 
+def _one_line(error: Exception) -> str:
+    return " ".join(str(error).split())[:200]
+
+
 async def judge_all(
     provider: Provider,
     pairs: list[tuple[GoldenItem, Trace]],
@@ -206,9 +211,10 @@ async def judge_all(
 
     Traces with a provider error are not judged. A reply that cannot be parsed gives None for
     that trace (and is not cached, so a later run retries it). When the daily limit is reached
-    the scores obtained so far are kept and the rest stay None. Any other provider error (for
-    example HTTP 400, an invalid request that would fail again) stops the run the same way and
-    is returned as ``stop_reason`` so the caller can report it.
+    the scores obtained so far are kept and the rest stay None. A rejected request (HTTP 4xx
+    except 429, which would fail again) stops the run the same way and is returned as
+    ``stop_reason``. Temporary errors (5xx after the retries, network, timeout) only leave that
+    trace unscored, with a warning.
     """
     results: list[JudgeResult | None] = []
     eligible = judged = 0
@@ -232,8 +238,14 @@ async def judge_all(
                 limited = True
                 results.append(None)
                 continue
+            except RequestRejectedError as exc:
+                stop_reason = _one_line(exc)
+                results.append(None)
+                continue
             except ProviderError as exc:
-                stop_reason = " ".join(str(exc).split())[:200]
+                # temporary (5xx after retries, network, timeout) or one bad reply: only this
+                # trace stays unscored and uncached; the run goes on
+                typer.echo(f"Warning: judge call failed for {trace.question_id}: {_one_line(exc)}")
                 results.append(None)
                 continue
             if result is not None:
