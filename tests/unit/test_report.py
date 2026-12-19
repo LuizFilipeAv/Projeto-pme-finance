@@ -199,12 +199,14 @@ def test_report_json_comparisons_and_files(demo_dir: Path, tmp_path: Path) -> No
     local = _write_jsonl(tmp_path / "a.jsonl", _tools_traces() + _all_traces()[4:6])
     cloud = _write_jsonl(tmp_path / "b.jsonl", _all_traces()[6:])
     evals_dir = tmp_path / "evals"
+    (tmp_path / "no-labels.yaml").write_text("[]\n", encoding="utf-8")
     json_path, md_path = write_report(
         [local, cloud],
         data_dir=demo_dir,
         reports_dir=evals_dir / "reports",
         traces_dir=evals_dir / "traces",
         now=NOW,
+        labels_path=tmp_path / "no-labels.yaml",
     )
     assert json_path.name == "2026-12-12-gemini-g-ollama-m.json"
     data = json.loads(json_path.read_text("utf-8"))
