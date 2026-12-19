@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from 'react';
+import { CopyButton } from '../../components/CopyButton';
 import { tokenizeJson, type JsonTokenType } from './highlight';
 import styles from './tools.module.css';
 
@@ -22,18 +23,12 @@ export function JsonBlock({
   collapsible?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [copied, setCopied] = useState(false);
   const source = useMemo(() => JSON.stringify(value, null, 2), [value]);
   const lines = source.split('\n');
   const isLong = collapsible && lines.length > maxLines;
   const shown = isLong && !expanded ? `${lines.slice(0, maxLines).join('\n')}\n…` : source;
   const tokens = useMemo(() => tokenizeJson(shown), [shown]);
   const outputId = useId();
-
-  async function copy() {
-    await navigator.clipboard.writeText(source);
-    setCopied(true);
-  }
 
   return (
     <>
@@ -49,9 +44,7 @@ export function JsonBlock({
             ),
           )}
         </code>
-        <button type="button" onClick={() => void copy()} aria-label={`Copy ${name}`}>
-          {copied ? 'Copied' : 'Copy'}
-        </button>
+        <CopyButton text={source} label={`Copy ${name}`} />
       </pre>
       {isLong ? (
         <button

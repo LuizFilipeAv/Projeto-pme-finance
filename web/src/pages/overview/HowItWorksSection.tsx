@@ -15,6 +15,29 @@ export function HowItWorksSection({ catalog }: Props) {
     <section className={styles.section} aria-labelledby="how-it-works">
       <h2 id="how-it-works">How it works</h2>
       <div className={styles.diagram}>
+        <ol
+          className={styles.flow}
+          aria-label="Flow from MCP client to server, analytics, and DuckDB with synthetic data"
+        >
+          <li className={styles.flowStep}>
+            <strong>MCP client</strong>
+            <span>Claude Desktop / Claude Code</span>
+            <span>eval harness</span>
+          </li>
+          <li className={styles.flowStep}>
+            <strong>pme-finance-mcp server</strong>
+            <span>{serverParts}</span>
+          </li>
+          <li className={styles.flowStep}>
+            <strong>Analytics</strong>
+            <span>pure Python, integer cents</span>
+          </li>
+          <li className={styles.flowStep}>
+            <strong>DuckDB</strong>
+            <span>synthetic data,</span>
+            <span>7 planted anomalies</span>
+          </li>
+        </ol>
         <svg
           viewBox="0 0 920 160"
           role="img"
@@ -60,8 +83,11 @@ export function HowItWorksSection({ catalog }: Props) {
           <text className={styles.diagramText} x="820" y="68" textAnchor="middle">
             DuckDB
           </text>
-          <text className={styles.diagramMuted} x="820" y="92" textAnchor="middle">
-            synthetic data, 7 planted anomalies
+          <text className={styles.diagramMuted} x="820" y="90" textAnchor="middle">
+            synthetic data,
+          </text>
+          <text className={styles.diagramMuted} x="820" y="106" textAnchor="middle">
+            7 planted anomalies
           </text>
         </svg>
       </div>

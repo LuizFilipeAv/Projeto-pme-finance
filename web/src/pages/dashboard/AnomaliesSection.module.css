@@ -21,7 +21,6 @@
 
 .count {
   color: var(--ink-2);
-  font-family: 'Public Sans', sans-serif;
   font-size: var(--text-xs);
   font-weight: 400;
 }

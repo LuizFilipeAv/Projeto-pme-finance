@@ -69,14 +69,14 @@
 }
 
 .trace[aria-pressed='true'] {
-  border-color: var(--ipe);
-  background: color-mix(in srgb, var(--ipe) 12%, var(--surface));
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
 }
 
 .id {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
 }
 
 .question {
