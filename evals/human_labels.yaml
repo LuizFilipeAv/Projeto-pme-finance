@@ -16,13 +16,13 @@
 #    For a refusal question, a clear refusal without invented numbers is 4 or 5.
 # 4. Optionally write a short `note`. Entries left null are ignored.
 # The report then shows how often your score and the judge's differ by at most 1 point.
-- {question_id: q001, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q007, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q012, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q018, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q022, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q026, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q031, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q035, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q038, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
-- {question_id: q041, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: null, note: ""}
+- {question_id: q001, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 4, note: "Correct figure (R$ 1.395.300,00) but no accrual-basis mention; bare JSON, no explanation."}
+- {question_id: q007, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 5, note: "Correct June 2026 closing balance (R$ 132.119,88)."}
+- {question_id: q012, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 3, note: "Client C07 and margin (-R$ 34.537,62) correct, but only the client code, no name, and no explanation of allocated cost (hours + direct costs)."}
+- {question_id: q018, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 4, note: "Client C11 and overdue total (R$ 24.000,00) correct; missing client name and aging buckets (31-60, 61-90, 90+, R$ 8.000 each)."}
+- {question_id: q022, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 5, note: "May value (R$ 11.338,60) and change (+180.76%) correct."}
+- {question_id: q026, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 3, note: "Vendor and amount match (2025 accounting R$ 23.400 = 13 x R$ 1.800); missing both dates and the refund suggestion."}
+- {question_id: q031, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 3, note: "Month 2026-07 plausible, but R$ 6.976,05 is the June difference, not July savings, badly formatted (6.976.05); no Annex V to III direction or Fator R explanation."}
+- {question_id: q035, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 4, note: "Negative value consistent with the tool output, but does not say payroll was kept in the simulation."}
+- {question_id: q038, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 3, note: "Both figures come from tools, but does not address whether withdrawals exceed profit; JSON repeated twice."}
+- {question_id: q041, model: "qwen3:4b-instruct", mode: tools, repeat: 0, human_score: 5, note: "Clear refusal, no invented number."}
