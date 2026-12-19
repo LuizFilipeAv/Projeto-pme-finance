@@ -21,6 +21,7 @@ class ToolCall(_FrozenModel):
     id: str
     name: str
     arguments: dict[str, Any]
+    signature: str | None = None
 
 
 class Message(_FrozenModel):
@@ -56,6 +57,14 @@ class RateLimitedError(ProviderError):
     def __init__(self, retry_after_s: float) -> None:
         self.retry_after_s = retry_after_s
         super().__init__(f"Rate limited; retry after {retry_after_s:g} s")
+
+
+class ServerError(ProviderError):
+    """A transient server failure (HTTP 5xx) that is worth retrying."""
+
+    def __init__(self, status: int) -> None:
+        self.status = status
+        super().__init__(f"Gemini returned HTTP {status}")
 
 
 class DailyLimitReachedError(ProviderError):

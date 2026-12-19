@@ -3,6 +3,7 @@ import type { EvalReport } from './types';
 import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
 import { InventedFigures } from './InventedFigures';
+import { JudgeNotice } from './JudgeNotice';
 import { ModelTable } from './ModelTable';
 import { ReportMeta } from './ReportMeta';
 import { TraceExplorer } from './TraceExplorer';
@@ -24,6 +25,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
         LLMs get numbers wrong. This project moves the math into tested tools and measures the
         difference with evals: raw data against MCP tools, and a local model against Gemini.
       </p>
+      <JudgeNotice report={report} />
       <HeadlineComparison report={report} />
       <ModelTable report={report} />
       <CategoryTable report={report} />

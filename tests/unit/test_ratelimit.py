@@ -87,3 +87,45 @@ async def test_invalid_state_is_reported(tmp_path: Path) -> None:
 
     with pytest.raises(ProviderError, match="Invalid rate-limit state"):
         await limiter.acquire()
+
+
+@pytest.mark.anyio
+async def test_tpm_pacing_waits_until_tokens_leave_the_window(tmp_path: Path) -> None:
+    start = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+    clock = FakeClock(start)
+    limiter = RateLimiter(
+        None, None, tmp_path / "tpm.json", clock=clock, sleep=clock.sleep, tpm=100
+    )
+
+    await limiter.acquire(60)
+    clock.current = start + timedelta(seconds=20)
+    await limiter.acquire(30)  # 90 <= 100: no wait
+    assert clock.sleeps == []
+    await limiter.acquire(30)  # 120 > 100: waits for the first call to age out (40 s)
+
+    assert clock.sleeps == [40.0]
+
+
+@pytest.mark.anyio
+async def test_tpm_lets_one_oversized_call_through_alone(tmp_path: Path) -> None:
+    clock = FakeClock(datetime(2026, 12, 1, 12, 0, tzinfo=UTC))
+    limiter = RateLimiter(None, None, tmp_path / "big.json", clock=clock, sleep=clock.sleep, tpm=10)
+
+    await limiter.acquire(500)
+
+    assert clock.sleeps == []
+
+
+@pytest.mark.anyio
+async def test_counter_stored_by_an_earlier_run_is_kept_and_enforced(tmp_path: Path) -> None:
+    clock = FakeClock(datetime(2026, 1, 1, 20, 0, tzinfo=UTC))
+    path = tmp_path / "gemini.json"
+    first = RateLimiter(None, 3, path, clock=clock, sleep=clock.sleep)
+    await first.acquire()
+    await first.acquire()
+
+    second = RateLimiter(None, 3, path, clock=clock, sleep=clock.sleep)
+    await second.acquire()
+    with pytest.raises(DailyLimitReachedError):
+        await second.acquire()
+    assert json.loads(path.read_text(encoding="utf-8"))["count"] == 3

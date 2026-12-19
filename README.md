@@ -3,26 +3,29 @@
 An MCP server that gives any MCP client deterministic tools to analyze the finances of a small
 Brazilian company. **Tools compute, the model explains.**
 
-<!-- TODO(T5.x): add a GIF or short video of an MCP client answering with these tools. Do not link a file that does not exist yet. -->
-*Demo GIF/video: coming soon.*
+![The site: home page, then the Evals screen with the real results](docs/assets/site-tour.gif)
+
+*The static site, from the home page to the Evals screen.*
 
 > The company in this repository (Ipê Studio Digital) is fictitious and all data is synthetic.
 > This is an educational project, not tax advice.
 
 ## Results
 
-Results pending the first eval run.
-
 Same questions, same model, two modes: raw data in the context (baseline) and deterministic MCP tools.
 
 | Model | Mode | Accuracy | Invented figures | Cost per question |
 |---|---|---|---|---|
-| Local (Ollama) | Without tools | | | |
-| Local (Ollama) | With tools | | | |
-| Gemini Flash-Lite (free tier) | Without tools | | | |
-| Gemini Flash-Lite (free tier) | With tools | | | |
+| Local (Ollama qwen3:4b-instruct) | Without tools | 14.44% | 69.44% | $0 (est. $0.000764 if paid) |
+| Local (Ollama qwen3:4b-instruct) | With tools | 78.33% | 4.92% | $0 (est. $0.001119 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | Without tools | 31.11% | 59.93% | $0 (est. $0.008742 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | With tools | 95.00% | 5.62% | $0 (est. $0.001070 if paid) |
 
-Empty cells mean no run has been recorded yet. Nothing here is estimated.
+Setup: 42 synthetic questions x 3 repeats per mode, with deterministic numeric checks. Runs on 18-19 Dec 2026: [Ollama](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50358814151), [Gemini](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50525439482). Real cost was $0; the "if paid" figures are estimates in USD and were not charged.
+
+Tools raise accuracy by about 64 points on both models and cut invented figures from 60-69% to about 5-6%.
+
+Limits: synthetic data, our own question set, and the LLM judge and human calibration have not run yet.
 
 ## Why it exists
 
@@ -32,6 +35,46 @@ deterministic code. The model only chooses which tool to call and explains the r
 See [ADR 0001](docs/adr/0001-tools-compute-model-explains.md).
 
 ## Install
+
+> **Not published yet:** PyPI and GHCR releases are pending.
+> Until then, run from a clone.
+
+```bash
+git clone https://github.com/LuizFilipeAv/Projeto-pme-finance.git
+cd Projeto-pme-finance
+uv sync
+uv run pme-finance-mcp serve --demo
+```
+
+To use it from an MCP client, point the client at `uv run` in the clone:
+
+```bash
+# Claude Code
+claude mcp add pme-finance -- uv run \
+  --directory /path/to/Projeto-pme-finance pme-finance-mcp serve --demo
+```
+
+```json
+{
+  "mcpServers": {
+    "pme-finance": {
+      "command": "uv",
+      "args": [
+        "run", "--directory", "/path/to/Projeto-pme-finance",
+        "pme-finance-mcp", "serve", "--demo"
+      ]
+    }
+  }
+}
+```
+
+The JSON goes in `claude_desktop_config.json` for Claude Desktop. Other clients
+use the same `command` and `args`.
+
+`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP
+client works, for example Claude Desktop, Claude Code or Cursor.
+
+### After the first release
 
 ```bash
 # Claude Code
@@ -44,9 +87,6 @@ claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo
 docker run -i ghcr.io/luizfilipeav/pme-finance-mcp serve --demo
 ```
 
-`--demo` generates the synthetic data (fixed seed) on the first run. Any MCP client works, for
-example Claude Desktop, Claude Code or Cursor.
-
 ## Tools
 
 The server exposes 9 tools, 3 resources and 2 prompts: income statement (DRE), cash flow, margin by
@@ -58,15 +98,23 @@ Full catalog and calculation rules: [docs/tools.md](docs/tools.md).
 
 ```mermaid
 flowchart LR
-    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor, eval harness"]
-    subgraph server["pme-finance-mcp (FastMCP)"]
-        adapters["server/<br/>tools, resources, prompts"]
+    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor"]
+    subgraph server["pme-finance-mcp (MCP Python SDK)"]
+        adapters["server/<br/>9 tools, 3 resources, 2 prompts"]
         analytics["analytics/<br/>pure functions, all the math"]
         db[("DuckDB<br/>synthetic data")]
         adapters --> analytics --> db
     end
     client -- "stdio / HTTP" --> adapters
     adapters -- "structured JSON + provenance" --> client
+
+    subgraph evals["evals/ (free providers only)"]
+        harness["Eval harness<br/>Ollama local, Gemini free tier"]
+        reports["Reports<br/>evals/reports/"]
+        harness --> reports
+    end
+    harness -- "calls the tools as an MCP client" --> adapters
+    reports -- "export-site" --> site["Static site<br/>GitHub Pages"]
 ```
 
 The model sits in the client. It never does the math: it calls a tool and explains the JSON it gets back.
@@ -100,6 +148,14 @@ A static site shows the demo company dashboard, the eval report and the tool cat
 [luizfilipeav.github.io/Projeto-pme-finance](https://luizfilipeav.github.io/Projeto-pme-finance/).
 Its data comes only from JSON exported by `uv run pme-finance-mcp export-site`
 (see [docs/site-data.md](docs/site-data.md)).
+
+## More
+
+- [Live site](https://luizfilipeav.github.io/Projeto-pme-finance/)
+- [Combined eval report](evals/reports/2026-12-19-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.md)
+- [Specification](docs/SPEC.md)
+- [Architecture decisions](docs/adr/)
+- [Product notes](PRODUCT.md) and [design notes](DESIGN.md)
 
 ## Limitations
 

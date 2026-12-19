@@ -72,6 +72,10 @@ export interface EvalReport {
   /** null until the LLM judge has been checked against human labels. */
   judge_agreement_pct: Decimal;
   human_labels: number;
+  /** Judge coverage: traces scored out of the traces that could be scored. */
+  judge?: { judged: number; eligible: number };
+  /** Strings the report wants shown next to the numbers (judge not run, partial judge). */
+  warnings?: string[];
   groups: GroupSummary[];
   comparisons: Comparison[];
 }
