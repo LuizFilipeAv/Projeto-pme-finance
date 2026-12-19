@@ -3,8 +3,9 @@
 An MCP server that gives any MCP client deterministic tools to analyze the finances of a small
 Brazilian company. **Tools compute, the model explains.**
 
-<!-- TODO(T5.x): add a GIF or short video of an MCP client answering with these tools. Do not link a file that does not exist yet. -->
-*Demo GIF/video: coming soon.*
+![The site: home page, then the Evals screen with the real results](docs/assets/site-tour.gif)
+
+*The static site, from the home page to the Evals screen.*
 
 > The company in this repository (Ipê Studio Digital) is fictitious and all data is synthetic.
 > This is an educational project, not tax advice.
@@ -60,15 +61,23 @@ Full catalog and calculation rules: [docs/tools.md](docs/tools.md).
 
 ```mermaid
 flowchart LR
-    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor, eval harness"]
-    subgraph server["pme-finance-mcp (FastMCP)"]
-        adapters["server/<br/>tools, resources, prompts"]
+    client["MCP client<br/>Claude Desktop, Claude Code,<br/>Cursor"]
+    subgraph server["pme-finance-mcp (MCP Python SDK)"]
+        adapters["server/<br/>9 tools, 3 resources, 2 prompts"]
         analytics["analytics/<br/>pure functions, all the math"]
         db[("DuckDB<br/>synthetic data")]
         adapters --> analytics --> db
     end
     client -- "stdio / HTTP" --> adapters
     adapters -- "structured JSON + provenance" --> client
+
+    subgraph evals["evals/ (free providers only)"]
+        harness["Eval harness<br/>Ollama local, Gemini free tier"]
+        reports["Reports<br/>evals/reports/"]
+        harness --> reports
+    end
+    harness -- "calls the tools as an MCP client" --> adapters
+    reports -- "export-site" --> site["Static site<br/>GitHub Pages"]
 ```
 
 The model sits in the client. It never does the math: it calls a tool and explains the JSON it gets back.
@@ -102,6 +111,14 @@ A static site shows the demo company dashboard, the eval report and the tool cat
 [luizfilipeav.github.io/Projeto-pme-finance](https://luizfilipeav.github.io/Projeto-pme-finance/).
 Its data comes only from JSON exported by `uv run pme-finance-mcp export-site`
 (see [docs/site-data.md](docs/site-data.md)).
+
+## More
+
+- [Live site](https://luizfilipeav.github.io/Projeto-pme-finance/)
+- [Combined eval report](evals/reports/2026-12-19-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.md)
+- [Specification](docs/SPEC.md)
+- [Architecture decisions](docs/adr/)
+- [Product notes](PRODUCT.md) and [design notes](DESIGN.md)
 
 ## Limitations
 
