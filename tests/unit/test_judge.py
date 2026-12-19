@@ -12,8 +12,12 @@ from evals.llm.base import (
     ChatResponse,
     DailyLimitReachedError,
     Message,
+    ProviderError,
     ProviderUnavailableError,
+    RequestRejectedError,
+    ServerError,
     ToolSpec,
+    TransientProviderError,
     Usage,
 )
 
@@ -209,6 +213,71 @@ async def test_judge_all_daily_limit_keeps_partial_scores(tmp_path: Path) -> Non
     done = await judge_all(tomorrow, pairs, tmp_path)
     assert tomorrow.calls == 2
     assert [r.verdict.score for r in done.results if r] == [2, 3, 5, 1]
+
+
+@pytest.mark.anyio
+async def test_judge_all_provider_error_stops_the_run_and_keeps_the_scores(
+    tmp_path: Path,
+) -> None:
+    class Rejecting(ScriptedJudge):
+        async def chat(
+            self,
+            messages: list[Message],
+            tools: list[ToolSpec],
+            *,
+            max_tokens: int,
+            response_schema: dict[str, Any] | None = None,
+        ) -> ChatResponse:
+            if self.calls == 2:
+                self.calls += 1
+                raise RequestRejectedError(
+                    "Gemini returned HTTP 400: INVALID_ARGUMENT:\n bad schema"
+                )
+            return await super().chat(messages, tools, max_tokens=max_tokens)
+
+    fake = Rejecting([_reply(4), _reply(2), _reply(5), _reply(5)])
+    batch = await judge_all(fake, _pairs(4), tmp_path)
+    assert fake.calls == 3
+    assert (batch.judged, batch.eligible) == (2, 4)
+    assert batch.stop_reason == "Gemini returned HTTP 400: INVALID_ARGUMENT: bad schema"
+    assert not batch.daily_limit_reached
+    assert [r is not None for r in batch.results] == [True, True, False, False]
+    assert len(list(tmp_path.glob("*.json"))) == 2
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "error",
+    [
+        ServerError(503),
+        TransientProviderError("Gemini request failed: ReadTimeout"),
+        ProviderError("Gemini returned no candidates"),
+    ],
+)
+async def test_judge_all_temporary_error_only_skips_that_trace(
+    tmp_path: Path, error: ProviderError, capsys: pytest.CaptureFixture[str]
+) -> None:
+    class FailsOnce(ScriptedJudge):
+        async def chat(
+            self,
+            messages: list[Message],
+            tools: list[ToolSpec],
+            *,
+            max_tokens: int,
+            response_schema: dict[str, Any] | None = None,
+        ) -> ChatResponse:
+            if self.calls == 0:
+                self.calls += 1
+                raise error
+            return await super().chat(messages, tools, max_tokens=max_tokens)
+
+    fake = FailsOnce([_reply(9), _reply(4), _reply(2), _reply(5), _reply(3)])
+    batch = await judge_all(fake, _pairs(5), tmp_path)
+    assert batch.stop_reason is None
+    assert (batch.judged, batch.eligible) == (4, 5)
+    assert [r is not None for r in batch.results] == [False, True, True, True, True]
+    assert len(list(tmp_path.glob("*.json"))) == 4  # the failed trace is not cached
+    assert "Warning: judge call failed" in capsys.readouterr().out
 
 
 @pytest.mark.anyio

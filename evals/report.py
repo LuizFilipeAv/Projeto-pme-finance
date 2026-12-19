@@ -53,6 +53,19 @@ CLOUD_PROVIDER = "gemini"
 app = typer.Typer(add_completion=False)
 
 
+EXIT_JUDGE_STOPPED = 4  # the judge provider rejected a request; 3 is the daily limit in evals.run
+
+
+class JudgeStoppedError(Exception):
+    """The judge stopped on a provider error; the partial report was written first."""
+
+    def __init__(self, json_path: Path, md_path: Path, reason: str) -> None:
+        self.json_path = json_path
+        self.md_path = md_path
+        self.reason = reason
+        super().__init__(reason)
+
+
 class ReportError(Exception):
     """A problem the user can fix (missing, empty or inconsistent traces)."""
 
@@ -299,10 +312,10 @@ def _apply_judge(
     provider: Provider | None,
     note: str,
     cache_dir: Path,
-) -> tuple[list[ScoredTrace], dict[str, Any], list[str]]:
+) -> tuple[list[ScoredTrace], dict[str, Any], list[str], str | None]:
     eligible = sum(s.trace.error is None for s in scored)
     if provider is None:
-        return scored, _no_judge(eligible), [note]
+        return scored, _no_judge(eligible), [note], None
     by_id = {item.id: item for item in items}
     batch = anyio.run(
         judge_all, provider, [(by_id[s.trace.question_id], s.trace) for s in scored], cache_dir
@@ -318,6 +331,12 @@ def _apply_judge(
             f"Judge daily limit reached: {batch.judged} of {batch.eligible} traces scored; "
             "the report is partial. Run evals.report again tomorrow: cached scores are kept."
         )
+    elif batch.stop_reason is not None:
+        warnings.append(
+            f"Judge stopped: {batch.stop_reason}. {batch.judged} of {batch.eligible} traces "
+            "scored; the report is partial and cached scores are kept. Fix the request, then "
+            "run evals.report again."
+        )
     elif missing:
         warnings.append(
             f"{missing} judge replies were unavailable or invalid; those scores are null."
@@ -329,7 +348,7 @@ def _apply_judge(
         "partial": missing > 0,
         "agreement": None,
     }
-    return judged, info, warnings
+    return judged, info, warnings, batch.stop_reason
 
 
 def write_report(
@@ -353,7 +372,7 @@ def write_report(
     golden = items if items is not None else load_golden()
     traces = load_traces(trace_paths)
     scored = score_all(traces, golden, data_dir)
-    scored, judge_info, warnings = _apply_judge(
+    scored, judge_info, warnings, stop_reason = _apply_judge(
         scored, golden, judge_provider, judge_note, judge_cache_dir
     )
     labels = load_labels(labels_path)
@@ -391,6 +410,8 @@ def write_report(
         newline="\n",
     )
     md_path.write_text(render_markdown(report), encoding="utf-8", newline="\n")
+    if stop_reason is not None:
+        raise JudgeStoppedError(json_path, md_path, stop_reason)
     return json_path, md_path
 
 
@@ -421,6 +442,12 @@ def main(
             judge_provider=provider,
             judge_note=note,
         )
+    except JudgeStoppedError as stopped:
+        typer.echo(f"Judge stopped: {stopped.reason}")
+        typer.echo(f"{stopped.json_path}\n{stopped.md_path}")
+        for warning in json.loads(stopped.json_path.read_text("utf-8"))["warnings"]:
+            typer.echo(f"Warning: {warning}")
+        raise typer.Exit(EXIT_JUDGE_STOPPED) from stopped
     except ReportError as exc:
         typer.echo(f"Error: {exc}")
         raise typer.Exit(1) from exc

@@ -53,13 +53,21 @@ class ProviderUnavailableError(ProviderError):
     """The provider cannot be used in this environment."""
 
 
-class RateLimitedError(ProviderError):
+class TransientProviderError(ProviderError):
+    """A failure that may not repeat: network or timeout, HTTP 5xx or 429 after the retries."""
+
+
+class RequestRejectedError(ProviderError):
+    """The API rejected the request itself (HTTP 4xx except 429); sending it again will fail."""
+
+
+class RateLimitedError(TransientProviderError):
     def __init__(self, retry_after_s: float) -> None:
         self.retry_after_s = retry_after_s
         super().__init__(f"Rate limited; retry after {retry_after_s:g} s")
 
 
-class ServerError(ProviderError):
+class ServerError(TransientProviderError):
     """A transient server failure (HTTP 5xx) that is worth retrying."""
 
     def __init__(self, status: int) -> None:

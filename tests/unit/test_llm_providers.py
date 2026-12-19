@@ -16,8 +16,10 @@ from evals.llm.base import (
     ProviderError,
     ProviderUnavailableError,
     RateLimitedError,
+    RequestRejectedError,
     ToolCall,
     ToolSpec,
+    TransientProviderError,
 )
 from evals.llm.gemini import GeminiProvider, to_gemini_schema
 from evals.llm.ollama import OllamaProvider
@@ -423,6 +425,55 @@ async def test_gemini_request_mapping_key_header_and_response(
         )
     ]
     assert response.latency_s >= 0
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "failure",
+    [
+        httpx.ReadTimeout(""),
+        httpx.ConnectError(
+            "failed to reach https://generativelanguage.googleapis.com/v1beta/models/m"
+            ":generateContent?key=SECRET-VALUE&alt=json"
+        ),
+    ],
+)
+async def test_gemini_transport_failure_is_transient_and_never_shows_the_key(
+    monkeypatch: pytest.MonkeyPatch, failure: httpx.HTTPError
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise failure
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    provider = GeminiProvider(client=client)
+    with pytest.raises(TransientProviderError) as raised:
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
+    message = str(raised.value)
+    assert message.startswith("Gemini request failed: ")
+    assert "key=" not in message
+    assert "SECRET-VALUE" not in message
+    assert "test-key" not in message
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("status", "expected"),
+    [(400, RequestRejectedError), (404, RequestRejectedError), (503, TransientProviderError)],
+)
+async def test_gemini_error_status_maps_to_rejected_or_transient(
+    monkeypatch: pytest.MonkeyPatch, status: int, expected: type[Exception]
+) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    client = httpx.AsyncClient(
+        transport=httpx.MockTransport(lambda _: httpx.Response(status, json={"error": {}}))
+    )
+    provider = GeminiProvider(client=client)
+    with pytest.raises(expected):
+        await provider.chat([Message(role="user", content="q?")], [], max_tokens=10)
+    await client.aclose()
 
 
 @pytest.mark.anyio

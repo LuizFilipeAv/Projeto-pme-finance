@@ -17,7 +17,14 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from evals.golden import GoldenItem
 from evals.harness import Trace
 from evals.llm import get_provider
-from evals.llm.base import DailyLimitReachedError, Message, Provider, ProviderUnavailableError
+from evals.llm.base import (
+    DailyLimitReachedError,
+    Message,
+    Provider,
+    ProviderError,
+    ProviderUnavailableError,
+    RequestRejectedError,
+)
 
 JUDGE_PROVIDER = "gemini"
 # Bump when JUDGE_SYSTEM or judge_prompt change: it invalidates every cached score.
@@ -188,6 +195,11 @@ class JudgeBatch(BaseModel):
     eligible: int
     judged: int
     daily_limit_reached: bool = False
+    stop_reason: str | None = None  # one line: the provider error that ended the run
+
+
+def _one_line(error: Exception) -> str:
+    return " ".join(str(error).split())[:200]
 
 
 async def judge_all(
@@ -199,17 +211,21 @@ async def judge_all(
 
     Traces with a provider error are not judged. A reply that cannot be parsed gives None for
     that trace (and is not cached, so a later run retries it). When the daily limit is reached
-    the scores obtained so far are kept and the rest stay None.
+    the scores obtained so far are kept and the rest stay None. A rejected request (HTTP 4xx
+    except 429, which would fail again) stops the run the same way and is returned as
+    ``stop_reason``. Temporary errors (5xx after the retries, network, timeout) only leave that
+    trace unscored, with a warning.
     """
     results: list[JudgeResult | None] = []
     eligible = judged = 0
     limited = False
+    stop_reason: str | None = None
     for item, trace in pairs:
         if trace.error is not None:
             results.append(None)
             continue
         eligible += 1
-        if limited:
+        if limited or stop_reason is not None:
             results.append(None)
             continue
         path = cache_dir / f"{judge_cache_key(item, trace, provider.model)}.json"
@@ -222,11 +238,25 @@ async def judge_all(
                 limited = True
                 results.append(None)
                 continue
+            except RequestRejectedError as exc:
+                stop_reason = _one_line(exc)
+                results.append(None)
+                continue
+            except ProviderError as exc:
+                # temporary (5xx after retries, network, timeout) or one bad reply: only this
+                # trace stays unscored and uncached; the run goes on
+                typer.echo(f"Warning: judge call failed for {trace.question_id}: {_one_line(exc)}")
+                results.append(None)
+                continue
             if result is not None:
                 cache_dir.mkdir(parents=True, exist_ok=True)
                 path.write_text(result.model_dump_json(indent=2), encoding="utf-8", newline="\n")
         judged += result is not None
         results.append(result)
     return JudgeBatch(
-        results=results, eligible=eligible, judged=judged, daily_limit_reached=limited
+        results=results,
+        eligible=eligible,
+        judged=judged,
+        daily_limit_reached=limited,
+        stop_reason=stop_reason,
     )
