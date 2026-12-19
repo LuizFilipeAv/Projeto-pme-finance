@@ -16,10 +16,10 @@ type BucketKey = 'not_due' | 'd1_30' | 'd31_60' | 'd61_90' | 'd90_plus';
 
 const BUCKETS: Array<{ key: BucketKey; label: string; color: string }> = [
   { key: 'not_due', label: 'Not due', color: 'var(--ink-2)' },
-  { key: 'd1_30', label: '1–30 days', color: 'var(--info)' },
-  { key: 'd31_60', label: '31–60 days', color: 'var(--ipe)' },
-  { key: 'd61_90', label: '61–90 days', color: 'var(--ipe-ink)' },
-  { key: 'd90_plus', label: '90+ days', color: 'var(--negative)' },
+  { key: 'd1_30', label: '1–30 days', color: 'var(--sky-strong)' },
+  { key: 'd31_60', label: '31–60 days', color: 'var(--brand)' },
+  { key: 'd61_90', label: '61–90 days', color: 'var(--brand-ink)' },
+  { key: 'd90_plus', label: '90+ days', color: 'var(--flame)' },
 ];
 
 const columns: Column<AgingClient>[] = [

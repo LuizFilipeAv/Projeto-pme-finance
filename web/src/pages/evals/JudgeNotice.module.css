@@ -1,7 +1,7 @@
 .notice {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--rule);
-  border-left: 4px solid var(--ipe);
+  border-left: 4px solid var(--flame);
   border-radius: var(--radius);
   background: var(--surface);
   font-size: var(--text-xs);

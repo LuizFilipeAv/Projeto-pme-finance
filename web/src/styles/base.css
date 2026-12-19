@@ -1,5 +1,4 @@
-@import '@fontsource-variable/fraunces';
-@import '@fontsource/public-sans';
+@import '@fontsource-variable/nunito';
 @import '@fontsource/jetbrains-mono/400.css';
 
 * {
@@ -13,9 +12,9 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
-  font-family: 'Public Sans', sans-serif;
+  font-family: var(--font-body);
   font-size: var(--text-sm);
   line-height: 1.6;
 }
@@ -55,14 +54,12 @@ p {
 h1,
 h2,
 h3 {
-  font-family: 'Fraunces Variable', Georgia, serif;
-  font-variation-settings: 'opsz' 72;
-  font-weight: 600;
+  font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.15;
 }
 a {
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
@@ -73,7 +70,7 @@ a:hover {
   color: var(--ink);
 }
 ::selection {
-  background: color-mix(in srgb, var(--ipe) 35%, transparent);
+  background: color-mix(in srgb, var(--sky) 40%, transparent);
   color: var(--ink);
 }
 :focus-visible {
@@ -86,7 +83,7 @@ a:hover {
 }
 ::-webkit-scrollbar-thumb {
   background: var(--ink-2);
-  border: 3px solid var(--paper);
+  border: 3px solid var(--bg);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-track {
@@ -132,8 +129,9 @@ th {
   text-align: left;
 }
 thead th {
+  background: var(--sky-tint);
   color: var(--ink-2);
-  font-weight: 600;
+  font-weight: 700;
 }
 th,
 td {
@@ -144,7 +142,7 @@ tr {
   transition: background-color var(--dur-fast) var(--ease-standard);
 }
 tr:hover {
-  background: var(--surface);
+  background: color-mix(in srgb, var(--sky) 16%, transparent);
 }
 .numeric {
   text-align: right;
@@ -167,7 +165,7 @@ tr:hover {
 .sort-mark {
   display: inline-block;
   min-width: 1ch;
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
 }
 pre {
   position: relative;
@@ -179,20 +177,25 @@ pre {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
 }
-pre button {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
+
+/* On narrow screens the Copy button sits above the code, not over it. */
+@media (max-width: 600px) {
+  pre {
+    padding-top: calc(var(--space-4) + 2rem);
+  }
 }
 .pill {
   border-radius: 999px;
   padding: 2px var(--space-2);
+  font-weight: 700;
 }
 .pill--high {
-  color: var(--negative);
+  background: color-mix(in srgb, var(--flame) 14%, var(--surface));
+  color: var(--flame-ink);
 }
 .pill--medium {
-  color: var(--ipe-ink);
+  background: var(--sky-tint);
+  color: var(--brand-ink);
 }
 .pill--low {
   color: var(--ink-2);
@@ -212,14 +215,32 @@ pre button {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  border-bottom: 1px solid var(--rule);
+  background: var(--brand-solid);
+  color: var(--on-brand);
   transition: box-shadow var(--dur-base) var(--ease-standard);
 }
 .top-bar--scrolled {
   box-shadow:
     0 1px 0 var(--rule),
-    0 8px 24px -16px rgb(0 0 0 / 0.25);
+    0 8px 24px -16px var(--shadow-color);
+}
+/* Full-bleed blue bands: the shadow spread paints past the content column and the clip-path
+   keeps it from reaching above or below the element, so no extra wrapper element is needed. */
+.top-bar,
+.site-footer,
+.page-heading {
+  background: var(--brand-solid);
+  color: var(--on-brand);
+}
+.site-footer,
+.page-heading {
+  box-shadow: 0 0 0 100vmax var(--brand-solid);
+  clip-path: inset(0 -100vmax);
+}
+.top-bar :focus-visible,
+.site-footer :focus-visible,
+.page-heading :focus-visible {
+  outline-color: var(--on-brand);
 }
 .top-bar__inner,
 .page-shell,
@@ -235,10 +256,9 @@ pre button {
   gap: var(--space-4);
 }
 .wordmark {
-  color: var(--ink);
-  font-family: 'Fraunces Variable', Georgia, serif;
+  color: var(--on-brand);
   font-size: var(--text-md);
-  font-weight: 600;
+  font-weight: 800;
   text-decoration: none;
 }
 .site-nav {
@@ -247,26 +267,28 @@ pre button {
   gap: var(--space-6);
 }
 .site-nav a {
-  color: var(--ink-2);
+  color: var(--on-brand);
+  font-weight: 600;
   text-decoration: none;
-  transition: color var(--dur-fast) var(--ease-standard);
+  border-radius: var(--radius);
+  padding: 2px var(--space-2);
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
-.site-nav a:hover,
-.site-nav a.active {
-  color: var(--ink);
+.site-nav a:hover {
+  background: color-mix(in srgb, var(--on-brand) 18%, transparent);
 }
 .site-nav a.active {
-  border-bottom: 2px solid var(--ipe);
-  padding-bottom: 2px;
+  font-weight: 800;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.4em;
 }
 .site-nav .github-link {
   display: grid;
   place-items: center;
-  color: var(--ink);
 }
 .menu-button {
   display: none;
-  color: var(--ink);
+  color: var(--on-brand);
   background: none;
   border: 0;
   padding: var(--space-2);
@@ -276,7 +298,10 @@ pre button {
   padding-block: var(--space-16);
 }
 .page-heading {
-  margin-bottom: var(--space-6);
+  /* Cancels the top padding of .page-shell so the band meets the top bar. */
+  margin-top: calc(var(--space-16) * -1);
+  margin-bottom: var(--space-12);
+  padding-block: var(--space-12);
 }
 .page-heading h1 {
   font-size: clamp(var(--text-2xl), 6vw, var(--text-3xl));
@@ -286,10 +311,13 @@ pre button {
   color: var(--ink-2);
 }
 .site-footer {
-  border-top: 1px solid var(--rule);
   padding-block: var(--space-6);
-  color: var(--ink-2);
   font-size: var(--text-xs);
+}
+main h2 {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--sky-tint);
 }
 @media (min-width: 768px) {
   .top-bar__inner,
@@ -310,8 +338,7 @@ pre button {
     left: 0;
     right: 0;
     padding: var(--space-4);
-    background: var(--paper);
-    border-bottom: 1px solid var(--rule);
+    background: var(--brand-solid);
     align-items: stretch;
     flex-direction: column;
     gap: var(--space-3);

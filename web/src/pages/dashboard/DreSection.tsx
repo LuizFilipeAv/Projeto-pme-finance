@@ -88,7 +88,7 @@ export function DreSection({ year }: { year: string }) {
                   />
                 }
               />
-              <Bar {...series} dataKey="gross" name="Gross revenue" fill="var(--ipe)" />
+              <Bar {...series} dataKey="gross" name="Gross revenue" fill="var(--brand)" />
               <Bar {...series} dataKey="result" name="Operating result">
                 {chartData.map((row) => (
                   <Cell

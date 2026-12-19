@@ -1,26 +1,32 @@
 .header {
+  /* Full-bleed blue band; see .page-heading in base.css. */
+  margin-top: calc(var(--space-16) * -1);
+  padding-block: var(--space-12);
+  background: var(--brand-solid);
+  color: var(--on-brand);
+  box-shadow: 0 0 0 100vmax var(--brand-solid);
+  clip-path: inset(0 -100vmax);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-12);
 }
 
 .identity h1 {
   font-size: clamp(var(--text-2xl), 6vw, var(--text-3xl));
 }
 
-.identity p {
+.header .identity p {
   margin-top: var(--space-2);
-  color: var(--ink-2);
+  color: var(--on-brand);
   font-size: var(--text-xs);
   max-width: 70ch;
 }
 
 .switch {
   display: inline-flex;
-  border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--surface);
   padding: 2px;
@@ -40,10 +46,11 @@
 }
 
 .switch button:hover {
+  background: var(--sky-tint);
   color: var(--ink);
 }
 
 .switch button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--brand-solid);
+  color: var(--on-brand);
 }

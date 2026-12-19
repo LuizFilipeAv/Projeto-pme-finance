@@ -64,7 +64,8 @@ describe('OverviewPage', () => {
     expect(screen.getAllByText('Change with tools: −20,19 pp').length).toBe(1);
     // gemini_vs_local is not a headline: only the two tools_vs_baseline models appear.
     expect(screen.getAllByRole('article').length).toBe(2);
-    expect(screen.getByText('9 tools, 3 resources, 2 prompts')).toBeTruthy();
+    // The SVG and the narrow-screen list both render it; CSS shows only one.
+    expect(screen.getAllByText('9 tools, 3 resources, 2 prompts')).toHaveLength(2);
     expect(
       screen.getByRole('heading', {
         name: /LLMs get the math wrong\. So the math moved into tools\./i,
@@ -112,6 +113,6 @@ describe('OverviewPage', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('tools, resources and prompts')).toBeTruthy();
+    expect(await screen.findAllByText('tools, resources and prompts')).toHaveLength(2);
   });
 });

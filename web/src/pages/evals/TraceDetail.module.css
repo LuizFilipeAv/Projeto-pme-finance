@@ -55,7 +55,6 @@
 
 .detail h4 {
   margin: 0;
-  font-family: 'Fraunces Variable', Georgia, serif;
   font-size: var(--text-md);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -76,7 +75,7 @@
 .callName {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
 }
 
 .answer {
