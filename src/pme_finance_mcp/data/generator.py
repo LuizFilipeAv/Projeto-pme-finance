@@ -687,7 +687,7 @@ def generate(seed: int = 42, months: int = 24, start_month: str = "2025-01") -> 
     period_start = first_day(start_month)
     period_end = last_day(end_month)
     first_raise_year = _first_raise_year(start_month)
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 - seeded generator for reproducible synthetic data, not security
 
     contracts = _build_contracts(rng, period_start)
     contract_rows = tuple(

@@ -53,7 +53,7 @@ def monthly_category_totals(conn: duckdb.DuckDBPyConnection) -> dict[str, dict[s
         FROM expenses
         WHERE category NOT IN ({", ".join("?" for _ in NON_OPERATING_CATEGORIES)})
         GROUP BY 1, 2
-        """,
+        """,  # noqa: S608 - only '?' placeholders built from a module constant; values are bound
         list(NON_OPERATING_CATEGORIES),
     ).fetchall()
     result: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -70,7 +70,7 @@ def _category_totals_for_month(conn: duckdb.DuckDBPyConnection, month: str) -> d
         WHERE strftime(date, '%Y-%m') = ?
           AND category NOT IN ({", ".join("?" for _ in NON_OPERATING_CATEGORIES)})
         GROUP BY 1
-        """,
+        """,  # noqa: S608 - only '?' placeholders built from a module constant; values are bound
         [month, *NON_OPERATING_CATEGORIES],
     ).fetchall()
     return {str(category): int(total) for category, total in rows}

@@ -1,16 +1,10 @@
-import { useState } from 'react';
+import { CopyButton } from './CopyButton';
+
 export function CodeBlock({ children }: { children: string }) {
-  const [copied, setCopied] = useState(false);
-  async function copy() {
-    await navigator.clipboard.writeText(children);
-    setCopied(true);
-  }
   return (
     <pre>
       <code>{children}</code>
-      <button type="button" onClick={() => void copy()}>
-        {copied ? 'Copied' : 'Copy'}
-      </button>
+      <CopyButton text={children} />
     </pre>
   );
 }

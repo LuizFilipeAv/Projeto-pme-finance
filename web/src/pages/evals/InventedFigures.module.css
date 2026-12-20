@@ -22,7 +22,7 @@
 .heading a {
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
-  color: var(--ipe-ink);
+  color: var(--brand-ink);
 }
 
 .heading span {

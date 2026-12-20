@@ -13,12 +13,16 @@ from pydantic import BaseModel, Field, ValidationError
 
 from evals.llm.base import (
     ChatResponse,
+    DailyLimitReachedError,
     Message,
     ProviderError,
     ProviderUnavailableError,
     RateLimitedError,
+    RequestRejectedError,
+    ServerError,
     ToolCall,
     ToolSpec,
+    TransientProviderError,
     Usage,
 )
 
@@ -41,6 +45,27 @@ def _resolve_reference(
     return result
 
 
+_SCALAR_TYPES = ("number", "integer", "boolean", "string")
+
+
+def _merge_union(options: list[dict[str, Any]]) -> dict[str, Any]:
+    """Collapse a union of scalar types into one type Gemini accepts.
+
+    Gemini has no anyOf. A number-or-string union (a Decimal field) becomes number: the
+    server parses a number the same way as the string. Other scalar mixes become string.
+    """
+    types = [option.get("type") for option in options]
+    if not all(t in _SCALAR_TYPES for t in types):
+        raise ProviderError("Gemini supports anyOf only for nullable fields and scalar unions")
+    if "number" in types:
+        merged = "number"
+    elif len(set(types)) == 1:
+        merged = str(types[0])
+    else:
+        merged = "string"
+    return {"type": merged}
+
+
 def _clean_nullable(node: dict[str, Any], clean: _Cleaner, seen: frozenset[str]) -> dict[str, Any]:
     options = node["anyOf"]
     if not isinstance(options, list):
@@ -48,10 +73,12 @@ def _clean_nullable(node: dict[str, Any], clean: _Cleaner, seen: frozenset[str])
     non_null = [
         option for option in options if isinstance(option, dict) and option.get("type") != "null"
     ]
-    if len(non_null) != 1 or len(non_null) == len(options):
-        raise ProviderError("Gemini supports anyOf only for nullable fields")
-    result = clean(non_null[0], seen)
-    result["nullable"] = True
+    if not non_null or not all(isinstance(option, dict) for option in options):
+        raise ProviderError("Gemini schema anyOf has invalid options")
+    cleaned = [clean(option, seen) for option in non_null]
+    result = cleaned[0] if len(cleaned) == 1 else _merge_union(cleaned)
+    if len(non_null) != len(options):
+        result["nullable"] = True
     result.update(clean({k: v for k, v in node.items() if k != "anyOf"}, seen))
     return result
 
@@ -102,6 +129,7 @@ class _FunctionCallPayload(BaseModel):
 class _PartPayload(BaseModel):
     text: str | None = None
     function_call: _FunctionCallPayload | None = Field(default=None, alias="functionCall")
+    thought_signature: str | None = Field(default=None, alias="thoughtSignature")
 
 
 class _ContentPayload(BaseModel):
@@ -132,7 +160,10 @@ def _content_payload(message: Message) -> dict[str, Any]:
             function_call: dict[str, Any] = {"name": call.name, "args": call.arguments}
             if call.id:
                 function_call["id"] = call.id
-            parts.append({"functionCall": function_call})
+            part: dict[str, Any] = {"functionCall": function_call}
+            if call.signature:
+                part["thoughtSignature"] = call.signature
+            parts.append(part)
         role = "model"
     elif message.role == "tool":
         name = message.name or message.tool_call_id
@@ -148,11 +179,27 @@ def _content_payload(message: Message) -> dict[str, Any]:
     return {"role": role, "parts": parts or [{"text": ""}]}
 
 
+def _contents(messages: list[Message]) -> list[dict[str, Any]]:
+    """Map messages to contents; results of parallel calls share one user turn."""
+    contents: list[dict[str, Any]] = []
+    previous_was_tool = False
+    for message in messages:
+        if message.role == "system":
+            continue
+        content = _content_payload(message)
+        if message.role == "tool" and previous_was_tool:
+            contents[-1]["parts"].extend(content["parts"])
+        else:
+            contents.append(content)
+        previous_was_tool = message.role == "tool"
+    return contents
+
+
 def _request_payload(
     messages: list[Message], tools: list[ToolSpec], max_tokens: int
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
-        "contents": [_content_payload(message) for message in messages if message.role != "system"],
+        "contents": _contents(messages),
         "generationConfig": {"maxOutputTokens": max_tokens, "temperature": 0},
     }
     system_texts = [message.content for message in messages if message.role == "system"]
@@ -172,6 +219,29 @@ def _request_payload(
             }
         ]
     return payload
+
+
+def _is_daily_quota(response: httpx.Response) -> bool:
+    """True when the 429 says the exhausted quota is per day (QuotaFailure violations)."""
+    try:
+        body: Any = response.json()
+    except ValueError:
+        return False
+    details = body.get("error", {}).get("details", []) if isinstance(body, dict) else []
+    if not isinstance(details, list):
+        return False
+    for detail in details:
+        violations = detail.get("violations", []) if isinstance(detail, dict) else []
+        if not isinstance(violations, list):
+            continue
+        for violation in violations:
+            if not isinstance(violation, dict):
+                continue
+            for field in ("quotaId", "quotaMetric"):
+                value = violation.get(field)
+                if isinstance(value, str) and re.search(r"per_?day", value, re.IGNORECASE):
+                    return True
+    return False
 
 
 def _retry_after(response: httpx.Response) -> float:
@@ -208,11 +278,37 @@ def _stop(
     raise ProviderError(f"Gemini stopped with {reason}")
 
 
+def _error_text(response: httpx.Response) -> str:
+    """Describe a 4xx reply with the API's own status and message, never the key."""
+    text = f"Gemini returned HTTP {response.status_code}"
+    try:
+        body: Any = response.json()
+    except ValueError:
+        return text
+    error = body.get("error") if isinstance(body, dict) else None
+    if not isinstance(error, dict):
+        return text
+    detail = " ".join(
+        str(error[key]) for key in ("status", "message") if isinstance(error.get(key), str)
+    )
+    detail = re.sub(r"(?i)(key=)[^\s&\"']+", r"\1REDACTED", detail)
+    if len(detail) > 300:
+        detail = detail[:300] + "..."
+    return f"{text}: {detail}" if detail else text
+
+
 def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
     if response.status_code == 429:
+        if _is_daily_quota(response):
+            raise DailyLimitReachedError(
+                "Gemini reported the free-tier daily quota is exhausted; resume after the "
+                "midnight Pacific reset."
+            )
         raise RateLimitedError(_retry_after(response))
+    if response.status_code >= 500:
+        raise ServerError(response.status_code)
     if response.status_code >= 400:
-        raise ProviderError(f"Gemini returned HTTP {response.status_code}")
+        raise RequestRejectedError(_error_text(response))
     try:
         parsed = _ResponsePayload.model_validate(response.json())
     except (ValueError, ValidationError) as exc:
@@ -234,6 +330,7 @@ def _chat_response(response: httpx.Response, latency: float) -> ChatResponse:
                 id=function_call.id or f"call_{index}",
                 name=function_call.name,
                 arguments=function_call.args,
+                signature=part.thought_signature,
             )
         )
     return ChatResponse(
@@ -265,7 +362,12 @@ class GeminiProvider:
         self._client = client
 
     async def chat(
-        self, messages: list[Message], tools: list[ToolSpec], *, max_tokens: int
+        self,
+        messages: list[Message],
+        tools: list[ToolSpec],
+        *,
+        max_tokens: int,
+        response_schema: dict[str, Any] | None = None,
     ) -> ChatResponse:
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
@@ -275,6 +377,10 @@ class GeminiProvider:
             )
 
         payload = _request_payload(messages, tools, max_tokens)
+        if response_schema is not None:
+            # Structured output: the reply is JSON that follows this (flattened) schema.
+            payload["generationConfig"]["responseMimeType"] = "application/json"
+            payload["generationConfig"]["responseSchema"] = to_gemini_schema(response_schema)
         url = f"{self.base_url}/models/{self.model}:generateContent"
         headers = {"x-goog-api-key": api_key}
         started = time.perf_counter()
@@ -285,5 +391,8 @@ class GeminiProvider:
                 async with httpx.AsyncClient(timeout=self.timeout_s) as client:
                     response = await client.post(url, json=payload, headers=headers)
         except httpx.HTTPError as exc:
-            raise ProviderError(f"Gemini request failed: {exc}") from exc
+            detail = re.sub(r"(?i)key=[^\s&\"']+", "[redacted]", str(exc))
+            raise TransientProviderError(
+                f"Gemini request failed: {type(exc).__name__}{': ' + detail if detail else ''}"
+            ) from exc
         return _chat_response(response, time.perf_counter() - started)

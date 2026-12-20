@@ -86,7 +86,7 @@ def margin_by_client(
           AND allocated_client_id IS NOT NULL
           AND category NOT IN ({", ".join("?" for _ in NON_OPERATING_CATEGORIES)})
         GROUP BY 1
-        """,
+        """,  # noqa: S608 - only '?' placeholders built from a module constant; values are bound
         [day_start, day_end, *NON_OPERATING_CATEGORIES],
     ).fetchall():
         direct[str(client_id)] += int(amount)
@@ -125,7 +125,7 @@ def margin_by_client(
         FROM expenses
         WHERE date BETWEEN ? AND ?
           AND category NOT IN ({", ".join("?" for _ in NON_OPERATING_CATEGORIES)})
-        """,
+        """,  # noqa: S608 - only '?' placeholders built from a module constant; values are bound
         [day_start, day_end, *NON_OPERATING_CATEGORIES],
     ).fetchone()
     operating_expenses = int(row[0]) if row is not None else 0

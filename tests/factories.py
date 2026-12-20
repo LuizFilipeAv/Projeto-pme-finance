@@ -53,7 +53,7 @@ def build_connection(
         placeholders = ", ".join("?" for _ in columns)
         for row in table_rows:
             values = [_sql_value(getattr(row, column)) for column in columns]
-            conn.execute(f"INSERT INTO {table} ({quoted}) VALUES ({placeholders})", values)
+            conn.execute(f"INSERT INTO {table} ({quoted}) VALUES ({placeholders})", values)  # noqa: S608 - table and columns come from module constants
     conn.execute("CREATE TABLE metadata (key VARCHAR, value VARCHAR)")
     conn.execute("INSERT INTO metadata VALUES ('data_version', ?)", [data_version])
     return conn

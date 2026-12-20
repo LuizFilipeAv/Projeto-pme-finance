@@ -187,7 +187,7 @@ def test_connect_loads_tiny_dataset(tmp_path: Path) -> None:
             "prior_history": 2,
         }
         for table, expected in counts.items():
-            row = connection.execute(f"SELECT count(*) FROM {table}").fetchone()
+            row = connection.execute(f"SELECT count(*) FROM {table}").fetchone()  # noqa: S608 - table comes from a fixed test mapping
             assert row is not None
             assert row[0] == expected
 

@@ -1,15 +1,25 @@
 :root {
-  --paper: #f5f1e8;
-  --surface: #fbf9f4;
-  --ink: #1d1c1a;
-  --ink-2: #55514a;
-  --rule: #ddd6c8;
-  --ipe: #d99a0f;
-  --ipe-ink: #7a4f00;
-  --positive: #1f6b4a;
-  --negative: #b23a26;
-  --info: #2e5a88;
-  --focus: #2e5a88;
+  /* Brand: blue 60% (--brand-solid areas), sky 30% (--sky-* tints, borders, second series),
+     orange 10% (--flame: the one thing to look at). Neutrals keep data and long text readable. */
+  --bg: #f2f8fd;
+  --surface: #ffffff;
+  --ink: #0f1b2a;
+  --ink-2: #41546a;
+  --rule: #b9daec;
+  --sky-tint: #e1f1fa;
+  --brand-solid: #1c77c3;
+  --on-brand: #ffffff;
+  --brand: #1c77c3;
+  --brand-ink: #14609f;
+  --sky: #39a9db;
+  --sky-strong: #2593c9;
+  --flame: #ff4a1c;
+  --flame-ink: #bd300f;
+  --on-flame: #0f1b2a;
+  --positive: #177a47;
+  --negative: var(--flame-ink);
+  --focus: var(--brand-ink);
+  --shadow-color: rgb(15 27 42 / 0.25);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -26,21 +36,37 @@
   --text-xl: 1.75rem;
   --text-2xl: 2.5rem;
   --text-3xl: 3.5rem;
-  --radius: 6px;
+  --radius: 10px;
+  --font-body: 'Nunito Variable', ui-rounded, system-ui, sans-serif;
+  /* Motion. Corporate archetype: one signature easing, three UI durations, one draw duration. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-draw: 700ms;
+  --stagger: 40ms;
+  --enter-distance: 8px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #15140f;
-    --surface: #1e1c17;
-    --ink: #eee9dd;
-    --ink-2: #b9b2a3;
-    --rule: #36322a;
-    --ipe: #e8b33a;
-    --ipe-ink: #f0c35c;
-    --positive: #5dbb8c;
-    --negative: #ef7d63;
-    --info: #7fa9d9;
-    --focus: #7fa9d9;
+    --bg: #0a141f;
+    --surface: #111e2c;
+    --ink: #e8f0f7;
+    --ink-2: #a9bacb;
+    --rule: #2a5170;
+    --sky-tint: #12324a;
+    --brand-solid: #17609f;
+    --on-brand: #ffffff;
+    --brand: #4da3e8;
+    --brand-ink: #80bdf2;
+    --sky: #5cc3f0;
+    --sky-strong: #5cc3f0;
+    --flame: #ff6a45;
+    --flame-ink: #ff9174;
+    --on-flame: #0f1b2a;
+    --positive: #4fc184;
+    --shadow-color: rgb(0 0 0 / 0.5);
   }
 }

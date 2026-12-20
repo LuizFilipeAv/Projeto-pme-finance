@@ -1,17 +1,217 @@
 {
   "status": "ready",
   "report": {
-    "groups": [
+    "generated_at": "2026-05-01T12:00:00Z",
+    "traces_file": "evals/traces/sample.scored.jsonl",
+    "providers": [
       {
-        "model": "qwen3:4b",
-        "mode": "baseline",
-        "numeric_accuracy_pct": "42.00",
-        "invented_rate_pct": "31.00"
+        "provider": "ollama",
+        "model": "llama3.2:3b"
       },
       {
-        "model": "qwen3:4b",
+        "provider": "gemini",
+        "model": "gemini-2.0-flash-lite"
+      }
+    ],
+    "data_version": "3431744b4389",
+    "tools_version": "e9cbed4019ed",
+    "cost_note": "cost_per_question_usd is the real cost (always zero: local Ollama and the Gemini free tier); estimated_cost_per_question_usd is an estimate of what a paid API would charge, not charged.",
+    "judge_agreement_pct": "90.00",
+    "human_labels": 10,
+    "groups": [
+      {
+        "model": "llama3.2:3b",
+        "mode": "baseline",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": "54.76",
+        "all_keys_correct_pct": "40.48",
+        "accuracy_by_category": {},
+        "accuracy_by_repeat_mean": null,
+        "accuracy_by_repeat_std": null,
+        "figures_total": 96,
+        "invented_figures": 21,
+        "invented_rate_pct": "21.88",
+        "refusals_ok_pct": "50.00",
+        "tool_selection_pct": null,
+        "avg_tool_calls": "0.00",
+        "judge_mean": "2.80",
+        "judge_std": "0.70",
+        "avg_input_tokens": 7100,
+        "avg_output_tokens": 310,
+        "cost_per_question_usd": "0.000000",
+        "estimated_cost_per_question_usd": "0.002100",
+        "latency_p50_s": "11.200",
+        "latency_p95_s": "19.800",
+        "errors": 1
+      },
+      {
+        "model": "llama3.2:3b",
         "mode": "tools",
-        "numeric_accuracy_pct": "97.00"
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": "92.86",
+        "all_keys_correct_pct": "85.71",
+        "accuracy_by_category": {
+          "dre": "100.00",
+          "cashflow": "85.71",
+          "clients": "100.00",
+          "receivables": "75.00",
+          "expenses": "100.00",
+          "anomalies": "80.00",
+          "fator_r": "100.00",
+          "refusal": "100.00",
+          "simulation": "100.00",
+          "multi_step": "66.67"
+        },
+        "accuracy_by_repeat_mean": "91.40",
+        "accuracy_by_repeat_std": "2.10",
+        "figures_total": 118,
+        "invented_figures": 2,
+        "invented_rate_pct": "1.69",
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": "88.10",
+        "avg_tool_calls": "1.90",
+        "judge_mean": "4.30",
+        "judge_std": "0.60",
+        "avg_input_tokens": 4200,
+        "avg_output_tokens": 240,
+        "cost_per_question_usd": "0.000000",
+        "estimated_cost_per_question_usd": "0.001800",
+        "latency_p50_s": "16.400",
+        "latency_p95_s": "28.700",
+        "errors": 0
+      },
+      {
+        "model": "gemini-2.0-flash-lite",
+        "mode": "baseline",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": "66.67",
+        "all_keys_correct_pct": "52.38",
+        "accuracy_by_category": {},
+        "accuracy_by_repeat_mean": null,
+        "accuracy_by_repeat_std": null,
+        "figures_total": 101,
+        "invented_figures": 11,
+        "invented_rate_pct": "10.89",
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": null,
+        "avg_tool_calls": "0.00",
+        "judge_mean": "3.40",
+        "judge_std": "0.80",
+        "avg_input_tokens": 9100,
+        "avg_output_tokens": 280,
+        "cost_per_question_usd": "0.000000",
+        "estimated_cost_per_question_usd": "0.000400",
+        "latency_p50_s": "3.100",
+        "latency_p95_s": "6.400",
+        "errors": 0
+      },
+      {
+        "model": "gemini-2.0-flash-lite",
+        "mode": "tools",
+        "questions": 42,
+        "traces": 42,
+        "numeric_accuracy_pct": "95.24",
+        "all_keys_correct_pct": "90.48",
+        "accuracy_by_category": {
+          "dre": "100.00",
+          "cashflow": "100.00",
+          "clients": "83.33",
+          "receivables": "100.00",
+          "expenses": "100.00",
+          "anomalies": "100.00",
+          "fator_r": "100.00",
+          "refusal": "100.00",
+          "simulation": "100.00",
+          "multi_step": "100.00"
+        },
+        "accuracy_by_repeat_mean": "95.10",
+        "accuracy_by_repeat_std": "1.20",
+        "figures_total": 124,
+        "invented_figures": 0,
+        "invented_rate_pct": "0.00",
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": "95.24",
+        "avg_tool_calls": "1.40",
+        "judge_mean": "4.60",
+        "judge_std": "0.40",
+        "avg_input_tokens": 5300,
+        "avg_output_tokens": 210,
+        "cost_per_question_usd": "0.000000",
+        "estimated_cost_per_question_usd": "0.000300",
+        "latency_p50_s": "4.600",
+        "latency_p95_s": "8.900",
+        "errors": 0
+      }
+    ],
+    "comparisons": [
+      {
+        "kind": "tools_vs_baseline",
+        "provider": "ollama",
+        "a": {
+          "model": "llama3.2:3b",
+          "mode": "tools",
+          "numeric_accuracy_pct": "92.86",
+          "invented_rate_pct": "1.69",
+          "avg_input_tokens": 4200,
+          "latency_p50_s": "16.400"
+        },
+        "b": {
+          "model": "llama3.2:3b",
+          "mode": "baseline",
+          "numeric_accuracy_pct": "54.76",
+          "invented_rate_pct": "21.88",
+          "avg_input_tokens": 7100,
+          "latency_p50_s": "11.200"
+        },
+        "delta_numeric_accuracy_pp": "38.10",
+        "delta_invented_rate_pp": "-20.19"
+      },
+      {
+        "kind": "tools_vs_baseline",
+        "provider": "gemini",
+        "a": {
+          "model": "gemini-2.0-flash-lite",
+          "mode": "tools",
+          "numeric_accuracy_pct": "95.24",
+          "invented_rate_pct": "0.00",
+          "avg_input_tokens": 5300,
+          "latency_p50_s": "4.600"
+        },
+        "b": {
+          "model": "gemini-2.0-flash-lite",
+          "mode": "baseline",
+          "numeric_accuracy_pct": "66.67",
+          "invented_rate_pct": "10.89",
+          "avg_input_tokens": 9100,
+          "latency_p50_s": "3.100"
+        },
+        "delta_numeric_accuracy_pp": "28.57",
+        "delta_invented_rate_pp": "-10.89"
+      },
+      {
+        "kind": "gemini_vs_local",
+        "provider": "gemini",
+        "a": {
+          "model": "gemini-2.0-flash-lite",
+          "mode": "tools",
+          "numeric_accuracy_pct": "95.24",
+          "invented_rate_pct": "0.00",
+          "avg_input_tokens": 5300,
+          "latency_p50_s": "4.600"
+        },
+        "b": {
+          "model": "llama3.2:3b",
+          "mode": "tools",
+          "numeric_accuracy_pct": "92.86",
+          "invented_rate_pct": "1.69",
+          "avg_input_tokens": 4200,
+          "latency_p50_s": "16.400"
+        },
+        "delta_numeric_accuracy_pp": "2.38",
+        "delta_invented_rate_pp": "-1.69"
       }
     ]
   },

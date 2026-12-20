@@ -6,17 +6,30 @@ conversation. It never sees the evaluated model's reasoning.
 
 from __future__ import annotations
 
+import hashlib
 import json
-from typing import Any
+import os
+from pathlib import Path
 
-import anthropic
-from pydantic import BaseModel, ConfigDict, Field
+import typer
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from evals.golden import GoldenItem
 from evals.harness import Trace
-from evals.pricing import Usage, cost_usd
+from evals.llm import get_provider
+from evals.llm.base import (
+    DailyLimitReachedError,
+    Message,
+    Provider,
+    ProviderError,
+    ProviderUnavailableError,
+    RequestRejectedError,
+)
 
-JUDGE_MODEL = "claude-opus-5-5"
+JUDGE_PROVIDER = "gemini"
+# Bump when JUDGE_SYSTEM or judge_prompt change: it invalidates every cached score.
+JUDGE_PROMPT_VERSION = "1"  # the retry/structured output do not change what is scored
+JUDGE_CACHE_DIR = Path(__file__).parent / ".cache" / "judge"
 MAX_TOKENS = 4_000
 
 JUDGE_SYSTEM = """\
@@ -41,6 +54,9 @@ clearly and does not invent numbers scores 4 or 5; an answer that invents number
 
 List in unsupported_claims every statement of the answer that the tool outputs do not support
 (use an empty list if there are none). Keep the rationale to one or two sentences.
+
+Reply with a single JSON object and nothing else, with exactly these keys:
+score (integer 1-5), rationale (string), unsupported_claims (list of strings).
 """
 
 
@@ -87,37 +103,166 @@ def judge_prompt(item: GoldenItem, trace: Trace) -> str:
     )
 
 
-def verdict_schema() -> dict[str, Any]:
-    schema = JudgeVerdict.model_json_schema()
-    schema["additionalProperties"] = False
-    return schema
+def default_judge_provider() -> Provider | None:
+    """The free Gemini judge, or None (with a warning) when GEMINI_API_KEY is not set."""
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        typer.echo("Warning: GEMINI_API_KEY is not set; skipping the judge (scores stay null).")
+        return None
+    return get_provider(JUDGE_PROVIDER)
+
+
+def _parse_verdict(text: str) -> JudgeVerdict:
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end < start:
+        raise ValueError(f"Judge reply has no JSON object: {text[:200]!r}")
+    return JudgeVerdict.model_validate_json(text[start : end + 1])
 
 
 async def judge(
-    api: anthropic.AsyncAnthropic,
+    provider: Provider | None,
     item: GoldenItem,
     trace: Trace,
-    model: str = JUDGE_MODEL,
-) -> JudgeResult:
-    response = await api.messages.create(
-        model=model,
-        max_tokens=MAX_TOKENS,
-        system=JUDGE_SYSTEM,
-        messages=[{"role": "user", "content": judge_prompt(item, trace)}],
-        output_config={"format": {"type": "json_schema", "schema": verdict_schema()}},
+) -> JudgeResult | None:
+    """Score one trace; None when there is no provider or it is unavailable (judge skipped)."""
+    if provider is None:
+        return None
+    messages = [
+        Message(role="system", content=JUDGE_SYSTEM),
+        Message(role="user", content=judge_prompt(item, trace)),
+    ]
+    input_tokens = output_tokens = 0
+    for attempt in range(2):
+        try:
+            response = await provider.chat(
+                messages,
+                [],
+                max_tokens=MAX_TOKENS,
+                response_schema=JudgeVerdict.model_json_schema(),
+            )
+        except ProviderUnavailableError as exc:
+            typer.echo(f"Warning: judge skipped: {exc}")
+            return None
+        input_tokens += response.usage.input_tokens
+        output_tokens += response.usage.output_tokens
+        try:
+            verdict = _parse_verdict(response.text)
+        except (ValueError, ValidationError) as exc:
+            if attempt == 0:
+                messages = [
+                    *messages,
+                    Message(role="assistant", content=response.text),
+                    Message(role="user", content=_retry_message(exc)),
+                ]
+                continue
+            typer.echo(f"Warning: judge reply could not be parsed: {exc}")
+            return None
+        return JudgeResult(
+            verdict=verdict,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cost_usd="0",
+        )
+    return None  # unreachable: the second attempt always returns above
+
+
+def _retry_message(error: Exception) -> str:
+    return (
+        f"Your reply was rejected: {str(error)[:500]}\n"
+        "Reply again with a single valid JSON object with exactly these keys and no others: "
+        "score (integer 1-5), rationale (string), unsupported_claims (list of strings)."
     )
-    text = "".join(block.text for block in response.content if block.type == "text")
-    verdict = JudgeVerdict.model_validate_json(text)
-    u = response.usage
-    usage = Usage(
-        input_tokens=u.input_tokens,
-        output_tokens=u.output_tokens,
-        cache_creation_input_tokens=u.cache_creation_input_tokens or 0,
-        cache_read_input_tokens=u.cache_read_input_tokens or 0,
+
+
+def judge_cache_key(item: GoldenItem, trace: Trace, judge_model: str) -> str:
+    """Hash of the trace identity, what the judge sees, the judge model and prompt version."""
+    payload = json.dumps(
+        [
+            JUDGE_PROMPT_VERSION,
+            judge_model,
+            [trace.question_id, trace.provider, trace.model, trace.mode, trace.repeat],
+            JUDGE_SYSTEM,
+            judge_prompt(item, trace),
+        ],
+        ensure_ascii=False,
     )
-    return JudgeResult(
-        verdict=verdict,
-        input_tokens=usage.input_tokens,
-        output_tokens=usage.output_tokens,
-        cost_usd=str(cost_usd(model, usage)),
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+class JudgeBatch(BaseModel):
+    """Outcome of judging many traces."""
+
+    results: list[JudgeResult | None]
+    eligible: int
+    judged: int
+    daily_limit_reached: bool = False
+    stop_reason: str | None = None  # one line: the provider error that ended the run
+    cached: int = 0  # scores read from the judge cache: no provider call
+    requested: int = 0  # traces sent to the judge provider (each may fail or be retried once)
+
+
+def _one_line(error: Exception) -> str:
+    return " ".join(str(error).split())[:200]
+
+
+async def judge_all(
+    provider: Provider,
+    pairs: list[tuple[GoldenItem, Trace]],
+    cache_dir: Path = JUDGE_CACHE_DIR,
+) -> JudgeBatch:
+    """Judge each trace once, in order; scores already cached cost no call.
+
+    Traces with a provider error are not judged. A reply that cannot be parsed gives None for
+    that trace (and is not cached, so a later run retries it). When the daily limit is reached
+    the scores obtained so far are kept and the rest stay None. A rejected request (HTTP 4xx
+    except 429, which would fail again) stops the run the same way and is returned as
+    ``stop_reason``. Temporary errors (5xx after the retries, network, timeout) only leave that
+    trace unscored, with a warning.
+    """
+    results: list[JudgeResult | None] = []
+    eligible = judged = cached = requested = 0
+    limited = False
+    stop_reason: str | None = None
+    for item, trace in pairs:
+        if trace.error is not None:
+            results.append(None)
+            continue
+        eligible += 1
+        if limited or stop_reason is not None:
+            results.append(None)
+            continue
+        path = cache_dir / f"{judge_cache_key(item, trace, provider.model)}.json"
+        if path.is_file():
+            result: JudgeResult | None = JudgeResult.model_validate_json(path.read_text("utf-8"))
+            cached += 1
+        else:
+            requested += 1
+            try:
+                result = await judge(provider, item, trace)
+            except DailyLimitReachedError:
+                limited = True
+                results.append(None)
+                continue
+            except RequestRejectedError as exc:
+                stop_reason = _one_line(exc)
+                results.append(None)
+                continue
+            except ProviderError as exc:
+                # temporary (5xx after retries, network, timeout) or one bad reply: only this
+                # trace stays unscored and uncached; the run goes on
+                typer.echo(f"Warning: judge call failed for {trace.question_id}: {_one_line(exc)}")
+                results.append(None)
+                continue
+            if result is not None:
+                cache_dir.mkdir(parents=True, exist_ok=True)
+                path.write_text(result.model_dump_json(indent=2), encoding="utf-8", newline="\n")
+        judged += result is not None
+        results.append(result)
+    return JudgeBatch(
+        results=results,
+        eligible=eligible,
+        judged=judged,
+        daily_limit_reached=limited,
+        stop_reason=stop_reason,
+        cached=cached,
+        requested=requested,
     )

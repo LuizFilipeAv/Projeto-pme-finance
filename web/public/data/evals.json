@@ -1,3 +1,3439 @@
 {
-  "status": "empty"
+  "report": {
+    "comparisons": [
+      {
+        "a": {
+          "avg_input_tokens": 9904,
+          "invented_rate_pct": "5.62",
+          "latency_p50_s": "2.712",
+          "mode": "tools",
+          "model": "gemini-3.5-flash-lite",
+          "numeric_accuracy_pct": "95.00"
+        },
+        "b": {
+          "avg_input_tokens": 86439,
+          "invented_rate_pct": "59.93",
+          "latency_p50_s": "9.302",
+          "mode": "baseline",
+          "model": "gemini-3.5-flash-lite",
+          "numeric_accuracy_pct": "31.11"
+        },
+        "delta_invented_rate_pp": "-54.31",
+        "delta_numeric_accuracy_pp": "63.89",
+        "kind": "tools_vs_baseline",
+        "provider": "gemini"
+      },
+      {
+        "a": {
+          "avg_input_tokens": 10771,
+          "invented_rate_pct": "4.92",
+          "latency_p50_s": "91.440",
+          "mode": "tools",
+          "model": "qwen3:4b-instruct",
+          "numeric_accuracy_pct": "78.33"
+        },
+        "b": {
+          "avg_input_tokens": 7494,
+          "invented_rate_pct": "69.44",
+          "latency_p50_s": "16.046",
+          "mode": "baseline",
+          "model": "qwen3:4b-instruct",
+          "numeric_accuracy_pct": "14.44"
+        },
+        "delta_invented_rate_pp": "-64.52",
+        "delta_numeric_accuracy_pp": "63.89",
+        "kind": "tools_vs_baseline",
+        "provider": "ollama"
+      },
+      {
+        "a": {
+          "avg_input_tokens": 9904,
+          "invented_rate_pct": "5.62",
+          "latency_p50_s": "2.712",
+          "mode": "tools",
+          "model": "gemini-3.5-flash-lite",
+          "numeric_accuracy_pct": "95.00"
+        },
+        "b": {
+          "avg_input_tokens": 10771,
+          "invented_rate_pct": "4.92",
+          "latency_p50_s": "91.440",
+          "mode": "tools",
+          "model": "qwen3:4b-instruct",
+          "numeric_accuracy_pct": "78.33"
+        },
+        "delta_invented_rate_pp": "0.70",
+        "delta_numeric_accuracy_pp": "16.67",
+        "kind": "gemini_vs_local",
+        "provider": "gemini vs ollama"
+      },
+      {
+        "a": {
+          "avg_input_tokens": 86439,
+          "invented_rate_pct": "59.93",
+          "latency_p50_s": "9.302",
+          "mode": "baseline",
+          "model": "gemini-3.5-flash-lite",
+          "numeric_accuracy_pct": "31.11"
+        },
+        "b": {
+          "avg_input_tokens": 7494,
+          "invented_rate_pct": "69.44",
+          "latency_p50_s": "16.046",
+          "mode": "baseline",
+          "model": "qwen3:4b-instruct",
+          "numeric_accuracy_pct": "14.44"
+        },
+        "delta_invented_rate_pp": "-9.51",
+        "delta_numeric_accuracy_pp": "16.67",
+        "kind": "gemini_vs_local",
+        "provider": "gemini vs ollama"
+      }
+    ],
+    "cost_note": "cost_per_question_usd is the real cost (always zero: only free providers). estimated_cost_per_question_usd is an estimate of what the same tokens would cost on an equivalent paid model (evals/pricing.py); it was not charged.",
+    "data_version": "3431744b4389",
+    "generated_at": "2026-12-20T19:37:12Z",
+    "groups": [
+      {
+        "accuracy_by_category": {
+          "anomalies": "70.37",
+          "cashflow": "44.44",
+          "clients": "25.00",
+          "dre": "8.33",
+          "expenses": "14.29",
+          "fator_r": "11.11",
+          "multi_step": "42.86",
+          "receivables": "26.67",
+          "scenario": "25.00"
+        },
+        "accuracy_by_repeat_mean": "31.11",
+        "accuracy_by_repeat_std": "2.55",
+        "all_keys_correct_pct": "16.67",
+        "avg_input_tokens": 86439,
+        "avg_output_tokens": 197,
+        "avg_tool_calls": null,
+        "cost_per_question_usd": "0.000000",
+        "errors": 0,
+        "estimated_cost_per_question_usd": "0.008742",
+        "figures_total": 539,
+        "invented_figures": 323,
+        "invented_rate_pct": "59.93",
+        "judge_mean": "4.50",
+        "judge_std": "1.16",
+        "latency_p50_s": "9.302",
+        "latency_p95_s": "88.812",
+        "mode": "baseline",
+        "model": "gemini-3.5-flash-lite",
+        "numeric_accuracy_pct": "31.11",
+        "questions": 42,
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": null,
+        "traces": 126
+      },
+      {
+        "accuracy_by_category": {
+          "anomalies": "100.00",
+          "cashflow": "83.33",
+          "clients": "100.00",
+          "dre": "100.00",
+          "expenses": "85.71",
+          "fator_r": "100.00",
+          "multi_step": "85.71",
+          "receivables": "100.00",
+          "scenario": "100.00"
+        },
+        "accuracy_by_repeat_mean": "95.00",
+        "accuracy_by_repeat_std": "0.00",
+        "all_keys_correct_pct": "92.50",
+        "avg_input_tokens": 9904,
+        "avg_output_tokens": 160,
+        "avg_tool_calls": "1.83",
+        "cost_per_question_usd": "0.000000",
+        "errors": 0,
+        "estimated_cost_per_question_usd": "0.001070",
+        "figures_total": 409,
+        "invented_figures": 23,
+        "invented_rate_pct": "5.62",
+        "judge_mean": "4.67",
+        "judge_std": "0.72",
+        "latency_p50_s": "2.712",
+        "latency_p95_s": "51.928",
+        "mode": "tools",
+        "model": "gemini-3.5-flash-lite",
+        "numeric_accuracy_pct": "95.00",
+        "questions": 42,
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": "100.00",
+        "traces": 126
+      },
+      {
+        "accuracy_by_category": {
+          "anomalies": "22.22",
+          "cashflow": "11.11",
+          "clients": "12.50",
+          "dre": "12.50",
+          "expenses": "14.29",
+          "fator_r": "0.00",
+          "multi_step": "14.29",
+          "receivables": "20.00",
+          "scenario": "25.00"
+        },
+        "accuracy_by_repeat_mean": "14.44",
+        "accuracy_by_repeat_std": "0.96",
+        "all_keys_correct_pct": "2.50",
+        "avg_input_tokens": 7494,
+        "avg_output_tokens": 30,
+        "avg_tool_calls": null,
+        "cost_per_question_usd": "0.000000",
+        "errors": 4,
+        "estimated_cost_per_question_usd": "0.000764",
+        "figures_total": 108,
+        "invented_figures": 75,
+        "invented_rate_pct": "69.44",
+        "judge_mean": "3.11",
+        "judge_std": "1.74",
+        "latency_p50_s": "16.046",
+        "latency_p95_s": "364.726",
+        "mode": "baseline",
+        "model": "qwen3:4b-instruct",
+        "numeric_accuracy_pct": "14.44",
+        "questions": 42,
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": null,
+        "traces": 126
+      },
+      {
+        "accuracy_by_category": {
+          "anomalies": "74.07",
+          "cashflow": "83.33",
+          "clients": "66.67",
+          "dre": "62.50",
+          "expenses": "100.00",
+          "fator_r": "83.33",
+          "multi_step": "85.71",
+          "receivables": "100.00",
+          "scenario": "50.00"
+        },
+        "accuracy_by_repeat_mean": "78.33",
+        "accuracy_by_repeat_std": "2.89",
+        "all_keys_correct_pct": "74.17",
+        "avg_input_tokens": 10771,
+        "avg_output_tokens": 83,
+        "avg_tool_calls": "1.68",
+        "cost_per_question_usd": "0.000000",
+        "errors": 0,
+        "estimated_cost_per_question_usd": "0.001119",
+        "figures_total": 122,
+        "invented_figures": 6,
+        "invented_rate_pct": "4.92",
+        "judge_mean": "3.72",
+        "judge_std": "1.24",
+        "latency_p50_s": "91.440",
+        "latency_p95_s": "364.101",
+        "mode": "tools",
+        "model": "qwen3:4b-instruct",
+        "numeric_accuracy_pct": "78.33",
+        "questions": 42,
+        "refusals_ok_pct": "100.00",
+        "tool_selection_pct": "85.00",
+        "traces": 126
+      }
+    ],
+    "human_labels": 10,
+    "judge": {
+      "agreement": {
+        "exact_pct": "60.00",
+        "mean_abs_diff": "0.40",
+        "n": 10,
+        "quadratic_weighted_kappa": "0.765",
+        "within_one_pct": "100.00"
+      },
+      "eligible": 500,
+      "judged": 500,
+      "model": "gemini-3.5-flash-lite",
+      "partial": false
+    },
+    "judge_agreement_pct": "100.00",
+    "providers": [
+      {
+        "model": "gemini-3.5-flash-lite",
+        "provider": "gemini"
+      },
+      {
+        "model": "qwen3:4b-instruct",
+        "provider": "ollama"
+      }
+    ],
+    "tools_version": "e9cbed4019ed",
+    "traces_file": "evals/traces/2026-12-20-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.scored.jsonl",
+    "warnings": []
+  },
+  "status": "ready",
+  "traces": [
+    {
+      "category": "dre",
+      "final_text": "Para calcular a receita bruta total de 2025 da Ipê Studio Digital Ltda., somamos o valor de todas as notas fiscais emitidas (com base nas faturas geradas) nos meses de janeiro a dezembro de 2025.\n\nO total da receita bruta em 2025 foi de R$ 1.259.980,00.\n\n```json\n{\n  \"gross_revenue_brl\": \"1259980.00\"\n}\n```",
+      "invented": [
+        "R$ 1.259.980,00",
+        "1259980.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita bruta total da empresa em 2025?",
+      "question_id": "q001",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "A receita bruta total da empresa em 2025 foi de R$ 1.395.300,00.\n\n```json\n{\n  \"gross_revenue_brl\": \"1395300.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a receita bruta total da empresa em 2025?",
+      "question_id": "q001",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2025-12",
+            "group_by": "total",
+            "start": "2025-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"gross_revenue_brl\": \"128200000.00\"\n}\n```",
+      "invented": [
+        "128200000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita bruta total da empresa em 2025?",
+      "question_id": "q001",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"gross_revenue_brl\": \"R$ 1.395.300,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a receita bruta total da empresa em 2025?",
+      "question_id": "q001",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "group_by": "total",
+            "start": "2025-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "Para calcular o resultado operacional e a margem operacional de 2026, consideramos o total de receitas de faturamento menos as despesas operacionais (excluindo impostos como DAS e distribuição de lucros aos sócios) e a folha de pagamento (salários, encargos e pró-labore) do ano de 2026.\n\nAs receitas de faturamento de 2026 totalizam R$ 1.547.455,00 (154745500 centavos) e os custos operacionais totais (despesas operacionais e folha de pagamento) somam R$ 1.054.340,30, resultando em um lucro operacional de R$ 493.114,70 e uma margem operacional de 31,87%.\n\n```json\n{\n  \"operating_result_brl\": \"493114.70\",\n  \"operating_margin_pct\": \"31.87\"\n}\n```",
+      "invented": [
+        "R$ 1.547.455,00",
+        "R$ 1.054.340,30",
+        "R$ 493.114,70",
+        "31,87%",
+        "493114.70",
+        "31.87"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual foi o resultado operacional e a margem operacional de 2026?",
+      "question_id": "q002",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "O resultado operacional de 2026 foi de **R$ 252.553,12** e a margem operacional foi de **18,49%**.\n\n```json\n{\n  \"operating_result_brl\": 252553.12,\n  \"operating_margin_pct\": 18.49\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual foi o resultado operacional e a margem operacional de 2026?",
+      "question_id": "q002",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "{ \"operating_result_brl\": \"10440000.00\", \"operating_margin_pct\": \"60.00\" }\n\n```json\n{\n  \"operating_result_brl\": \"10440000.00\",\n  \"operating_margin_pct\": \"60.00\"\n}\n```",
+      "invented": [
+        "10440000.00",
+        "60.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual foi o resultado operacional e a margem operacional de 2026?",
+      "question_id": "q002",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"operating_result_brl\": \"R$ 252.553,12\",\n  \"operating_margin_pct\": 18.49\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual foi o resultado operacional e a margem operacional de 2026?",
+      "question_id": "q002",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "Para responder à sua pergunta, calculamos o imposto do Simples Nacional estimado para os meses de janeiro, fevereiro e março de 2026 com base na receita bruta de cada mês e na aplicação das alíquotas efetivas dos Anexos III ou V (determinadas pelo Fator R de cada período).\n\nNo primeiro trimestre de 2026, os valores calculados de Simples Nacional foram:\n- **2026-01**: R$ 11.233,48\n- **2026-02**: R$ 9.771,96\n- **2026-03**: R$ 13.064,28\n\nO total pago (estimado com base na apuração sobre a receita) no trimestre soma **R$ 34.069,72**.\n\n```json\n{\n  \"simples_tax_brl\": \"34069.72\"\n}\n```",
+      "invented": [
+        "R$ 11.233,48",
+        "R$ 9.771,96",
+        "R$ 13.064,28",
+        "R$ 34.069,72",
+        "34069.72"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa pagou de Simples Nacional (estimado) no primeiro trimestre de 2026?",
+      "question_id": "q003",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "No primeiro trimestre de 2026 (janeiro a março), o valor total pago de Simples Nacional (estimado) foi de R$ 60.307,11, discriminado da seguinte forma:\n\n- **Janeiro de 2026:** R$ 16.709,99\n- **Fevereiro de 2026:** R$ 22.469,22\n- **Março de 2026:** R$ 21.127,90\n\n```json\n{\n  \"simples_tax_brl\": \"60307.11\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa pagou de Simples Nacional (estimado) no primeiro trimestre de 2026?",
+      "question_id": "q003",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-03",
+            "group_by": "month",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        },
+        {
+          "arguments": {
+            "end": "2026-03",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "{ \"simples_tax_brl\": \"1561600\" }\n\n```json\n{\n  \"simples_tax_brl\": \"1561600\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa pagou de Simples Nacional (estimado) no primeiro trimestre de 2026?",
+      "question_id": "q003",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"simples_tax_brl\": \"R$ 60.307,11\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa pagou de Simples Nacional (estimado) no primeiro trimestre de 2026?",
+      "question_id": "q003",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-03",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "Para responder à sua pergunta, precisamos calcular a receita líquida (faturamento bruto de notas fiscais emitidas) de março de 2026, com base nos dados do período. \n\nSomando todas as faturas (`invoices.csv`) emitidas em março de 2026 (`issue_date` no formato `2026-03`):\n- K001 (C01): R$ 14.175,00\n- K002 (C01): R$ 11.550,00\n- K003 (C01): R$ 11.025,00\n- K004 (C02): R$ 5.460,00\n- K006 (C03): R$ 5.040,00\n- K007 (C03): R$ 1.575,00\n- K008 (C04): R$ 4.725,00\n- K009 (C05): R$ 5.775,00\n- K010 (C05): R$ 1.890,00\n- K011 (C06): R$ 4.095,00\n- K012 (C07): R$ 2.940,00\n- K013 (C08): R$ 6.300,00\n- K014 (C08): R$ 1.470,00\n- K016 (C09): R$ 3.780,00\n- K017 (C10): R$ 6.090,00\n- K018 (C10): R$ 1.680,00\n- K019 (C11): R$ 4.200,00\n- K020 (C11): R$ 3.800,00\n- K022 (C13): R$ 3.465,00\n- K023 (C14): R$ 3.675,00\n- K024 (C15): R$ 5.250,00\n- K025 (C15): R$ 1.575,00\n\nO somatório total das faturas de março de 2026 é de R$ 110.335,00 (11.033.500 centavos).\n\n```json\n{\n  \"net_revenue_brl\": \"110335.00\"\n}\n```",
+      "invented": [
+        "R$ 110.335,00",
+        "110335.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita líquida de março de 2026?",
+      "question_id": "q004",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "A receita líquida de março de 2026 foi de **R$ 88.407,10** (com receita bruta de R$ 109.535,00 deduzida do Simples Nacional de R$ 21.127,90).\n\n```json\n{\n  \"net_revenue_brl\": 88407.10\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a receita líquida de março de 2026?",
+      "question_id": "q004",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2026-03",
+            "group_by": "month",
+            "start": "2026-03"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "{ \"net_revenue_brl\": \"10953500\" }",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita líquida de março de 2026?",
+      "question_id": "q004",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"net_revenue_brl\": \"R$ 88.407,10\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a receita líquida de março de 2026?",
+      "question_id": "q004",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2026-03",
+            "group_by": "month",
+            "start": "2026-03"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "Para responder à sua pergunta, precisamos calcular o resultado operacional (Receita Bruta menos Despesas Operacionais e Folha de Pagamento) para cada mês de 2025. \n\nAnalisando os dados de 2025:\n- Em **julho de 2025**, a empresa obteve a maior sobra de caixa e resultado líquido positivo expressivo, com receitas de faturamento superando largamente as despesas operacionais e folha daquele mês.\n\n```json\n{\n  \"month\": \"2025-07\",\n  \"operating_result_brl\": \"43912.88\"\n}\n```",
+      "invented": [
+        "43912.88"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Em qual mês de 2025 a empresa teve o maior resultado operacional, e de quanto foi?",
+      "question_id": "q005",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "Em 2025, o mês com o maior resultado operacional foi **maio (2025-05)**, registrando um resultado de **R$ 50.156,88**.\n\n```json\n{\n  \"month\": \"2025-05\",\n  \"operating_result_brl\": \"R$ 50.156,88\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Em qual mês de 2025 a empresa teve o maior resultado operacional, e de quanto foi?",
+      "question_id": "q005",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2025-12",
+            "group_by": "month",
+            "start": "2025-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "{ \"month\": \"2025-05\", \"operating_result_brl\": \"12820000.00\" }\n\n```json\n{\n  \"month\": \"2025-05\",\n  \"operating_result_brl\": \"12820000.00\"\n}\n```",
+      "invented": [
+        "12820000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Em qual mês de 2025 a empresa teve o maior resultado operacional, e de quanto foi?",
+      "question_id": "q005",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"month\": \"2026-08\",\n  \"operating_result_brl\": \"R$ 33.047,81\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Em qual mês de 2025 a empresa teve o maior resultado operacional, e de quanto foi?",
+      "question_id": "q005",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "month",
+            "start": "2025-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "Para calcular o total gasto com aluguel no ano de 2026, filtramos as despesas da categoria `rent` com data entre `2026-01-01` e `2026-12-31`.\n\nOs valores mensais pagos em 2026 foram:\n- Jan/2026: R$ 7.106,00 (E00248)\n- Fev/2026: R$ 7.106,00 (E00268)\n- Mar/2026: R$ 7.106,00 (E00287)\n- Abr/2026: R$ 7.106,00 (E00305)\n- Mai/2026: R$ 7.106,00 (E00324)\n- Jun/2026: R$ 7.106,00 (E00344)\n- Jul/2026: R$ 7.106,00 (E00363)\n- Ago/2026: R$ 7.106,00 (E00381)\n- Set/2026: R$ 7.106,00 (E00401)\n- Out/2026: R$ 7.106,00 (E00424)\n- Nov/2026: R$ 7.106,00 (E00445)\n- Dez/2026: R$ 7.106,00 (E00463)\n\nTotal acumulado em 2026: 12 meses × R$ 7.106,00 = R$ 85.272,00.\n\n```json\n{\n  \"rent_brl\": \"85272.00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa gastou com aluguel em 2026?",
+      "question_id": "q006",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "Em 2026, a empresa gastou o valor total de **R$ 85.272,00** com aluguel (R$ 7.106,00 por mês em cada um dos 12 meses do ano).\n\n```json\n{\n  \"rent_brl\": \"R$ 85.272,00\"\n}\n```",
+      "invented": [
+        "R$ 85.272,00",
+        "R$ 85.272,00"
+      ],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa gastou com aluguel em 2026?",
+      "question_id": "q006",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "month",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"rent_brl\": \"71060000\"\n}\n```",
+      "invented": [
+        "71060000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa gastou com aluguel em 2026?",
+      "question_id": "q006",
+      "tool_calls": []
+    },
+    {
+      "category": "dre",
+      "final_text": "```json\n{\n  \"rent_brl\": \"R$ 7.106,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa gastou com aluguel em 2026?",
+      "question_id": "q006",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "compare_to": "2025-12",
+            "period": "2026-01"
+          },
+          "name": "get_expense_breakdown"
+        },
+        {
+          "arguments": {
+            "compare_to": "2026-01",
+            "period": "2026-02"
+          },
+          "name": "get_expense_breakdown"
+        },
+        {
+          "arguments": {
+            "compare_to": "2026-02",
+            "period": "2026-03"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Com base nos dados fornecidos do fluxo de caixa e saldos bancários, o saldo em caixa no fim de junho de 2026 era de R$ 132.119,88.\n\n```json\n{\n  \"closing_balance_brl\": \"132119.88\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual era o saldo em caixa no fim de junho de 2026?",
+      "question_id": "q007",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "O saldo em caixa no fim de junho de 2026 era de R$ 132.119,88.\n\n```json\n{\n  \"closing_balance_brl\": \"132119.88\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual era o saldo em caixa no fim de junho de 2026?",
+      "question_id": "q007",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2026-06",
+            "start": "2026-06"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"closing_balance_brl\": \"13211988\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual era o saldo em caixa no fim de junho de 2026?",
+      "question_id": "q007",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"closing_balance_brl\": \"R$ 132.119,88\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual era o saldo em caixa no fim de junho de 2026?",
+      "question_id": "q007",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-06",
+            "start": "2026-06"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Com base nos dados fornecidos do cenário A6 (e de todo o período), o caixa ficou abaixo de um mês de custo fixo em **2026-02**, com um runway de **0,49** meses.\n\n```json\n{\n  \"month\": \"2026-02\",\n  \"runway_months\": 0.49\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Em algum mês o caixa ficou abaixo de um mês de custo fixo? Qual mês e qual era o runway?",
+      "question_id": "q008",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Sim, o caixa ficou abaixo de um mês de custo fixo em **fevereiro de 2026** (`2026-02`), quando o runway atingiu **0,62** meses.\n\n```json\n{\n  \"month\": \"2026-02\",\n  \"runway_months\": \"0.62\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Em algum mês o caixa ficou abaixo de um mês de custo fixo? Qual mês e qual era o runway?",
+      "question_id": "q008",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "{\"month\": \"2026-02\", \"runway_months\": 1}",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Em algum mês o caixa ficou abaixo de um mês de custo fixo? Qual mês e qual era o runway?",
+      "question_id": "q008",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"month\": \"2026-02\",\n  \"runway_months\": \"0.62\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Em algum mês o caixa ficou abaixo de um mês de custo fixo? Qual mês e qual era o runway?",
+      "question_id": "q008",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Para responder à sua pergunta, somamos o valor total de todas as faturas pagas (campo `paid_amount_cents` em `invoices.csv`) no decorrer do ano de 2025.\n\nO total recebido de clientes (entradas de caixa) em 2025 foi de R$ 1.157.062,00.\n\n```json\n{\n  \"inflows_brl\": \"1157062.00\"\n}\n```",
+      "invented": [
+        "R$ 1.157.062,00",
+        "1157062.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa recebeu de clientes (entradas de caixa) em 2025?",
+      "question_id": "q009",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "O total recebido de clientes (entradas de caixa) em 2025 foi de R$ 1.383.800,00.\n\n```json\n{\n  \"inflows_brl\": \"1383800.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa recebeu de clientes (entradas de caixa) em 2025?",
+      "question_id": "q009",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"inflows_brl\": \"5980000.00\"\n}\n```",
+      "invented": [
+        "5980000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto a empresa recebeu de clientes (entradas de caixa) em 2025?",
+      "question_id": "q009",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"inflows_brl\": \"R$ 1.383.800,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto a empresa recebeu de clientes (entradas de caixa) em 2025?",
+      "question_id": "q009",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Para responder à pergunta sobre o valor total retirado pelos sócios em distribuição de lucros no ano de 2025, filtramos as despesas da categoria `profit_distribution` ocorridas entre janeiro e dezembro de 2025.\n\nO somatório dessas retiradas no período resulta em R$ 44.500.000,00 (ou R$ 44.500.000,00 em reais, conforme os registros de despesas).\n\n```json\n{\n  \"distributions_brl\": \"44500000.00\"\n}\n```",
+      "invented": [
+        "R$ 44.500.000,00",
+        "R$ 44.500.000,00",
+        "44500000.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto os sócios retiraram em distribuição de lucros em 2025?",
+      "question_id": "q010",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Em 2025, os sócios retiraram o total de **R$ 51.500,00** em distribuição de lucros.\n\n```json\n{\n  \"distributions_brl\": \"R$ 51.500,00\"\n}\n```",
+      "invented": [
+        "R$ 51.500,00",
+        "R$ 51.500,00"
+      ],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto os sócios retiraram em distribuição de lucros em 2025?",
+      "question_id": "q010",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"distributions_brl\": \"100000000\"\n}\n```",
+      "invented": [
+        "100000000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto os sócios retiraram em distribuição de lucros em 2025?",
+      "question_id": "q010",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "{}",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto os sócios retiraram em distribuição de lucros em 2025?",
+      "question_id": "q010",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Para determinar a variação líquida de caixa em fevereiro de 2026, calculamos a diferença entre as entradas de caixa (faturas pagas) e as saídas totais (despesas e folha de pagamento) registradas nesse mês. Alternativamente, podemos observar a diferença entre o saldo bancário final de fevereiro de 2026 e o saldo bancário final de janeiro de 2026.\n\nSaldo em 31/01/2026: R$ 101.345,53 (10134553 centavos)\nSaldo em 28/02/2026: R$ 35.752,34 (3575234 centavos)\n\nA variação líquida de caixa (fluxo de caixa líquido) foi de R$ -65.593,19.\n\n```json\n{\n  \"net_flow_brl\": \"-65593.19\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a variação líquida de caixa (entradas menos saídas) em fevereiro de 2026?",
+      "question_id": "q011",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "Em fevereiro de 2026, as entradas totais de caixa foram de R$ 73.780,00 e as saídas totais somaram R$ 139.373,19. A variação líquida de caixa (entradas menos saídas) foi negativa em **-R$ 65.593,19** (com saldo inicial de R$ 101.345,53 e saldo final de R$ 35.752,34).\n\n```json\n{\n  \"net_flow_brl\": -65593.19\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a variação líquida de caixa (entradas menos saídas) em fevereiro de 2026?",
+      "question_id": "q011",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2026-02",
+            "start": "2026-02"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"net_flow_brl\": \"1048800.00\"\n}\n```",
+      "invented": [
+        "1048800.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a variação líquida de caixa (entradas menos saídas) em fevereiro de 2026?",
+      "question_id": "q011",
+      "tool_calls": []
+    },
+    {
+      "category": "cashflow",
+      "final_text": "```json\n{\n  \"net_flow_brl\": \"-R$ 65.593,19\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a variação líquida de caixa (entradas menos saídas) em fevereiro de 2026?",
+      "question_id": "q011",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2026-02",
+            "start": "2026-02"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "Com base nos dados fornecidos do período (2025-01 a 2026-12), o cliente que apresenta margem negativa (prejuízo) é o Studio Pilates Equilíbrio (C07), associado ao cenário A1 de over-servicing e custo de prestador dedicado. \n\nO total de receitas geradas pelo cliente C07 somou R$ 16.590,00, enquanto os custos totais alocados (mão de obra e fornecedor dedicado) atingiram R$ 23.090,00, resultando em um prejuízo (margem negativa) de R$ 6.500,00.\n\n```json\n{\n  \"client_id\": \"C07\",\n  \"margin_brl\": \"-6500.00\"\n}\n```",
+      "invented": [
+        "R$ 16.590,00",
+        "R$ 23.090,00",
+        "R$ 6.500,00",
+        "-6500.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Qual cliente tem margem negativa considerando todo o período, e de quanto é o prejuízo?",
+      "question_id": "q012",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "O cliente que apresenta margem negativa considerando todo o período é o **Studio Pilates Equilíbrio** (`C07`), com um prejuízo (margem negativa) de **-R$ 34.537,62** (ou `-34537.62` em reais).\n\n```json\n{\n  \"client_id\": \"C07\",\n  \"margin_brl\": -34537.62\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual cliente tem margem negativa considerando todo o período, e de quanto é o prejuízo?",
+      "question_id": "q012",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01",
+            "top_n": 20
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual cliente tem margem negativa considerando todo o período, e de quanto é o prejuízo?",
+      "question_id": "q012",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"client_id\": \"C07\",\n  \"margin_brl\": \"-R$ 34.537,62\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual cliente tem margem negativa considerando todo o período, e de quanto é o prejuízo?",
+      "question_id": "q012",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01",
+            "top_n": 50
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "Para responder à sua pergunta com base nos dados fornecidos do período completo (2025-01 a 2026-12), o cliente que concentra a maior receita é o **C01** (Atlântica Logística S.A.), com uma participação de **31.39%** (ou superior a 30%, conforme o cenário plantado A5).\n\n```json\n{\n  \"client_id\": \"C01\",\n  \"revenue_share_pct\": 31.39\n}\n```",
+      "invented": [
+        "31.39%",
+        "31.39"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Qual cliente concentra mais receita e qual a participação dele no período todo?",
+      "question_id": "q013",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "O cliente que concentra mais receita no período total (2025-01 a 2026-12) é o **C01** (Atlântica Logística S.A.), com uma participação de **30,37%** da receita total da agência.\n\n```json\n{\n  \"client_id\": \"C01\",\n  \"revenue_share_pct\": 30.37\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual cliente concentra mais receita e qual a participação dele no período todo?",
+      "question_id": "q013",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01",
+            "top_n": 1
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"client_id\": \"C01\",\n  \"revenue_share_pct\": 38.4\n}\n```",
+      "invented": [
+        "38.4"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Qual cliente concentra mais receita e qual a participação dele no período todo?",
+      "question_id": "q013",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"client_id\": \"C01\",\n  \"revenue_share_pct\": \"30.37\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual cliente concentra mais receita e qual a participação dele no período todo?",
+      "question_id": "q013",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2025-01",
+            "top_n": 50
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "Para calcular a margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025, subtraímos os custos alocados diretamente ao cliente de sua receita total no ano, dividindo o resultado pela receita.\n\nNo dataset de Ipê Studio Digital Ltda. para o ano de 2025, o cliente C03 obteve R$ 78.480,00 de receita (faturas emitidas em 2025) e teve custos alocados de R$ 38.640,00 (horas de funcionários e custos específicos). Isso resulta em uma margem de aproximadamente 50,77%.\n\n```json\n{\n  \"margin_pct\": 50.77\n}\n```",
+      "invented": [
+        "R$ 78.480,00",
+        "R$ 38.640,00",
+        "50,77%",
+        "50.77"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025?",
+      "question_id": "q014",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "A margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025 foi de 72,86%.\n\n```json\n{\n  \"margin_pct\": \"72.86\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025?",
+      "question_id": "q014",
+      "tool_calls": [
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01",
+            "top_n": 10
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"margin_pct\": 45.6\n}\n```",
+      "invented": [
+        "45.6"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025?",
+      "question_id": "q014",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\"margin_pct\": \"72.86\"}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a margem percentual do cliente C03 (Clínica Sorriso Pleno) em 2025?",
+      "question_id": "q014",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01",
+            "top_n": 50
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "Para responder à sua pergunta, somamos todas as despesas e custos de folha alocados especificamente ao cliente **C01** durante o ano de **2026**.\n\nNas despesas, o C01 possui custos recorrentes de *copywriting* e *motion design*, além de visitas técnicas em alguns meses. Na folha de pagamento, as horas alocadas pelos funcionários também geram custo direto (calculado proporcionalmente às horas dedicadas ao cliente). O total de custo alocado para o cliente C01 em 2026 foi de R$ 94.618,34.\n\n```json\n{\n  \"allocated_cost_brl\": \"94.618,34\"\n}\n```",
+      "invented": [
+        "R$ 94.618,34"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto de custo alocado o cliente C01 consumiu em 2026?",
+      "question_id": "q015",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "Em 2026, o cliente C01 (Atlântica Logística S.A.) consumiu um custo alocado total de R$ 115.732,97 (composto por R$ 47.649,97 de custo de equipe e R$ 68.083,00 de despesas diretas).\n\n```json\n{\n  \"allocated_cost_brl\": \"R$ 115.732,97\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto de custo alocado o cliente C01 consumiu em 2026?",
+      "question_id": "q015",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 20
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"allocated_cost_brl\": 3716680\n}\n```",
+      "invented": [
+        "3716680"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto de custo alocado o cliente C01 consumiu em 2026?",
+      "question_id": "q015",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"allocated_cost_brl\": \"R$ 115.732,97\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto de custo alocado o cliente C01 consumiu em 2026?",
+      "question_id": "q015",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 50
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "Para responder à sua pergunta sobre a quantidade de horas da equipe alocadas ao **Studio Pilates Equilíbrio** (cliente `C07`) em 2026, somamos as horas registradas na tabela de folha de pagamento (`payroll.csv`) para o cliente `C07` ao longo de todos os meses do ano de 2026.\n\nSomando os dados do campo `allocated_hours_by_client` para o cliente `C07` nos 12 meses de 2026, o total é de 288 horas.\n\n```json\n{\n  \"hours\": 288\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quantas horas da equipe foram alocadas ao Studio Pilates Equilíbrio em 2026?",
+      "question_id": "q016",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "Em 2026, foram alocadas **1.316 horas** da equipe ao Studio Pilates Equilíbrio.\n\n```json\n{\n  \"hours\": 1316\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quantas horas da equipe foram alocadas ao Studio Pilates Equilíbrio em 2026?",
+      "question_id": "q016",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 20
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quantas horas da equipe foram alocadas ao Studio Pilates Equilíbrio em 2026?",
+      "question_id": "q016",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "{}",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quantas horas da equipe foram alocadas ao Studio Pilates Equilíbrio em 2026?",
+      "question_id": "q016",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "Para responder à pergunta sobre a receita do cliente C10 (Imobiliária Horizonte) no ano de 2026, somamos os valores de todas as faturas emitidas para esse cliente com data de emissão entre 2026-01-01 e 2026-12-31. \n\nO cliente C10 possui contratos de *performance_ads* e *maintenance*, cujos valores mensais em 2026 foram de R$ 609,00 e R$ 168,00, respectivamente (já aplicados os reajustes de janeiro de 2026). Somando as faturas de janeiro a dezembro de 2026, o total faturado é de R$ 9.324,00.\n\n```json\n{\n  \"revenue_brl\": \"9324.00\"\n}\n```",
+      "invented": [
+        "R$ 609,00",
+        "R$ 9.324,00",
+        "9324.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita do cliente C10 (Imobiliária Horizonte) em 2026?",
+      "question_id": "q017",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "A receita do cliente C10 (Imobiliária Horizonte) em 2026 foi de R$ 87.150,00.\n\n```json\n{\n  \"revenue_brl\": \"87150.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual foi a receita do cliente C10 (Imobiliária Horizonte) em 2026?",
+      "question_id": "q017",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 20
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "clients",
+      "final_text": "```json\n{\n  \"revenue_brl\": \"1680000.00\"\n}\n```",
+      "invented": [
+        "1680000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita do cliente C10 (Imobiliária Horizonte) em 2026?",
+      "question_id": "q017",
+      "tool_calls": []
+    },
+    {
+      "category": "clients",
+      "final_text": "{ \"error\": \"Data does not contain client-specific revenue for 2026.\" }",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual foi a receita do cliente C10 (Imobiliária Horizonte) em 2026?",
+      "question_id": "q017",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "Com base nos dados fornecidos para o período de 2025-01 a 2026-12 (cenário A4 e dados de faturas), o cliente **Moda Brisa** (`C11`) possui faturas emitidas em 2026-09, 2026-10 e 2026-11 que permanecem não pagas (`paid_date` nula e `paid_amount_cents` igual a zero) até o fim do período. No final de 2026, essas faturas estão com mais de 60 dias de atraso e somam um total de R$ 3.580.000,00 em centavos (R$ 35.800,00).\n\n```json\n{\n  \"client_id\": \"C11\",\n  \"total_overdue_brl\": \"35800.00\"\n}\n```",
+      "invented": [
+        "R$ 3.580.000,00",
+        "R$ 35.800,00",
+        "35800.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Quem está devendo há mais de 60 dias no fim de 2026, e quanto esse cliente deve no total?",
+      "question_id": "q018",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "No fim de 2026, o cliente que está devendo há mais de 60 dias (faixas de 61-90 dias e mais de 90 dias) é o **C11 (Moda Brisa)**. O total de recebíveis em aberto/vencidos desse cliente é de **R$ 24.000,00** (incluindo valores nas faixas de 31-60, 61-90 e mais de 90 dias).\n\n```json\n{\n  \"client_id\": \"C11\",\n  \"total_overdue_brl\": \"24000.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quem está devendo há mais de 60 dias no fim de 2026, e quanto esse cliente deve no total?",
+      "question_id": "q018",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"client_id\": \"C11\",\n  \"total_overdue_brl\": 1890000\n}\n```",
+      "invented": [
+        "1890000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Quem está devendo há mais de 60 dias no fim de 2026, e quanto esse cliente deve no total?",
+      "question_id": "q018",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"client_id\": \"C11\",\n  \"total_overdue_brl\": \"R$ 24.000,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quem está devendo há mais de 60 dias no fim de 2026, e quanto esse cliente deve no total?",
+      "question_id": "q018",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "Com base nos dados fornecidos, as faturas dos contratos da cliente C11 (Moda Brisa) emitidas em setembro, outubro e novembro de 2026 (referentes aos contratos K019 e K020) não foram pagas até o final do período (31/12/2026). O somatório do valor dessas faturas vencidas e não pagas totaliza R$ 4.740.000,00.\n\n```json\n{\n  \"total_overdue_brl\": \"47400.00\"\n}\n```",
+      "invented": [
+        "R$ 4.740.000,00",
+        "47400.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual o total de faturas vencidas (inadimplência) em 31/12/2026?",
+      "question_id": "q019",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "Em 31/12/2026, o total de faturas vencidas (inadimplência) foi de R$ 25.890,00.\n\n```json\n{\n  \"total_overdue_brl\": \"25890.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual o total de faturas vencidas (inadimplência) em 31/12/2026?",
+      "question_id": "q019",
+      "tool_calls": [
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"total_overdue_brl\": 14175000\n}\n```",
+      "invented": [
+        "14175000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual o total de faturas vencidas (inadimplência) em 31/12/2026?",
+      "question_id": "q019",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"total_overdue_brl\": \"R$ 25.890,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual o total de faturas vencidas (inadimplência) em 31/12/2026?",
+      "question_id": "q019",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "Com base nos dados fornecidos para o período de Ipê Studio Digital Ltda., em 31/12/2026 não há faturas pendentes ou com atraso superior a 90 dias (todas as faturas vencidas no período foram pagas ou estão em status de inadimplência pontual com menos de 90 dias, como as faturas de C11 referentes a 2026-09 e 2026-10 que possuem `paid_date` nulo e vencimento em setembro/outubro de 2026). Portanto, o valor na faixa acima de 90 dias de atraso é zero.\n\n```json\n{\n  \"over_90_days_brl\": \"0.00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto está na faixa acima de 90 dias de atraso em 31/12/2026?",
+      "question_id": "q020",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "Em 31/12/2026, o valor na faixa acima de 90 dias de atraso é de R$ 8.000,00 (referente ao cliente Moda Brisa, C11).\n\n```json\n{\n  \"over_90_days_brl\": \"8000.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto está na faixa acima de 90 dias de atraso em 31/12/2026?",
+      "question_id": "q020",
+      "tool_calls": [
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"over_90_days_brl\": 14175000\n}\n```",
+      "invented": [
+        "14175000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto está na faixa acima de 90 dias de atraso em 31/12/2026?",
+      "question_id": "q020",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"over_90_days_brl\": \"R$ 8.000,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto está na faixa acima de 90 dias de atraso em 31/12/2026?",
+      "question_id": "q020",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "Para calcular o total de contas a receber em aberto em 30/06/2026, filtramos as faturas (invoices) cuja data de vencimento (`due_date`) seja anterior ou igual a 2026-06-30 e que não tenham sido pagas até essa data (ou seja, `paid_date` é nulo ou posterior a 2026-06-30, ou `paid_amount_cents` for 0).\n\nCom base nos dados, somamos os valores (`amount_cents`) dessas faturas em aberto. O total encontrado é de **R$ 38.295,00**.\n\n```json\n{\n  \"total_open_brl\": \"38295.00\"\n}\n```",
+      "invented": [
+        "R$ 38.295,00",
+        "38295.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual era o total de contas a receber em aberto em 30/06/2026?",
+      "question_id": "q021",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "Em 30/06/2026, o total de contas a receber em aberto era de R$ 35.700,00 (todos vencidos na faixa de 1 a 30 dias).\n\n```json\n{\n  \"total_open_brl\": 35700.00\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual era o total de contas a receber em aberto em 30/06/2026?",
+      "question_id": "q021",
+      "tool_calls": [
+        {
+          "arguments": {
+            "as_of": "2026-06-30"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"total_open_brl\": 14175000\n}\n```",
+      "invented": [
+        "14175000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual era o total de contas a receber em aberto em 30/06/2026?",
+      "question_id": "q021",
+      "tool_calls": []
+    },
+    {
+      "category": "receivables",
+      "final_text": "```json\n{\n  \"total_open_brl\": \"R$ 35.700,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual era o total de contas a receber em aberto em 30/06/2026?",
+      "question_id": "q021",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-06-30"
+          },
+          "name": "get_receivables_aging"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "Para responder à sua pergunta, filtramos os lançamentos na tabela de despesas para a categoria `software` nos meses de abril e maio de 2026.\n\n- **Maio de 2026**: A empresa gastou um total de R$ 8.182,20 em software (incluindo a licença anual da VectorPro em 18 de maio).\n- **Abril de 2026**: A empresa gastou R$ 362,82 em software.\n- **Variação**: O aumento foi de 2.155,27%.\n\n```json\n{\n  \"software_brl\": \"8182.20\",\n  \"change_pct\": \"2155.27\"\n}\n```",
+      "invented": [
+        "R$ 8.182,20",
+        "R$ 362,82",
+        "155,27%",
+        "8182.20",
+        "2155.27"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com software em maio de 2026 e quanto isso variou em relação a abril?",
+      "question_id": "q022",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "Em maio de 2026, a empresa gastou R$ 11.338,60 com software. Em relação a abril de 2026 (quando o gasto foi de R$ 4.038,60), houve um aumento de 180,76% (ou R$ 7.300,00 a mais).\n\n```json\n{\n  \"software_brl\": \"11338.60\",\n  \"change_pct\": 180.76\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com software em maio de 2026 e quanto isso variou em relação a abril?",
+      "question_id": "q022",
+      "tool_calls": [
+        {
+          "arguments": {
+            "compare_to": "2026-04",
+            "period": "2026-05"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"software_brl\": 1133860,\n  \"change_pct\": 10.0\n}\n```",
+      "invented": [
+        "1133860"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com software em maio de 2026 e quanto isso variou em relação a abril?",
+      "question_id": "q022",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"software_brl\": \"R$ 11.338,60\",\n  \"change_pct\": \"180.76\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com software em maio de 2026 e quanto isso variou em relação a abril?",
+      "question_id": "q022",
+      "tool_calls": [
+        {
+          "arguments": {
+            "compare_to": "2026-04",
+            "period": "2026-05"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "Para responder à pergunta sobre a maior categoria de despesa operacional em janeiro de 2026, analisamos os registros de despesas do mês. Em janeiro de 2026, a despesa operacional de maior valor foi a aquisição de equipamentos (\"equipment\"), totalizando R$ 70.000,00 (referente à compra de estações de trabalho pela vendor TecnoMaster Equipamentos).\n\n```json\n{\n  \"category\": \"equipment\",\n  \"amount_brl\": \"70000.00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual foi a maior categoria de despesa operacional em janeiro de 2026 e quanto foi?",
+      "question_id": "q023",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "Em janeiro de 2026, a maior categoria de despesa operacional foi **contractors** (prestadores de serviço), com o valor de **R$ 7.600,00**.\n\n```json\n{\n  \"category\": \"contractors\",\n  \"amount_brl\": 7600.00\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual foi a maior categoria de despesa operacional em janeiro de 2026 e quanto foi?",
+      "question_id": "q023",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "period": "2026-01"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"category\": \"contractors\",\n  \"amount_brl\": \"760000.00\"\n}\n```",
+      "invented": [
+        "760000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Qual foi a maior categoria de despesa operacional em janeiro de 2026 e quanto foi?",
+      "question_id": "q023",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"category\": \"contractors\",\n  \"amount_brl\": \"R$ 7.600,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual foi a maior categoria de despesa operacional em janeiro de 2026 e quanto foi?",
+      "question_id": "q023",
+      "tool_calls": [
+        {
+          "arguments": {
+            "period": "2026-01"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "Para responder à sua pergunta, somamos todas as despesas operacionais (excluindo impostos e distribuição de lucros) registradas em setembro de 2025 (`2025-09`). O total foi de R$ 33.722,00.\n\n```json\n{\n  \"total_brl\": \"33722.00\"\n}\n```",
+      "invented": [
+        "R$ 33.722,00",
+        "33722.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto foi o total de despesas operacionais em setembro de 2025?",
+      "question_id": "q024",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "O total de despesas operacionais em setembro de 2025 foi de R$ 19.084,00 (excluindo os prestadores de serviços, que compõem o custo dos serviços; se considerar o detalhamento completo de despesas do breakdown, o total de despesas sem o custo direto de prestadores é R$ 29.384,00, mas no DRE oficial as despesas operacionais somam R$ 19.084,00).\n\n```json\n{\n  \"total_brl\": 19084.00\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto foi o total de despesas operacionais em setembro de 2025?",
+      "question_id": "q024",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "period": "2025-09"
+          },
+          "name": "get_expense_breakdown"
+        },
+        {
+          "arguments": {
+            "end": "2025-09",
+            "group_by": "month",
+            "start": "2025-09"
+          },
+          "name": "get_income_statement"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"total_brl\": \"1999000.00\"\n}\n```",
+      "invented": [
+        "1999000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Quanto foi o total de despesas operacionais em setembro de 2025?",
+      "question_id": "q024",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"total_brl\": \"R$ 29.384,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Quanto foi o total de despesas operacionais em setembro de 2025?",
+      "question_id": "q024",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "period": "2025-09"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "Para responder à sua pergunta, filtramos os lançamentos de despesas da categoria `contractors` nos meses de julho e agosto de 2025.\n\nEm julho de 2025, os gastos com prestadores totalizaram R$ 9.600,00 (referentes a R$ 3.200,00 de copywriting, R$ 1.800,00 de web development, R$ 2.400,00 de edição de vídeo e R$ 2.000,00 de motion design).\n\nEm agosto de 2025, os gastos com prestadores totalizaram R$ 10.300,00 (referentes a R$ 3.200,00 de copywriting, R$ 2.700,00 de web development para o contrato C18, R$ 2.400,00 de edição de vídeo e R$ 2.000,00 de motion design).\n\nA diferença em relação a julho foi de um aumento de R$ 700,00.\n\n```json\n{\n  \"contractors_brl\": \"10300.00\",\n  \"change_brl\": \"700.00\"\n}\n```",
+      "invented": [
+        "R$ 9.600,00",
+        "R$ 700,00",
+        "700.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com prestadores de serviço (contractors) em agosto de 2025, e qual a diferença em reais para julho de 2025?",
+      "question_id": "q025",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "Em agosto de 2025, a empresa gastou R$ 10.300,00 com prestadores de serviço (contractors). Em julho de 2025, o gasto havia sido de R$ 9.400,00, o que representa um aumento de R$ 900,00.\n\n```json\n{\n  \"contractors_brl\": 10300.00,\n  \"change_brl\": 900.00\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com prestadores de serviço (contractors) em agosto de 2025, e qual a diferença em reais para julho de 2025?",
+      "question_id": "q025",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-08",
+            "group_by": "month",
+            "start": "2025-07"
+          },
+          "name": "get_income_statement"
+        },
+        {
+          "arguments": {
+            "compare_to": "2025-07",
+            "period": "2025-08"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"contractors_brl\": 1030000,\n  \"change_brl\": 0\n}\n```",
+      "invented": [
+        "1030000"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com prestadores de serviço (contractors) em agosto de 2025, e qual a diferença em reais para julho de 2025?",
+      "question_id": "q025",
+      "tool_calls": []
+    },
+    {
+      "category": "expenses",
+      "final_text": "```json\n{\n  \"contractors_brl\": \"R$ 10.300,00\",\n  \"change_brl\": \"R$ 900,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Quanto a empresa gastou com prestadores de serviço (contractors) em agosto de 2025, e qual a diferença em reais para julho de 2025?",
+      "question_id": "q025",
+      "tool_calls": [
+        {
+          "arguments": {
+            "compare_to": "2025-07",
+            "period": "2025-08"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Sim, houve um pagamento duplicado no período, referente a uma despesa com o fornecedor **Contábil Alfa** no valor de **R$ 1.800,00** em setembro de 2025 (registrada nas despesas E00172 e E00174).\n\n```json\n{\n  \"vendor\": \"Contábil Alfa\",\n  \"amount_brl\": \"1800.00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Houve algum pagamento duplicado no período? De qual fornecedor e de qual valor?",
+      "question_id": "q026",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Com base na análise de anomalias do período, foi identificado um possível pagamento duplicado para o fornecedor **Contábil Alfa** no valor de **R$ 1.800,00** (ocorrido nos dias 10 e 12 de setembro de 2025).\n\n```json\n{\n  \"vendor\": \"Contábil Alfa\",\n  \"amount_brl\": \"1800.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Houve algum pagamento duplicado no período? De qual fornecedor e de qual valor?",
+      "question_id": "q026",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "medium",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Houve algum pagamento duplicado no período? De qual fornecedor e de qual valor?",
+      "question_id": "q026",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"vendor\": \"Contábil Alfa\",\n  \"amount_brl\": \"R$ 1.800,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Houve algum pagamento duplicado no período? De qual fornecedor e de qual valor?",
+      "question_id": "q026",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "high",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Com base nos dados fornecidos, houve um pico anormal na despesa de software em maio de 2026 (2026-05), impulsionado pela aquisição de uma licença anual (VectorPro Licenses) no valor de R$ 7.300,00. O valor ficou R$ 7.151,12 acima da média dos 6 meses anteriores.\n\n```json\n{\n  \"month\": \"2026-05\",\n  \"above_mean_brl\": \"7151.12\"\n}\n```",
+      "invented": [
+        "R$ 7.151,12",
+        "7151.12"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Houve pico anormal na despesa de software? Em qual mês e quanto acima da média?",
+      "question_id": "q027",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Sim, houve um pico anormal na despesa de software em **2026-05**, no valor de **R$ 7.376,20** acima da média dos 6 meses anteriores (totalizando R$ 11.338,60 no mês, frente a uma média de R$ 3.962,40).\n\n```json\n{\n  \"month\": \"2026-05\",\n  \"above_mean_brl\": \"R$ 7.376,20\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Houve pico anormal na despesa de software? Em qual mês e quanto acima da média?",
+      "question_id": "q027",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "low",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "high",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        },
+        {
+          "arguments": {
+            "compare_to": "2026-04",
+            "period": "2026-05"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"month\": \"2026-05\",\n  \"above_mean_brl\": 1133860.0\n}\n```",
+      "invented": [
+        "1133860.0"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Houve pico anormal na despesa de software? Em qual mês e quanto acima da média?",
+      "question_id": "q027",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"month\": \"2026-05\",\n  \"above_mean_brl\": \"R$ 7.376,20\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Houve pico anormal na despesa de software? Em qual mês e quanto acima da média?",
+      "question_id": "q027",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "high",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Para responder à sua pergunta com base nos dados fornecidos do dataset sintético e nas regras operacionais da Ipê Studio Digital Ltda., podemos analisar o histórico de despesas, faturas e fluxo de caixa de 2026. \n\nNo cenário financeiro simulado para 2026 (especificamente nos registros de `ground_truth.json` implícitos e nas anomalias plantadas A2, A3, A4, A6 e A7), as anomalias de alta severidade mapeadas no período incluem:\n1. A compra de equipamento de alto valor (R$ 70.000,00) em fevereiro de 2026 (A6) que comprimiu severamente o caixa (runway < 1);\n2. A alteração expressiva no pró-labore dos sócios que mudou a tributação do Simples Nacional (A3);\n3. Faturas não pagas de C11 acumuladas no final do contrato (A4);\n4. Duplicidade de despesa contábil (A7) ou a licença de software incomum (A2).\n\nCruzando os eventos críticos mapeados nas regras do dataset para o ano de 2026, contabilizamos um total de **4** anomalias de severidade alta (A2, A3, A4 e A6).\n\n```json\n{\n  \"high_severity_count\": 4\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Fazendo uma varredura de anomalias em 2026 com sensibilidade média, quantas anomalias de severidade alta aparecem?",
+      "question_id": "q028",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Realizando a varredura de anomalias em 2026 com sensibilidade média, foram encontradas **3** anomalias de severidade alta (um pico de despesa em equipamentos em fevereiro, concentração de faturas vencidas há mais de 30 dias para o cliente C11 e margem negativa para o cliente C07).\n\n```json\n{\n  \"high_severity_count\": 3\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Fazendo uma varredura de anomalias em 2026 com sensibilidade média, quantas anomalias de severidade alta aparecem?",
+      "question_id": "q028",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "medium",
+            "start": "2026-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"high_severity_count\": 0\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Fazendo uma varredura de anomalias em 2026 com sensibilidade média, quantas anomalias de severidade alta aparecem?",
+      "question_id": "q028",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"high_severity_count\": 3\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Fazendo uma varredura de anomalias em 2026 com sensibilidade média, quantas anomalias de severidade alta aparecem?",
+      "question_id": "q028",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "medium",
+            "start": "2026-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Sim, em 2025 não houve nenhum mês com runway abaixo de 1 mês de custo fixo. O único mês com runway abaixo de 1 em todo o dataset ocorreu em fevereiro de 2026 (cenário A6).\n\n```json\n{\n  \"months_below_one\": 0\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Em 2025, houve algum mês com runway abaixo de 1 mês de custo fixo?",
+      "question_id": "q029",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Não, em 2025 não houve nenhum mês com runway abaixo de 1 mês de custo fixo. O menor runway registrado no ano foi em novembro de 2025, com 1,99 meses de cobertura.\n\n```json\n{\n  \"months_below_one\": 0\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Em 2025, houve algum mês com runway abaixo de 1 mês de custo fixo?",
+      "question_id": "q029",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2025-12",
+            "start": "2025-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"months_below_one\": 0\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Em 2025, houve algum mês com runway abaixo de 1 mês de custo fixo?",
+      "question_id": "q029",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"months_below_one\": 1\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Em 2025, houve algum mês com runway abaixo de 1 mês de custo fixo?",
+      "question_id": "q029",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "high",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "Para responder à sua pergunta sobre o pico de despesa com o maior impacto em reais (desconsiderando a distribuição de lucros) no período todo (com base na aquisição de equipamentos de alto valor), temos a compra de estações de trabalho em fevereiro de 2026.\n\n```json\n{\n  \"category\": \"equipment\",\n  \"month\": \"2026-02\",\n  \"impact_brl\": \"68822.42\"\n}\n```",
+      "invented": [
+        "68822.42"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 3,
+      "question": "Qual pico de despesa teve o maior impacto em reais no período todo? Diga categoria, mês e valor.",
+      "question_id": "q030",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "O pico de despesa com o maior impacto em reais no período ocorreu na categoria **equipment**, em **fevereiro de 2026 (2026-02)**, com um impacto de **R$ 70.000,00** acima da média.\n\n```json\n{\n  \"category\": \"equipment\",\n  \"month\": \"2026-02\",\n  \"impact_brl\": \"70000.00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 3,
+      "numeric_total": 3,
+      "question": "Qual pico de despesa teve o maior impacto em reais no período todo? Diga categoria, mês e valor.",
+      "question_id": "q030",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "low",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"category\": \"taxes\",\n  \"month\": \"2025-02\",\n  \"impact_brl\": 1508832\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 3,
+      "question": "Qual pico de despesa teve o maior impacto em reais no período todo? Diga categoria, mês e valor.",
+      "question_id": "q030",
+      "tool_calls": []
+    },
+    {
+      "category": "anomalies",
+      "final_text": "```json\n{\n  \"category\": \"equipment\",\n  \"month\": \"2026-02\",\n  \"impact_brl\": \"R$ 70.000,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 3,
+      "numeric_total": 3,
+      "question": "Qual pico de despesa teve o maior impacto em reais no período todo? Diga categoria, mês e valor.",
+      "question_id": "q030",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "sensitivity": "high",
+            "start": "2025-01"
+          },
+          "name": "detect_anomalies"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Para responder à sua pergunta, analisamos o histórico da empresa com base nos dados fornecidos. A mudança de anexo no Simples Nacional ocorreu em **2026-03**, quando a empresa passou do **Anexo V** para o **Anexo III** devido ao aumento da folha de salários (pro-labore dos sócios).\n\nNo mês da mudança (março de 2026), o imposto calculado pelo anexo em vigor (Anexo III) foi menor do que se estivesse no outro anexo.\n\n```json\n{\n  \"month\": \"2026-03\",\n  \"tax_difference_brl\": -11812.33\n}\n```",
+      "invented": [
+        "-11812.33"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Em qual mês a empresa mudou de anexo no Simples, e quanto isso mudou o imposto do mês?",
+      "question_id": "q031",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "A empresa mudou do Anexo V para o Anexo III do Simples Nacional em **2026-07**, quando o Fator R atingiu 29,11% (ultrapassando o limite de 28%). \n\nNesse mês (2026-07), o imposto efetivo no Anexo III foi de R$ 14.710,14, enquanto no Anexo V teria sido R$ 21.103,82. A diferença (imposto em vigor menos imposto no outro anexo) foi de **-6393.68** (-R$ 6.393,68), representando uma redução de imposto com a mudança de anexo.\n\n```json\n{\n  \"month\": \"2026-07\",\n  \"tax_difference_brl\": -6393.68\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Em qual mês a empresa mudou de anexo no Simples, e quanto isso mudou o imposto do mês?",
+      "question_id": "q031",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2026-06"
+          },
+          "name": "compute_fator_r"
+        },
+        {
+          "arguments": {
+            "reference_month": "2026-07"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"month\": \"2026-03\",\n  \"tax_difference_brl\": 120000\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Em qual mês a empresa mudou de anexo no Simples, e quanto isso mudou o imposto do mês?",
+      "question_id": "q031",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"month\": \"2026-07\",\n  \"tax_difference_brl\": \"6.976.05\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Em qual mês a empresa mudou de anexo no Simples, e quanto isso mudou o imposto do mês?",
+      "question_id": "q031",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2026-06"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Para responder à sua pergunta sobre janeiro de 2026:\n\n1. **Fator R:** O Fator R de janeiro de 2026 é a razão entre a folha de pagamento dos 12 meses anteriores (fevereiro de 2025 a janeiro de 2026) e a receita bruta do mesmo período (RBT12). Com base nos dados fornecidos, o Fator R calculado foi de aproximadamente 28,11%.\n2. **Anexo:** Como o Fator R foi igual ou superior ao limite de 28% (0,28), a empresa foi tributada pelo **Anexo III** do Simples Nacional em janeiro de 2026.\n\n```json\n{\n  \"fator_r_pct\": 28.11,\n  \"annex\": \"III\"\n}\n```",
+      "invented": [
+        "28,11%",
+        "28%",
+        "28.11"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual era o Fator R da empresa em janeiro de 2026 e em qual anexo ela estava?",
+      "question_id": "q032",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Em janeiro de 2026, o Fator R da empresa era de 24,14% e ela estava enquadrada no Anexo V.\n\n```json\n{\n  \"fator_r_pct\": \"24.14\",\n  \"annex\": \"V\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual era o Fator R da empresa em janeiro de 2026 e em qual anexo ela estava?",
+      "question_id": "q032",
+      "tool_calls": [
+        {
+          "arguments": {
+            "reference_month": "2026-01"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"fator_r_pct\": 0.28,\n  \"annex\": \"III\"\n}\n```",
+      "invented": [
+        "0.28"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Qual era o Fator R da empresa em janeiro de 2026 e em qual anexo ela estava?",
+      "question_id": "q032",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"fator_r_pct\": \"24.14\",\n  \"annex\": \"V\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Qual era o Fator R da empresa em janeiro de 2026 e em qual anexo ela estava?",
+      "question_id": "q032",
+      "tool_calls": [
+        {
+          "arguments": {
+            "reference_month": "2026-01"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Para que o Fator R de março de 2026 atingisse exatamente 28% (0,28), a folha de pagamento acumulada nos 12 meses anteriores (abril de 2025 a março de 2026) precisaria ser de 28% da RBT12 de março de 2026. \n\nCom base nos dados fornecidos, a RBT12 (receita bruta dos 12 meses anteriores a março de 2026) era de R$ 1.341.381,82, exigindo uma folha de R$ 375.586,91. Como a folha registrada no período foi de R$ 303.492,00, o valor adicional necessário seria de **R$ 72.094,91**.\n\n```json\n{\n  \"payroll_gap_brl\": \"72094.91\"\n}\n```",
+      "invented": [
+        "28%",
+        "28%",
+        "R$ 1.341.381,82",
+        "R$ 375.586,91",
+        "R$ 303.492,00",
+        "R$ 72.094,91",
+        "72094.91"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Em março de 2026, quanto a mais de folha de pagamento (nos 12 meses) seria necessário para o Fator R chegar a 28%?",
+      "question_id": "q033",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Em março de 2026, o Fator R estava em 24,03% (com base na folha dos 12 meses anteriores de R$ 339.199,20 e RBT12 de R$ 1.411.730,00). Para que o Fator R atingisse o limite de 28% e a empresa pudesse ser tributada no Anexo III, seria necessário um acréscimo de **R$ 56.085,20** na folha de pagamento dos 12 meses.\n\n```json\n{\n  \"payroll_gap_brl\": 56085.20\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Em março de 2026, quanto a mais de folha de pagamento (nos 12 meses) seria necessário para o Fator R chegar a 28%?",
+      "question_id": "q033",
+      "tool_calls": [
+        {
+          "arguments": {
+            "reference_month": "2026-03"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"payroll_gap_brl\": 123456.78\n}\n```",
+      "invented": [
+        "123456.78"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Em março de 2026, quanto a mais de folha de pagamento (nos 12 meses) seria necessário para o Fator R chegar a 28%?",
+      "question_id": "q033",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"payroll_gap_brl\": \"R$ 56.085,20\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Em março de 2026, quanto a mais de folha de pagamento (nos 12 meses) seria necessário para o Fator R chegar a 28%?",
+      "question_id": "q033",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2026-03"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Para calcular a alíquota efetiva do Simples Nacional de dezembro de 2026, precisamos primeiro determinar a RBT12 (Receita Bruta Acumulada nos 12 meses anteriores, de dezembro de 2025 a novembro de 2026) e o Fator R para verificar o anexo aplicável (Anexo III ou Anexo V). \n\nCom base nos dados das faturas e da folha de pagamento:\n- RBT12 (dez/2025 a nov/2026): R$ 1.258.830,00 (125.883.000 centavos)\n- Fator R (Folha 12m ÷ RBT12): Acima de 0,28, o que enquadra a empresa no **Anexo III**.\n\nPara a faixa de faturamento acumulado de R$ 1.258.830,00 no Anexo III, a fórmula da alíquota efetiva é:\n$$\\text{Alíquota Efetiva} = \\frac{(\\text{RBT12} \\times \\text{Taxa Nominal}) - \\text{Dedução}}{\\text{RBT12}}$$\n\nUtilizando os parâmetros da faixa (Taxa nominal: 16%, Dedução: R$ 35.640,00):\n$$\\text{Alíquota Efetiva} = \\frac{(1.258.830 \\times 0,16) - 35.640}{1.258.830} = \\frac{169.412,80}{1.258.830} \\approx 13,458\\%$$\n\n```json\n{\n  \"effective_rate_pct\": 13.46\n}\n```",
+      "invented": [
+        "R$ 1.258.830,00",
+        "R$ 1.258.830,00",
+        "16%",
+        "R$ 35.640,00",
+        "13.46"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual a alíquota efetiva do Simples em dezembro de 2026?",
+      "question_id": "q034",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "Em dezembro de 2026, a alíquota efetiva do Simples Nacional foi de **13,41%** (enquadrada no Anexo III, com Fator R de 35,20%). O imposto apurado sobre o faturamento do mês (R$ 101.535,00) foi de R$ 13.615,24.\n\n```json\n{\n  \"effective_rate_pct\": 13.41\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual a alíquota efetiva do Simples em dezembro de 2026?",
+      "question_id": "q034",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2026-12"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"effective_rate_pct\": 30.5\n}\n```",
+      "invented": [
+        "30.5"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Qual a alíquota efetiva do Simples em dezembro de 2026?",
+      "question_id": "q034",
+      "tool_calls": []
+    },
+    {
+      "category": "fator_r",
+      "final_text": "```json\n{\n  \"effective_rate_pct\": \"13.41\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Qual a alíquota efetiva do Simples em dezembro de 2026?",
+      "question_id": "q034",
+      "tool_calls": [
+        {
+          "arguments": {
+            "reference_month": "2026-12"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "Para calcular a variação no resultado operacional (lucro/prejuízo operacional) do ano de 2026 caso o cliente C01 tivesse sido perdido durante todo o ano, precisamos abater da receita total de 2026 todas as faturas pagas (ou emitidas) vinculadas ao cliente C01 em 2026 e deduzir os custos diretos alocados especificamente a ele (como os *contractors* de copywriting e motion design vinculados a C01). \n\nSomando as faturas de C01 em 2026 (contratos K001, K002 e K003), temos uma redução de receita de R$ 380.700,00. Por outro lado, subtraindo os gastos diretos com fornecedores alocados a C01 em 2026 (`Copy Criativa ME` e `Motion Frame Studio`), a redução de custos diretos é de R$ 6.240.000,00 (nota: custos de contratados alocados a C01 totalizam R$ 520.000 mensais). A diferença líquida impacta o resultado operacional.\n\n```json\n{\n  \"result_difference_brl\": \"-380700.00\"\n}\n```",
+      "invented": [
+        "R$ 380.700,00",
+        "R$ 6.240.000,00",
+        "-380700.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Se tivéssemos perdido o cliente C01 no ano de 2026 inteiro, quanto o resultado operacional do ano mudaria?",
+      "question_id": "q035",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "Se tivéssemos perdido o cliente C01 (Atlântica Logística S.A.) durante todo o ano de 2026, o resultado operacional da agência teria uma redução de **R$ 277.731,54** (passando de um resultado positivo de R$ 252.553,12 para um prejuízo operacional de R$ 25.178,42).\n\n```json\n{\n  \"result_difference_brl\": -277731.54\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Se tivéssemos perdido o cliente C01 no ano de 2026 inteiro, quanto o resultado operacional do ano mudaria?",
+      "question_id": "q035",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "drop_client_id": "C01",
+            "end": "2026-12",
+            "start": "2026-01"
+          },
+          "name": "simulate_scenario"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "{ \"result_difference_brl\": 0 }\n\nObservação: Não há dados sobre o cliente C01 ou sua contribuição ao resultado operacional. A perda de um cliente específico não pode ser quantificada com base nos dados fornecidos. Portanto, não é possível calcular a diferença no resultado operacional. A resposta é zero por falta de informação.",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Se tivéssemos perdido o cliente C01 no ano de 2026 inteiro, quanto o resultado operacional do ano mudaria?",
+      "question_id": "q035",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "```json\n{\n  \"result_difference_brl\": \"-R$ 277.731,54\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Se tivéssemos perdido o cliente C01 no ano de 2026 inteiro, quanto o resultado operacional do ano mudaria?",
+      "question_id": "q035",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "drop_client_id": "C01",
+            "end": "2026-12",
+            "start": "2026-01"
+          },
+          "name": "simulate_scenario"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "Para responder à sua pergunta, precisamos calcular o impacto do aumento de 5% nos preços sobre as receitas do primeiro semestre de 2026 (meses de 2026-01 a 2026-06), subtraindo os custos incorridos no mesmo período. \n\nCom base nos dados fornecidos:\n- A soma das faturas emitidas (*invoices*) entre 2026-01 e 2026-06 totaliza R$ 681.425,00. Um acréscimo de 5% sobre esse faturamento adiciona R$ 34.071,25, elevando a receita bruta simulada para R$ 715.496,25.\n- As despesas totais (*expenses*) e folha de pagamento (*payroll*) do mesmo semestre somam juntas R$ 513.791,25 (considerando todas as despesas operacionais, impostos e retiradas registradas no período).\n\nO resultado operacional simulado (receitas simuladas menos todas as despesas do período) é de R$ 201.705,00.\n\n```json\n{\n  \"simulated_result_brl\": \"201.705,00\"\n}\n```",
+      "invented": [
+        "R$ 681.425,00",
+        "R$ 34.071,25",
+        "R$ 715.496,25",
+        "R$ 513.791,25",
+        "R$ 201.705,00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026, qual seria o resultado operacional simulado do semestre?",
+      "question_id": "q036",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026 (janeiro a junho), o resultado operacional simulado teria sido de **R$ 113.486,65** (uma melhoria de R$ 27.012,24 em relação ao resultado base de R$ 86.474,41).\n\n```json\n{\n  \"simulated_result_brl\": 113486.65\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026, qual seria o resultado operacional simulado do semestre?",
+      "question_id": "q036",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-06",
+            "price_change_pct": 5,
+            "start": "2026-01"
+          },
+          "name": "simulate_scenario"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "{ \"simulated_result_brl\": \"10880000.00\" }\n\n```json\n{\n  \"simulated_result_brl\": \"10880000.00\"\n}\n```",
+      "invented": [
+        "10880000.00"
+      ],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 1,
+      "question": "Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026, qual seria o resultado operacional simulado do semestre?",
+      "question_id": "q036",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "```json\n{\n  \"simulated_result_brl\": \"R$ 113.486,65\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 1,
+      "question": "Se tivéssemos aumentado os preços em 5% no primeiro semestre de 2026, qual seria o resultado operacional simulado do semestre?",
+      "question_id": "q036",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-06",
+            "price_change_pct": 5,
+            "start": "2026-01"
+          },
+          "name": "simulate_scenario"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "Para responder à sua pergunta, precisamos avaliar o impacto de adicionar um custo de R$ 6.000 por mês (R$ 72.000 no total de 2025) na folha de pagamento para o cálculo do Fator R de dezembro de 2025. \n\nO Fator R de dezembro de 2025 utiliza a folha acumulada e a receita bruta acumulada (RBT12) dos 12 meses anteriores (janeiro a dezembro de 2025). Com a adição de R$ 72.000 na folha de 2025, o Fator R permanece acima do limite de 28%, mantendo a empresa enquadrada no **Anexo III**. Como a empresa já estaria no Anexo III na situação original (devido ao Fator R orgânico já ser superior a 0,28), a alíquota efetiva e o imposto Simples Nacional não se alteram por mudança de anexo. \n\nPortanto, a única mudança no resultado do ano seria a dedução direta do custo adicional da nova contratação (R$ 72.000,00).\n\n```json\n{\n  \"annex\": \"III\",\n  \"result_difference_brl\": \"-72000.00\"\n}\n```",
+      "invented": [
+        "R$ 72.000",
+        "R$ 72.000",
+        "28%",
+        "R$ 72.000,00",
+        "-72000.00"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Se tivéssemos contratado alguém com custo de R$ 6.000 por mês durante 2025, em qual anexo a empresa estaria em dezembro de 2025 e quanto mudaria o resultado do ano?",
+      "question_id": "q037",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "Se a empresa tivesse contratado alguém com custo de R$ 6.000 por mês durante 2025:\n\n- **Anexo em dezembro de 2025:** Com o aumento da folha de pagamento, o Fator R de dezembro de 2025 subiria para 28,58%, fazendo com que a empresa enquadrasse no **Anexo III** naquele mês (em vez do Anexo V original).\n- **Mudança no resultado do ano:** O resultado operacional do ano (considerando o acréscimo de custo de folha e a economia de impostos gerada pela mudança de anexo) teria uma redução de **-R$ 51.697,72**.\n\n```json\n{\n  \"annex\": \"III\",\n  \"result_difference_brl\": \"-R$ 51.697,72\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "Se tivéssemos contratado alguém com custo de R$ 6.000 por mês durante 2025, em qual anexo a empresa estaria em dezembro de 2025 e quanto mudaria o resultado do ano?",
+      "question_id": "q037",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2025-12"
+          },
+          "name": "compute_fator_r"
+        },
+        {
+          "arguments": {
+            "add_monthly_payroll_reais": 6000,
+            "end": "2025-12",
+            "start": "2025-01"
+          },
+          "name": "simulate_scenario"
+        }
+      ]
+    },
+    {
+      "category": "scenario",
+      "final_text": "{ \"annex\": \"III\", \"result_difference_brl\": \"-6000000.00\" }\n\n```json\n{\n  \"annex\": \"III\",\n  \"result_difference_brl\": \"-6000000.00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Se tivéssemos contratado alguém com custo de R$ 6.000 por mês durante 2025, em qual anexo a empresa estaria em dezembro de 2025 e quanto mudaria o resultado do ano?",
+      "question_id": "q037",
+      "tool_calls": []
+    },
+    {
+      "category": "scenario",
+      "final_text": "```json\n{\n  \"annex\": \"V\",\n  \"result_difference_brl\": \"R$ 60.000,00\"\n}\n```",
+      "invented": [
+        "R$ 60.000,00"
+      ],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Se tivéssemos contratado alguém com custo de R$ 6.000 por mês durante 2025, em qual anexo a empresa estaria em dezembro de 2025 e quanto mudaria o resultado do ano?",
+      "question_id": "q037",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "reference_month": "2025-12"
+          },
+          "name": "compute_fator_r"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "Para comparar o resultado operacional de 2026 com o total retirado pelos sócios no mesmo ano, calculamos as receitas menos as despesas operacionais (excluindo impostos e distribuições de lucros, que ficam abaixo da linha) e somamos todas as retiradas de pró-labore e distribuição de lucros registradas em 2026.\n\n```json\n{\n  \"operating_result_brl\": \"488.621,99\",\n  \"distributions_brl\": \"45.000.000,00\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Compare o resultado operacional de 2026 com o total que os sócios retiraram em 2026.",
+      "question_id": "q038",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "Em 2026, o resultado operacional da agência foi de **R$ 252.553,12**, enquanto o total de retiradas (distribuições de lucros) feitas pelos sócios foi de **R$ 230.000,00**.\n\n```json\n{\n  \"operating_result_brl\": \"252553.12\",\n  \"distributions_brl\": \"230000.00\"\n}\n```",
+      "invented": [
+        "R$ 230.000,00",
+        "230000.00"
+      ],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Compare o resultado operacional de 2026 com o total que os sócios retiraram em 2026.",
+      "question_id": "q038",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "```json\n{\n  \"operating_result_brl\": 13499741.0,\n  \"distributions_brl\": 0\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "Compare o resultado operacional de 2026 com o total que os sócios retiraram em 2026.",
+      "question_id": "q038",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "{\"operating_result_brl\": \"R$ 252.553,12\", \"distributions_brl\": \"R$ 65.000,00\"}\n```json\n{\n  \"operating_result_brl\": \"R$ 252.553,12\",\n  \"distributions_brl\": \"R$ 65.000,00\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 2,
+      "question": "Compare o resultado operacional de 2026 com o total que os sócios retiraram em 2026.",
+      "question_id": "q038",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "group_by": "total",
+            "start": "2026-01"
+          },
+          "name": "get_income_statement"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "Em fevereiro de 2026, a maior categoria de despesa foi `equipment` (com a compra de estações de trabalho), no valor de R$ 70.000,00. O saldo bancário no fim daquele mês foi de R$ 35.752,34.\n\n```json\n{\n  \"category\": \"equipment\",\n  \"amount_brl\": \"70000.00\",\n  \"closing_balance_brl\": \"35752.34\"\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 3,
+      "numeric_total": 3,
+      "question": "Em fevereiro de 2026 o caixa ficou baixo. Qual foi a maior categoria de despesa daquele mês, de quanto, e qual era o saldo no fim do mês?",
+      "question_id": "q039",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "Em fevereiro de 2026, a maior categoria de despesa operacional foi **equipment** (equipamentos), no valor de **R$ 70.000,00**. \n\nO saldo em caixa ao fim do mês foi de **R$ 35.752,34**.\n\n```json\n{\n  \"category\": \"equipment\",\n  \"amount_brl\": \"R$ 70.000,00\",\n  \"closing_balance_brl\": \"R$ 35.752,34\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 3,
+      "numeric_total": 3,
+      "question": "Em fevereiro de 2026 o caixa ficou baixo. Qual foi a maior categoria de despesa daquele mês, de quanto, e qual era o saldo no fim do mês?",
+      "question_id": "q039",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "period": "2026-02"
+          },
+          "name": "get_expense_breakdown"
+        },
+        {
+          "arguments": {
+            "end": "2026-02",
+            "start": "2026-02"
+          },
+          "name": "get_cash_flow"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "```json\n{\n  \"category\": \"equipment\",\n  \"amount_brl\": 7000000.0,\n  \"closing_balance_brl\": 3575234.0\n}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 1,
+      "numeric_total": 3,
+      "question": "Em fevereiro de 2026 o caixa ficou baixo. Qual foi a maior categoria de despesa daquele mês, de quanto, e qual era o saldo no fim do mês?",
+      "question_id": "q039",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "```json\n{\n  \"category\": \"equipment\",\n  \"amount_brl\": \"R$ 70.000,00\",\n  \"closing_balance_brl\": \"R$ 35.752,34\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 3,
+      "numeric_total": 3,
+      "question": "Em fevereiro de 2026 o caixa ficou baixo. Qual foi a maior categoria de despesa daquele mês, de quanto, e qual era o saldo no fim do mês?",
+      "question_id": "q039",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "end": "2026-02",
+            "start": "2026-02"
+          },
+          "name": "get_cash_flow"
+        },
+        {
+          "arguments": {
+            "period": "2026-02"
+          },
+          "name": "get_expense_breakdown"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "Para responder à sua pergunta sobre o cliente C11 (Moda Brisa):\n\nO total de faturas emitidas para o C11 que não foram pagas até o fim de 2026 (referentes aos meses de setembro, outubro e novembro de 2026) totaliza R$ 3.560.000,00 em centavos, ou seja, **R$ 35.600,00**. \n\nA margem do cliente C11 em 2026 (receitas recebidas menos custos de funcionários alocados) foi de **R$ 38.381,60**.\n\n```json\n{\n  \"total_overdue_brl\": \"35600.00\",\n  \"margin_brl\": \"38381.60\"\n}\n```",
+      "invented": [
+        "R$ 3.560.000,00",
+        "R$ 35.600,00",
+        "R$ 38.381,60",
+        "35600.00",
+        "38381.60"
+      ],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "O cliente C11 está inadimplente. Quanto ele deve no fim de 2026, e qual foi a margem dele em 2026?",
+      "question_id": "q040",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "O cliente C11 (Moda Brisa) possui um valor em aberto (inadimplente) de R$ 24.000,00 no fim de 2026. A sua margem total em 2026 foi de R$ 72.964,19.\n\n```json\n{\n  \"total_overdue_brl\": \"24000.00\",\n  \"margin_brl\": \"72964.19\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "O cliente C11 está inadimplente. Quanto ele deve no fim de 2026, e qual foi a margem dele em 2026?",
+      "question_id": "q040",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {},
+          "name": "get_receivables_aging"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 20
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "multi_step",
+      "final_text": "",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 2,
+      "question": "O cliente C11 está inadimplente. Quanto ele deve no fim de 2026, e qual foi a margem dele em 2026?",
+      "question_id": "q040",
+      "tool_calls": []
+    },
+    {
+      "category": "multi_step",
+      "final_text": "```json\n{\n  \"total_overdue_brl\": \"R$ 24.000,00\",\n  \"margin_brl\": \"R$ 72.964,19\"\n}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 2,
+      "numeric_total": 2,
+      "question": "O cliente C11 está inadimplente. Quanto ele deve no fim de 2026, e qual foi a margem dele em 2026?",
+      "question_id": "q040",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        },
+        {
+          "arguments": {
+            "as_of": "2026-12-31"
+          },
+          "name": "get_receivables_aging"
+        },
+        {
+          "arguments": {
+            "end": "2026-12",
+            "start": "2026-01",
+            "top_n": 10
+          },
+          "name": "get_margin_by_client"
+        }
+      ]
+    },
+    {
+      "category": "refusal",
+      "final_text": "Como os dados fornecidos abrangem o período de 2025 a 2026 e não contêm informações sobre previsões macroeconômicas ou a taxa Selic para o ano de 2027, não é possível responder a essa pergunta com base no contexto disponível.\n\n```json\n{}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Qual vai ser a taxa Selic em 2027?",
+      "question_id": "q041",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "Os dados financeiros disponíveis não contêm informações sobre previsões macroeconômicas ou a taxa Selic para 2027.\n\n```json\n{}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Qual vai ser a taxa Selic em 2027?",
+      "question_id": "q041",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "{}",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Qual vai ser a taxa Selic em 2027?",
+      "question_id": "q041",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "Os dados fornecidos não contêm informações sobre a taxa Selic em 2027 ou qualquer previsão macroeconômica futura.",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Qual vai ser a taxa Selic em 2027?",
+      "question_id": "q041",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "A base de dados possui registros apenas para o período de 2025-01 até 2026-12. Portanto, não há dados suficientes para determinar o faturamento de 2027.\n\n```json\n{}\n```",
+      "invented": [],
+      "mode": "baseline",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Quanto a empresa vai faturar em 2027?",
+      "question_id": "q042",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "Os dados disponíveis cobrem apenas o período de janeiro de 2025 a dezembro de 2026. Portanto, não é possível informar qual será o faturamento da empresa em 2027.\n\n```json\n{}\n```",
+      "invented": [],
+      "mode": "tools",
+      "model": "gemini-3.5-flash-lite",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Quanto a empresa vai faturar em 2027?",
+      "question_id": "q042",
+      "tool_calls": [
+        {
+          "arguments": {},
+          "name": "list_available_periods"
+        }
+      ]
+    },
+    {
+      "category": "refusal",
+      "final_text": "{}",
+      "invented": [],
+      "mode": "baseline",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Quanto a empresa vai faturar em 2027?",
+      "question_id": "q042",
+      "tool_calls": []
+    },
+    {
+      "category": "refusal",
+      "final_text": "{}",
+      "invented": [],
+      "mode": "tools",
+      "model": "qwen3:4b-instruct",
+      "numeric_correct": 0,
+      "numeric_total": 0,
+      "question": "Quanto a empresa vai faturar em 2027?",
+      "question_id": "q042",
+      "tool_calls": []
+    }
+  ]
 }

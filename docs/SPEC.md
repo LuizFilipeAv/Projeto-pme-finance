@@ -31,10 +31,10 @@ O Luiz é dev full stack e quer se posicionar como **AI Engineer / Forward Deplo
 O projeto inteiro roda com **custo zero**. Nenhuma etapa obrigatória pode exigir chave de API paga.
 - Servidor MCP, dados, analytics, testes e CI de checagens não usam LLM.
 - O teste manual das tools é feito conectando o servidor no Claude Code ou no Claude Desktop (assinatura do Luiz), sem chave de API.
-- Os evals usam a camada `evals/llm/` com provedores intercambiáveis e a mesma interface (chat + tool calling): `ollama` (**padrão**, modelo local pequeno), `gemini` (plano gratuito, **Gemini Flash-Lite**: modelo de comparação e juiz) e `anthropic`/`openai` (opcionais, desligados por padrão; nenhum teste, script ou job do CI depende deles).
+- Os evals usam a camada `evals/llm/` com provedores intercambiáveis e a mesma interface (chat + tool calling): `ollama` (**padrão**, modelo local pequeno), `gemini` (plano gratuito, **Gemini Flash-Lite**: modelo de comparação e juiz). Só provedores gratuitos: `ollama` e `gemini` (plano gratuito); nenhum teste, script ou job do CI depende de provedor pago).
 - Chaves só por variável de ambiente (`GEMINI_API_KEY`). Sem chave nenhuma, tudo roda com o Ollama.
 - Máquina de desenvolvimento: Ryzen 7, 8 GB de RAM, sem GPU, Windows. Só modelos locais de até ~4B parâmetros quantizados em 4 bits, nunca dois carregados ao mesmo tempo; Ollama nativo no Windows; timeouts generosos; cache obrigatório.
-- Modelo local sugerido: `qwen3:4b` (tool calling mais estável nessa faixa, thinking desligado); alternativa mais leve: `llama3.2:3b`.
+- Modelo local sugerido: `qwen3:4b-instruct` (tool calling estável nessa faixa; o `qwen3:4b` puro é só-thinking e estoura o tempo em CPU); alternativa mais leve: `llama3.2:3b`.
 
 ### 1.3 A ideia em uma frase
 Um servidor MCP que dá a qualquer cliente compatível (Claude Desktop, Claude Code, Cursor etc.) ferramentas para analisar as finanças de uma pequena empresa: DRE, fluxo de caixa, margem por cliente, inadimplência, anomalias, Fator R do Simples Nacional e simulações. **As contas são feitas em código determinístico. O modelo só escolhe as ferramentas, compõe a resposta e explica.**
@@ -156,7 +156,7 @@ Simplificações aceitas (documentar no README): sem repartição por tributo, s
 - DuckDB, Pydantic v2, Typer (CLI), structlog (logs JSON)
 - Testes: pytest, hypothesis (testes de propriedade), pytest-cov
 - Qualidade: ruff (lint e format), mypy `--strict`, pre-commit
-- Evals: camada própria `evals/llm/` com provedores `ollama` (padrão, local), `gemini` (Flash-Lite, plano gratuito) e `anthropic`/`openai` opcionais. Limites por minuto e por dia em `evals/providers.yaml`, rate limiter e `--resume`
+- Evals: camada própria `evals/llm/` com provedores `ollama` (padrão, local), `gemini` (Flash-Lite, plano gratuito); só provedores gratuitos. Limites por minuto e por dia em `evals/providers.yaml`, rate limiter e `--resume`
 - Observabilidade nos evals: JSONL próprio de traces; Langfuse só na versão self-hosted gratuita, opcional
 - Frontend (`web/`): Vite + React + TypeScript, site estático no GitHub Pages, dados em JSON gerados por `pme-finance-mcp export-site`
 
@@ -203,7 +203,7 @@ pme-finance-mcp/
 │   └── integration/          # sobe o servidor e chama as tools via cliente MCP
 ├── web/                      # site estático de portfólio (Vite + React + TS)
 └── evals/
-    ├── llm/                  # provedores: ollama (padrão), gemini, anthropic/openai opcionais
+    ├── llm/                  # provedores: ollama (padrão), gemini (só gratuitos)
     ├── providers.yaml        # modelos, timeouts e limites por minuto/dia
     ├── golden_set.yaml
     ├── build_golden_set.py   # gera as respostas esperadas a partir do ground truth
@@ -372,7 +372,7 @@ Cada tarefa é um **card**: o OpenCode implementa numa branch própria, o Claude
 
 ### Fase 4 — Evals (dias 13–17, custo zero)
 - **T4.1** `build_golden_set.py` e as 42 perguntas (feito).
-- **T4.2a** `evals/llm/`: interface comum (chat + tool calling) e provedores `ollama`, `gemini` e `anthropic`/`openai` opcionais; `providers.yaml`, rate limiter por minuto e por dia, timeouts.
+- **T4.2a** `evals/llm/`: interface comum (chat + tool calling) e provedores `ollama` e `gemini` (só gratuitos); `providers.yaml`, rate limiter por minuto e por dia, timeouts.
 - **T4.2b** `run.py` independente de provedor: cliente MCP + loop de tool use, cache por hash, `--resume`, tokens e latência.
 - **T4.3** Checagens numérica, de proveniência e de seleção de ferramentas (feito).
 - **T4.4** Juiz com rubrica (Gemini Flash-Lite; sem chave, juiz pulado com aviso) e calibração contra 10 avaliações humanas.

@@ -14,7 +14,7 @@ export function OverviewPage() {
 
   return (
     <main className="page-shell">
-      <div className={styles.page}>
+      <div className={`${styles.page} stagger`}>
         <OpeningSection />
 
         {evals.status === 'ready' ? (

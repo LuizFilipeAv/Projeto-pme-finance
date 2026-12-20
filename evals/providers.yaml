@@ -1,11 +1,23 @@
 # Free-tier limits seen in Google AI Studio on 2026-12. Check your own project's
 # rate-limit page before running evals; limits can differ by account and change.
 ollama:
-  model: "qwen3:4b"
+  # qwen3:4b is a thinking-only build: Ollama ignores `think: false` for it and the
+  # reasoning leaks into the answer (about 6 tokens/s on a 2-core CI runner, so one call
+  # can run past 15 minutes). qwen3:4b-instruct has the same size and tool calling but
+  # answers directly.
+  model: "qwen3:4b-instruct"
   base_url: "http://localhost:11434"
+  # Seconds without a response before one call fails with an explicit "timed out" error
+  # (the trace counts as an error). Baseline prompts of ~6k tokens need 2 to 10 min on 2 CPUs (seen: up to 596 s).
   timeout_s: 900
   num_ctx: 16384
   keep_alive: "10m"
+  # Sent as `think` in every chat request, tools and baseline alike, so both modes are
+  # compared under the same setting. Keep false: reasoning is never part of an answer.
+  think: false
+  # Cap on generated tokens per call (min with the harness limit). The expected answers
+  # are a few sentences; the cap stops a runaway generation at ~6 tokens/s on CPU.
+  num_predict: 1024
   rpm: null
   rpd: null
   estimate_price_as: "claude-haiku-5-5"
@@ -14,17 +26,12 @@ ollama:
 gemini:
   model: "gemini-3.5-flash-lite"
   timeout_s: 120
-  rpm: 15
+  # AI Studio shows 15 RPM, 250000 input tokens/min and 500 RPD for this model; stay below.
+  rpm: 14
   rpd: 500
+  # Input tokens per minute, measured against a 2 chars/token estimate (real prompts are larger).
+  tpm: 150000
+  # Retries of one call on a 429 (after the server's retry-after) and on HTTP 5xx (backoff).
+  retries: 6
   estimate_price_as: "claude-haiku-5-5"
   baseline_context_tokens: null
-
-anthropic:
-  enabled: false
-  model: "claude-haiku-5-5"
-  timeout_s: 120
-
-openai:
-  enabled: false
-  model: ""
-  timeout_s: 120

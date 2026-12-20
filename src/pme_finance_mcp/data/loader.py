@@ -71,7 +71,7 @@ def connect(data_dir: Path, database: str = ":memory:") -> duckdb.DuckDBPyConnec
             columns = ", ".join(f"'{column}': '{types[column]}'" for column in COLUMNS[table])
             columns_clause = "{" + columns + "}"
             statement = (
-                f"INSERT INTO {table} SELECT * FROM read_csv(?, header = true, "
+                f"INSERT INTO {table} SELECT * FROM read_csv(?, header = true, "  # noqa: S608 - table and column names come from module constants
                 f"nullstr = '', delim = ',', auto_detect = false, columns = {columns_clause})"
             )
             connection.execute(statement, [str(path)])

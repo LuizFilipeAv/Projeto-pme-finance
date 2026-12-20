@@ -1,23 +1,13 @@
 import type { CSSProperties } from 'react';
-import type { GroupSummary } from './types';
-import {
-  asNumber,
-  categoriesOf,
-  categoryValue,
-  groupsOf,
-  isBaselineMode,
-  isToolsMode,
-  pct,
-} from './metrics';
+import type { Decimal, EvalReport, GroupSummary } from './types';
+import { asNumber, categoriesOf, categoryValue, groupsOf, pct } from './metrics';
 import styles from './CategoryTable.module.css';
 
 function columnLabel(group: GroupSummary): string {
-  const model = group.model ?? 'Unknown model';
-  const mode = isToolsMode(group.mode) ? 'tools' : isBaselineMode(group.mode) ? 'raw data' : '';
-  return mode === '' ? model : `${model} · ${mode}`;
+  return `${group.model} · ${group.mode === 'tools' ? 'tools' : 'raw data'}`;
 }
 
-function tint(value: unknown): CSSProperties {
+function tint(value: Decimal): CSSProperties {
   const number = asNumber(value);
   if (number === null) return {};
   const strength = Math.round((Math.min(Math.abs(number - 50), 50) / 50) * 40);
@@ -29,7 +19,7 @@ function categoryLabel(category: string): string {
   return category.replace(/_/g, ' ');
 }
 
-export function CategoryTable({ report }: { report: unknown }) {
+export function CategoryTable({ report }: { report: EvalReport }) {
   const groups = groupsOf(report);
   const categories = categoriesOf(groups);
 

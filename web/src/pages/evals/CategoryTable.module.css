@@ -26,5 +26,5 @@
 }
 
 .heat {
-  transition: background-color 120ms ease;
+  transition: background-color var(--dur-fast) var(--ease-standard);
 }
