@@ -5,8 +5,6 @@ import styles from './ModelTable.module.css';
 interface Metric {
   label: string;
   value: (group: GroupSummary) => string;
-  /** Hidden when no group has judge scores. */
-  judge?: boolean;
 }
 
 const metrics: Metric[] = [
@@ -24,11 +22,6 @@ const metrics: Metric[] = [
   { label: 'Refusals handled correctly', value: (group) => pct(group.refusals_ok_pct) },
   { label: 'Tool selection', value: (group) => pct(group.tool_selection_pct) },
   { label: 'Average tool calls', value: (group) => decimal(group.avg_tool_calls) },
-  {
-    label: 'Judge score, mean ± std',
-    judge: true,
-    value: (group) => meanWithSpread(group.judge_mean, group.judge_std),
-  },
   { label: 'Average input tokens', value: (group) => integer(group.avg_input_tokens) },
   { label: 'Average output tokens', value: (group) => integer(group.avg_output_tokens) },
   { label: 'Latency p50', value: (group) => seconds(group.latency_p50_s) },
@@ -71,26 +64,21 @@ export function ModelTable({ report }: { report: EvalReport }) {
                 </tr>
               </thead>
               <tbody>
-                {metrics
-                  .filter(
-                    (metric) =>
-                      !metric.judge || groups.some((g) => typeof g.judge_mean === 'string'),
-                  )
-                  .map((metric) => (
-                    <tr key={metric.label}>
-                      <th scope="row">{metric.label}</th>
-                      {groups.map((group) => (
-                        <td
-                          key={group.model}
-                          className={`numeric tabular ${
-                            metric.label.includes('estimate') ? styles.estimate : ''
-                          }`}
-                        >
-                          {metric.value(group)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
+                {metrics.map((metric) => (
+                  <tr key={metric.label}>
+                    <th scope="row">{metric.label}</th>
+                    {groups.map((group) => (
+                      <td
+                        key={group.model}
+                        className={`numeric tabular ${
+                          metric.label.includes('estimate') ? styles.estimate : ''
+                        }`}
+                      >
+                        {metric.value(group)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
