@@ -4,6 +4,7 @@ import { CategoryTable } from './CategoryTable';
 import { HeadlineComparison } from './HeadlineComparison';
 import { InventedFigures } from './InventedFigures';
 import { JudgeNotice } from './JudgeNotice';
+import { JudgeScores } from './JudgeScores';
 import { ModelTable } from './ModelTable';
 import { ReportMeta } from './ReportMeta';
 import { TraceExplorer } from './TraceExplorer';
@@ -28,6 +29,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       <JudgeNotice report={report} />
       <HeadlineComparison report={report} />
       <ModelTable report={report} />
+      <JudgeScores report={report} />
       <CategoryTable report={report} />
       <InventedFigures traces={traces} />
       <TraceExplorer traces={traces} />

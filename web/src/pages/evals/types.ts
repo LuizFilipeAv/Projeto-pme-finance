@@ -62,6 +62,14 @@ export interface Comparison {
   delta_invented_rate_pp: Decimal;
 }
 
+export interface JudgeAgreement {
+  n: number;
+  exact_pct: Decimal;
+  within_one_pct: Decimal;
+  mean_abs_diff: Decimal;
+  quadratic_weighted_kappa: Decimal;
+}
+
 export interface EvalReport {
   generated_at: string;
   traces_file: string;
@@ -73,7 +81,14 @@ export interface EvalReport {
   judge_agreement_pct: Decimal;
   human_labels: number;
   /** Judge coverage: traces scored out of the traces that could be scored. */
-  judge?: { judged: number; eligible: number };
+  judge?: {
+    judged: number;
+    eligible: number;
+    model?: string | null;
+    partial?: boolean;
+    /** Human labels against judge scores; null without calibration pairs. */
+    agreement?: JudgeAgreement | null;
+  };
   /** Strings the report wants shown next to the numbers (judge not run, partial judge). */
   warnings?: string[];
   groups: GroupSummary[];

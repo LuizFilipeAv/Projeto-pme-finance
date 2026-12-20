@@ -120,11 +120,70 @@ describe('EvalsReport', () => {
         <EvalsReport report={report} traces={fixture.traces} />
       </MemoryRouter>,
     );
-    const row = screen.getByRole('row', { name: /^Judge score, mean ± std/ });
+    const row = screen.getByRole('row', { name: /^Tool selection/ });
     expect(within(row).getAllByText('—').length).toBeGreaterThan(0);
     expect(screen.getByText(/— \(10 labels\)/)).toBeTruthy();
     // Without a comparison the change cells read "—", never a computed delta.
     expect(screen.queryByText('+38,10 pp')).toBeNull();
+  });
+
+  it('shows the judge mean per model and mode, the calibration and the caveat', () => {
+    const report: EvalReport = structuredClone(fixture.report);
+    report.judge = {
+      judged: 500,
+      eligible: 500,
+      model: 'gemini-3.5-flash-lite',
+      partial: false,
+      agreement: {
+        n: 10,
+        exact_pct: '60.00',
+        within_one_pct: '100.00',
+        mean_abs_diff: '0.40',
+        quadratic_weighted_kappa: '0.765',
+      },
+    };
+    report.warnings = [];
+    render(
+      <MemoryRouter>
+        <EvalsReport report={report} traces={fixture.traces} />
+      </MemoryRouter>,
+    );
+    const section = screen.getByRole('region', { name: 'LLM judge scores' });
+    for (const group of report.groups) {
+      const row = within(section).getByRole('row', {
+        name: new RegExp(
+          `^${group.model.replace(/[.]/g, '\\.')} · .*${group.judge_mean?.replace('.', ',')}`,
+        ),
+      });
+      expect(row.textContent).toContain(
+        `${group.judge_mean?.replace('.', ',')} ± ${group.judge_std?.replace('.', ',')}`,
+      );
+    }
+    // The judge mean lives only in this section, not in the model table.
+    for (const group of report.groups) {
+      const text = `${group.judge_mean?.replace('.', ',')} ± ${group.judge_std?.replace('.', ',')}`;
+      expect(screen.getAllByText(text)).toHaveLength(1);
+    }
+    expect(section.textContent).toContain('10 human labels');
+    expect(section.textContent).toContain('100,00%');
+    expect(section.textContent).toContain('60,00%');
+    expect(section.textContent).toContain('0,765');
+    expect(section.textContent).toContain('does not detect invented numbers');
+    expect(section.textContent).toContain('Deterministic accuracy');
+  });
+
+  it('hides the judge section and the judge row when the report has no judge scores', () => {
+    const report: EvalReport = structuredClone(fixture.report);
+    for (const group of report.groups) {
+      group.judge_mean = null;
+      group.judge_std = null;
+    }
+    render(
+      <MemoryRouter>
+        <EvalsReport report={report} traces={fixture.traces} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('region', { name: 'LLM judge scores' })).toBeNull();
   });
 
   it('opens a trace from the URL query and shows its tool calls and answer', () => {

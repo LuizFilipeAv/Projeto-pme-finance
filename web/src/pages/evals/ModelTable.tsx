@@ -22,10 +22,6 @@ const metrics: Metric[] = [
   { label: 'Refusals handled correctly', value: (group) => pct(group.refusals_ok_pct) },
   { label: 'Tool selection', value: (group) => pct(group.tool_selection_pct) },
   { label: 'Average tool calls', value: (group) => decimal(group.avg_tool_calls) },
-  {
-    label: 'Judge score, mean ± std',
-    value: (group) => meanWithSpread(group.judge_mean, group.judge_std),
-  },
   { label: 'Average input tokens', value: (group) => integer(group.avg_input_tokens) },
   { label: 'Average output tokens', value: (group) => integer(group.avg_output_tokens) },
   { label: 'Latency p50', value: (group) => seconds(group.latency_p50_s) },
