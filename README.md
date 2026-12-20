@@ -14,18 +14,20 @@ Brazilian company. **Tools compute, the model explains.**
 
 Same questions, same model, two modes: raw data in the context (baseline) and deterministic MCP tools.
 
-| Model | Mode | Accuracy | Invented figures | Cost per question |
-|---|---|---|---|---|
-| Local (Ollama qwen3:4b-instruct) | Without tools | 14.44% | 69.44% | $0 (est. $0.000764 if paid) |
-| Local (Ollama qwen3:4b-instruct) | With tools | 78.33% | 4.92% | $0 (est. $0.001119 if paid) |
-| Gemini 3.5 Flash-Lite (free tier) | Without tools | 31.11% | 59.93% | $0 (est. $0.008742 if paid) |
-| Gemini 3.5 Flash-Lite (free tier) | With tools | 95.00% | 5.62% | $0 (est. $0.001070 if paid) |
+| Model | Mode | Accuracy | Invented figures | Judge mean (1-5) | Cost per question |
+|---|---|---|---|---|---|
+| Local (Ollama qwen3:4b-instruct) | Without tools | 14.44% | 69.44% | 3.11 | $0 (est. $0.000764 if paid) |
+| Local (Ollama qwen3:4b-instruct) | With tools | 78.33% | 4.92% | 3.72 | $0 (est. $0.001119 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | Without tools | 31.11% | 59.93% | 4.50 | $0 (est. $0.008742 if paid) |
+| Gemini 3.5 Flash-Lite (free tier) | With tools | 95.00% | 5.62% | 4.67 | $0 (est. $0.001070 if paid) |
 
 Setup: 42 synthetic questions x 3 repeats per mode, with deterministic numeric checks. Runs on 18-19 Dec 2026: [Ollama](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50358814151), [Gemini](https://github.com/LuizFilipeAv/Projeto-pme-finance/actions/runs/50525439482). Real cost was $0; the "if paid" figures are estimates in USD and were not charged.
 
 Tools raise accuracy by about 64 points on both models and cut invented figures from 60-69% to about 5-6%.
 
-Limits: synthetic data, our own question set, and the LLM judge and human calibration have not run yet.
+Judge: Gemini Flash-Lite scored all 500 answers from 1 to 5. It measures clarity and does not detect invented numbers, so the deterministic accuracy and invented-figure columns are what prove the tools work. Calibration against 10 human labels: 100% within 1 point, quadratic kappa 0.765 (60% exact matches).
+
+Limits: synthetic data, our own question set, and a judge calibrated on only 10 human labels.
 
 ## Why it exists
 
