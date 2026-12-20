@@ -1,20 +1,19 @@
-# Eval report (2026-12-19T19:21:36Z)
+# Eval report (2026-12-20T19:37:12Z)
 
 - Data version: `3431744b4389`; tools version: `e9cbed4019ed`
-- Traces: `evals/traces/2026-12-19-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.scored.jsonl`
+- Traces: `evals/traces/2026-12-20-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.scored.jsonl`
 - Models: gemini/gemini-3.5-flash-lite, ollama/qwen3:4b-instruct
-- Judge (—): scored 0 of 500 traces
-- Judge agreement with human labels (within 1 point): — (0 human labels)
-- **Warning:** Judge not run: GEMINI_API_KEY is not set; judge scores are null.
+- Judge (gemini-3.5-flash-lite): scored 500 of 500 traces
+- Judge agreement with human labels (within 1 point): 100.00 (10 human labels)
 
 ## Results per model and mode
 
 | Model | Mode | Questions | Traces | Numeric accuracy % | All keys correct % | Invented % (figures) | Refusals ok % | Tool selection % | Avg tool calls | Judge mean (std) | Errors |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| gemini-3.5-flash-lite | baseline | 42 | 126 | 31.11 | 16.67 | 59.93 (323/539) | 100.00 | — | — | — | 0 |
-| gemini-3.5-flash-lite | tools | 42 | 126 | 95.00 | 92.50 | 5.62 (23/409) | 100.00 | 100.00 | 1.83 | — | 0 |
-| qwen3:4b-instruct | baseline | 42 | 126 | 14.44 | 2.50 | 69.44 (75/108) | 100.00 | — | — | — | 4 |
-| qwen3:4b-instruct | tools | 42 | 126 | 78.33 | 74.17 | 4.92 (6/122) | 100.00 | 85.00 | 1.68 | — | 0 |
+| gemini-3.5-flash-lite | baseline | 42 | 126 | 31.11 | 16.67 | 59.93 (323/539) | 100.00 | — | — | 4.50 (1.16) | 0 |
+| gemini-3.5-flash-lite | tools | 42 | 126 | 95.00 | 92.50 | 5.62 (23/409) | 100.00 | 100.00 | 1.83 | 4.67 (0.72) | 0 |
+| qwen3:4b-instruct | baseline | 42 | 126 | 14.44 | 2.50 | 69.44 (75/108) | 100.00 | — | — | 3.11 (1.74) | 4 |
+| qwen3:4b-instruct | tools | 42 | 126 | 78.33 | 74.17 | 4.92 (6/122) | 100.00 | 85.00 | 1.68 | 3.72 (1.24) | 0 |
 
 ## Repeats, tokens, latency and cost
 

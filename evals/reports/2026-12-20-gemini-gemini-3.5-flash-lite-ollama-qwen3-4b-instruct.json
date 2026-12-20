@@ -91,7 +91,7 @@
   ],
   "cost_note": "cost_per_question_usd is the real cost (always zero: only free providers). estimated_cost_per_question_usd is an estimate of what the same tokens would cost on an equivalent paid model (evals/pricing.py); it was not charged.",
   "data_version": "3431744b4389",
-  "generated_at": "2026-12-19T19:21:36Z",
+  "generated_at": "2026-12-20T19:37:12Z",
   "groups": [
     {
       "accuracy_by_category": {
@@ -117,8 +117,8 @@
       "figures_total": 539,
       "invented_figures": 323,
       "invented_rate_pct": "59.93",
-      "judge_mean": null,
-      "judge_std": null,
+      "judge_mean": "4.50",
+      "judge_std": "1.16",
       "latency_p50_s": "9.302",
       "latency_p95_s": "88.812",
       "mode": "baseline",
@@ -153,8 +153,8 @@
       "figures_total": 409,
       "invented_figures": 23,
       "invented_rate_pct": "5.62",
-      "judge_mean": null,
-      "judge_std": null,
+      "judge_mean": "4.67",
+      "judge_std": "0.72",
       "latency_p50_s": "2.712",
       "latency_p95_s": "51.928",
       "mode": "tools",
@@ -189,8 +189,8 @@
       "figures_total": 108,
       "invented_figures": 75,
       "invented_rate_pct": "69.44",
-      "judge_mean": null,
-      "judge_std": null,
+      "judge_mean": "3.11",
+      "judge_std": "1.74",
       "latency_p50_s": "16.046",
       "latency_p95_s": "364.726",
       "mode": "baseline",
@@ -225,8 +225,8 @@
       "figures_total": 122,
       "invented_figures": 6,
       "invented_rate_pct": "4.92",
-      "judge_mean": null,
-      "judge_std": null,
+      "judge_mean": "3.72",
+      "judge_std": "1.24",
       "latency_p50_s": "91.440",
       "latency_p95_s": "364.101",
       "mode": "tools",
@@ -238,15 +238,21 @@
       "traces": 126
     }
   ],
-  "human_labels": 0,
+  "human_labels": 10,
   "judge": {
-    "agreement": null,
+    "agreement": {
+      "exact_pct": "60.00",
+      "mean_abs_diff": "0.40",
+      "n": 10,
+      "quadratic_weighted_kappa": "0.765",
+      "within_one_pct": "100.00"
+    },
     "eligible": 500,
-    "judged": 0,
-    "model": null,
+    "judged": 500,
+    "model": "gemini-3.5-flash-lite",
     "partial": false
   },
-  "judge_agreement_pct": null,
+  "judge_agreement_pct": "100.00",
   "providers": [
     {
       "model": "gemini-3.5-flash-lite",
@@ -258,8 +264,6 @@
     }
   ],
   "tools_version": "e9cbed4019ed",
-  "traces_file": "evals/traces/2026-12-19-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.scored.jsonl",
-  "warnings": [
-    "Judge not run: GEMINI_API_KEY is not set; judge scores are null."
-  ]
+  "traces_file": "evals/traces/2026-12-20-gemini-gemini-3.5-flash-lite-ollama-qwen3-4b-instruct.scored.jsonl",
+  "warnings": []
 }
