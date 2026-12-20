@@ -19,7 +19,7 @@ export function JudgeNotice({ report }: { report: EvalReport }) {
           {warning}
         </p>
       ))}
-      <p className={styles.warning}>Judge scores show as — until the judge has run.</p>
+      <p className={styles.warning}>Judge scores stay hidden until the judge has run.</p>
     </aside>
   );
 }
