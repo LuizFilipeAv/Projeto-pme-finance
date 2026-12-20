@@ -193,9 +193,11 @@ async def test_judge_all_scores_in_order_and_caches(tmp_path: Path) -> None:
     assert [r.verdict.score for r in batch.results if r] == [4, 5, 3]
     assert (batch.eligible, batch.judged, batch.daily_limit_reached) == (3, 3, False)
     assert first.calls == 3
+    assert (batch.cached, batch.requested) == (0, 3)
     second = ScriptedJudge([])
     again = await judge_all(second, pairs, tmp_path)
     assert second.calls == 0
+    assert (again.cached, again.requested) == (3, 0)
     assert [r.verdict.score for r in again.results if r] == [4, 5, 3]
 
 

@@ -196,6 +196,8 @@ class JudgeBatch(BaseModel):
     judged: int
     daily_limit_reached: bool = False
     stop_reason: str | None = None  # one line: the provider error that ended the run
+    cached: int = 0  # scores read from the judge cache: no provider call
+    requested: int = 0  # traces sent to the judge provider (each may fail or be retried once)
 
 
 def _one_line(error: Exception) -> str:
@@ -217,7 +219,7 @@ async def judge_all(
     trace unscored, with a warning.
     """
     results: list[JudgeResult | None] = []
-    eligible = judged = 0
+    eligible = judged = cached = requested = 0
     limited = False
     stop_reason: str | None = None
     for item, trace in pairs:
@@ -231,7 +233,9 @@ async def judge_all(
         path = cache_dir / f"{judge_cache_key(item, trace, provider.model)}.json"
         if path.is_file():
             result: JudgeResult | None = JudgeResult.model_validate_json(path.read_text("utf-8"))
+            cached += 1
         else:
+            requested += 1
             try:
                 result = await judge(provider, item, trace)
             except DailyLimitReachedError:
@@ -259,4 +263,6 @@ async def judge_all(
         judged=judged,
         daily_limit_reached=limited,
         stop_reason=stop_reason,
+        cached=cached,
+        requested=requested,
     )

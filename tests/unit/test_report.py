@@ -456,7 +456,7 @@ def test_cli_stops_cleanly_on_a_rejected_request(
     monkeypatch.setattr(report, "default_judge_provider", lambda: fake)
     result = CliRunner().invoke(app, ["--traces", str(cli_report), "--judge"])
     assert result.exit_code == EXIT_JUDGE_STOPPED == 4
-    assert result.output.splitlines()[0] == f"Judge stopped: {BAD_REQUEST}"
+    assert f"Judge stopped: {BAD_REQUEST}" in result.output.splitlines()
     assert "Traceback" not in result.output
     assert "Warning: Judge stopped" in result.output
     assert fake.calls == 3
@@ -549,3 +549,38 @@ def test_cli_judge_flag_uses_the_default_provider_and_no_judge_skips_it(
     assert fake.calls == 4
     (json_path,) = (tmp_path / "evals" / "reports").glob("*.json")
     assert json.loads(json_path.read_text("utf-8"))["groups"][0]["judge_mean"] == "4.00"
+
+
+def test_cli_two_runs_with_a_full_judge_cache_make_no_provider_call(
+    cli_report: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    gemini = [
+        _trace("q001", 0, {"gross_revenue_brl": 1395300}, provider="gemini", model="g",
+               latency=1.0, tokens=100, estimated="0"),
+        _trace("q002", 0, {"operating_result_brl": 252553.12, "operating_margin_pct": 18.49},
+               provider="gemini", model="g", latency=1.0, tokens=100, estimated="0"),
+    ]  # fmt: skip
+    second_run = _write_jsonl(tmp_path / "run-b.jsonl", gemini)
+    args = ["--traces", str(cli_report), "--traces", str(second_run), "--judge"]
+
+    first = ScriptedJudge([4] * 6)
+    monkeypatch.setattr(report, "default_judge_provider", lambda: first)
+    done = CliRunner().invoke(app, args)
+    assert done.exit_code == 0, done.output
+    assert first.calls == 6
+    assert "Judge scores: 0 from the cache, 6 new judge requests" in done.output
+
+    again = ScriptedJudge([])  # would raise IndexError on any call
+    monkeypatch.setattr(report, "default_judge_provider", lambda: again)
+    cached = CliRunner().invoke(app, args)
+    assert cached.exit_code == 0, cached.output
+    assert again.calls == 0
+    assert "Judge scores: 6 from the cache, 0 new judge requests" in cached.output
+    (json_path,) = (tmp_path / "evals" / "reports").glob("*.json")
+    data = json.loads(json_path.read_text("utf-8"))
+    assert (data["judge"]["judged"], data["judge"]["eligible"]) == (6, 6)
+    assert data["judge"]["partial"] is False
+    (scored_path,) = (tmp_path / "evals" / "traces").glob("*.scored.jsonl")
+    lines = [json.loads(line) for line in scored_path.read_text("utf-8").splitlines()]
+    assert len(lines) == 6
+    assert {line["judge_score"] for line in lines} == {4}
