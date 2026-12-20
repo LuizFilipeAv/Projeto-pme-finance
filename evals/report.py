@@ -324,6 +324,7 @@ def _apply_judge(
         s.model_copy(update={"judge": result})
         for s, result in zip(scored, batch.results, strict=True)
     ]
+    typer.echo(f"Judge scores: {batch.cached} from the cache, {batch.requested} new judge requests")
     warnings: list[str] = []
     missing = batch.eligible - batch.judged
     if batch.daily_limit_reached:
