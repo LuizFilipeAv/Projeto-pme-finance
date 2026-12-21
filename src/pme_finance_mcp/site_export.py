@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -131,8 +132,17 @@ async def export_server(server: MCPServer) -> dict[str, object]:
     return {"catalog.json": catalog, "tool_examples.json": examples}
 
 
-def export_evals(evals_dir: Path) -> dict[str, object]:
-    """Export the newest eval report and its repeat-0 traces, or an honest empty state."""
+def export_evals(
+    evals_dir: Path,
+    existing: Path | None = None,
+    notify: Callable[[str], None] | None = None,
+) -> dict[str, object]:
+    """Export the newest eval report and its repeat-0 traces, or an honest empty state.
+
+    Scored traces are gitignored, so a clean checkout (CI) has none. When there are no local
+    traces and ``existing`` (the committed ``evals.json``) holds the same report, its traces are
+    kept instead of being dropped; ``notify`` receives a one-line notice either way.
+    """
     reports = sorted((evals_dir / "reports").glob("*.json"))
     if not reports:
         return {"status": "empty"}
@@ -141,8 +151,37 @@ def export_evals(evals_dir: Path) -> dict[str, object]:
     report: object = json.loads(report_path.read_text(encoding="utf-8"))
     report_payload = report if isinstance(report, dict) else {}
     traces_path = _traces_path(evals_dir, report_payload)
-    traces = _load_traces(traces_path) if traces_path is not None else []
+    if traces_path is not None:
+        traces = _load_traces(traces_path)
+    else:
+        traces = _kept_traces(existing, report_payload, notify)
     return {"status": "ready", "report": report_payload, "traces": traces}
+
+
+def _kept_traces(
+    existing: Path | None,
+    report: dict[str, object],
+    notify: Callable[[str], None] | None,
+) -> list[dict[str, object]]:
+    kept: list[dict[str, object]] = []
+    if existing is not None and existing.is_file():
+        try:
+            previous: object = json.loads(existing.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            previous = None
+        if isinstance(previous, dict) and previous.get("report") == report:
+            raw = previous.get("traces")
+            if isinstance(raw, list):
+                kept = [entry for entry in raw if isinstance(entry, dict)]
+    if notify is not None:
+        if kept:
+            notify(f"No local traces; kept {len(kept)} traces from the existing evals.json.")
+        else:
+            notify(
+                "No local traces and no existing evals.json for this report: "
+                "evals.json has no traces."
+            )
+    return kept
 
 
 def _traces_path(evals_dir: Path, report: dict[str, object]) -> Path | None:

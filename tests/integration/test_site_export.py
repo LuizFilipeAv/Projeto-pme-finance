@@ -176,3 +176,75 @@ def test_write_site_data_is_deterministic(
     assert sorted(path.name for path in first.iterdir()) == sorted(payloads)
     for name in payloads:
         assert (first / name).read_bytes() == (second / name).read_bytes()
+
+
+def _report_only(evals_dir: Path, report: dict[str, object]) -> None:
+    (evals_dir / "reports").mkdir(parents=True)
+    (evals_dir / "reports" / "r.json").write_text(json.dumps(report), encoding="utf-8")
+
+
+def test_export_evals_without_traces_keeps_the_existing_traces(tmp_path: Path) -> None:
+    report: dict[str, object] = {"traces_file": "traces/gone.jsonl", "models": ["m"]}
+    _report_only(tmp_path / "evals", report)
+    kept = [{"question_id": "q1"}, {"question_id": "q2"}]
+    existing = tmp_path / "evals.json"
+    existing.write_text(
+        json.dumps({"status": "ready", "report": report, "traces": kept}), encoding="utf-8"
+    )
+    notices: list[str] = []
+
+    payload = export_evals(tmp_path / "evals", existing=existing, notify=notices.append)
+
+    assert payload == {"status": "ready", "report": report, "traces": kept}
+    assert notices == ["No local traces; kept 2 traces from the existing evals.json."]
+
+
+def test_export_evals_without_traces_drops_traces_of_another_report(tmp_path: Path) -> None:
+    report: dict[str, object] = {"traces_file": "traces/gone.jsonl", "models": ["new"]}
+    _report_only(tmp_path / "evals", report)
+    existing = tmp_path / "evals.json"
+    existing.write_text(
+        json.dumps({"status": "ready", "report": {"models": ["old"]}, "traces": [{"a": 1}]}),
+        encoding="utf-8",
+    )
+    notices: list[str] = []
+
+    payload = export_evals(tmp_path / "evals", existing=existing, notify=notices.append)
+
+    assert payload["traces"] == []
+    assert len(notices) == 1
+    assert notices[0].startswith("No local traces and no existing evals.json")
+
+
+def test_export_evals_without_traces_or_existing_file_notifies(tmp_path: Path) -> None:
+    _report_only(tmp_path / "evals", {"models": ["m"]})
+    notices: list[str] = []
+
+    payload = export_evals(
+        tmp_path / "evals", existing=tmp_path / "missing.json", notify=notices.append
+    )
+
+    assert payload["traces"] == []
+    assert len(notices) == 1
+
+
+def test_export_evals_with_local_traces_ignores_the_existing_file(tmp_path: Path) -> None:
+    evals_dir = tmp_path / "evals"
+    report: dict[str, object] = {"traces_file": "traces/t.jsonl"}
+    _report_only(evals_dir, report)
+    (evals_dir / "traces").mkdir()
+    trace = {"question_id": "q9", "model": "m", "mode": "tools", "repeat": 0}
+    (evals_dir / "traces" / "t.jsonl").write_text(json.dumps(trace) + "\n", encoding="utf-8")
+    existing = tmp_path / "evals.json"
+    existing.write_text(
+        json.dumps({"status": "ready", "report": report, "traces": [{"question_id": "old"}]}),
+        encoding="utf-8",
+    )
+    notices: list[str] = []
+
+    payload = export_evals(evals_dir, existing=existing, notify=notices.append)
+
+    traces = payload["traces"]
+    assert isinstance(traces, list)
+    assert [entry["question_id"] for entry in traces] == ["q9"]
+    assert notices == []

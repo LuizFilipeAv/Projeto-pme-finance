@@ -1,4 +1,5 @@
 import { CodeBlock } from '../../components/CodeBlock';
+import { NotPublishedNote } from '../../components/NotPublishedNote';
 import styles from './tools.module.css';
 
 const claudeCode = 'claude mcp add pme-finance -- uvx pme-finance-mcp serve --demo';
@@ -24,6 +25,7 @@ export function InstallSnippets() {
         Run the server locally with synthetic demo data. The <code>--demo</code> flag generates the
         seed-42 dataset on first run.
       </p>
+      <NotPublishedNote />
       <div className={styles.connectGrid}>
         <div>
           <h3>Claude Code</h3>

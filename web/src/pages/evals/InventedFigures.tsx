@@ -1,10 +1,13 @@
 import { Link } from 'react-router-dom';
 import type { EvalTrace } from '../../data/types';
-import { modeLabel } from './metrics';
+import type { EvalReport } from './types';
+import { categoryLabel, groupLabel, groupsOf, integer, modeLabel } from './metrics';
 import styles from './InventedFigures.module.css';
 
-export function InventedFigures({ traces }: { traces: EvalTrace[] }) {
+export function InventedFigures({ report, traces }: { report: EvalReport; traces: EvalTrace[] }) {
   const flagged = traces.filter((trace) => trace.invented.length > 0);
+  // The report's own counts decide whether "none" may be said; nothing is recomputed here.
+  const counted = groupsOf(report).filter((group) => group.invented_figures > 0);
 
   return (
     <section aria-labelledby="evals-invented">
@@ -13,8 +16,22 @@ export function InventedFigures({ traces }: { traces: EvalTrace[] }) {
         Every R$ or % in an answer must appear in a tool output. A figure that came from nowhere is
         invented. Open a trace to see the question, the tools and the answer.
       </p>
-      {flagged.length === 0 ? (
+      {flagged.length === 0 && counted.length === 0 ? (
         <p>No invented figures in this report.</p>
+      ) : flagged.length === 0 ? (
+        <>
+          <p>
+            The report counts invented figures, but this data file has no traces to list them. The
+            counts below come from the report.
+          </p>
+          <ul className={styles.counts} aria-label="Invented figures counted by the report">
+            {counted.map((group) => (
+              <li key={`${group.model}|${group.mode}`}>
+                {groupLabel(group)}: {integer(group.invented_figures)} invented
+              </li>
+            ))}
+          </ul>
+        </>
       ) : (
         <ul className={styles.list}>
           {flagged.map((trace) => {
@@ -30,7 +47,7 @@ export function InventedFigures({ traces }: { traces: EvalTrace[] }) {
                   <span>{trace.question}</span>
                 </div>
                 <p className={styles.meta}>
-                  {trace.model} · {modeLabel(trace.mode)} · {trace.category.replace(/_/g, ' ')}
+                  {trace.model} · {modeLabel(trace.mode)} · {categoryLabel(trace.category)}
                 </p>
                 <ul
                   className={styles.figures}

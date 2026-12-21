@@ -31,7 +31,7 @@ export function EvalsReport({ report, traces }: EvalsReportProps) {
       <ModelTable report={report} />
       <JudgeScores report={report} />
       <CategoryTable report={report} />
-      <InventedFigures traces={traces} />
+      <InventedFigures report={report} traces={traces} />
       <TraceExplorer traces={traces} />
       <ReportMeta report={report} />
     </div>

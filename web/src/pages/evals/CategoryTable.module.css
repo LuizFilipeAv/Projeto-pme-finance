@@ -17,7 +17,6 @@
 
 .tableWrap th[scope='row'] {
   font-weight: 500;
-  text-transform: capitalize;
 }
 
 .tableWrap tbody tr:last-child th,

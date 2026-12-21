@@ -111,7 +111,9 @@ def export_site(
     finally:
         conn.close()
     payloads.update(anyio.run(export_server, build_server(data_dir)))
-    payloads["evals.json"] = export_evals(Path("evals"))
+    payloads["evals.json"] = export_evals(
+        Path("evals"), existing=out / "evals.json", notify=typer.echo
+    )
     write_site_data(out, payloads)
     typer.echo(f"Wrote {len(payloads)} files to {out}: {', '.join(sorted(payloads))}.")
 
