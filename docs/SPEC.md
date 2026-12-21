@@ -10,7 +10,7 @@
 ## 1. Contexto
 
 ### 1.1 Por que este projeto existe
-O Luiz é dev full stack e quer se posicionar como **AI Engineer / Forward Deployed Engineer**. As vagas de AI Engineer em geral pedem coisas que hoje não aparecem no perfil dele:
+Projeto de portfólio que mostra, na prática, tool calling, evals e MCP. A tabela liga cada habilidade ao que o projeto entrega:
 
 | O que vagas de AI Engineer pedem | Como este projeto prova |
 |---|---|
@@ -25,7 +25,7 @@ O Luiz é dev full stack e quer se posicionar como **AI Engineer / Forward Deplo
 | Frameworks de agente (LangGraph, Agents SDK etc.) | Não usados de propósito: o loop de tool use é escrito com o SDK direto. Um ADR explica a decisão e quando um framework valeria a pena |
 
 ### 1.2 Regra de ouro
-**Este projeto é 100% do Luiz.** Não copiar código, nomes, telas, regras ou dados do One CFO (Cria Digital) nem do CodeGuard (UniRitter). Os dados são sintéticos e as regras tributárias vêm da legislação pública. Se algum agente sugerir algo "igual ao CFO", descarte.
+**Projeto original.** Nenhum código, nome, tela, regra ou dado foi copiado de outros produtos. Os dados são sintéticos e as regras tributárias vêm da legislação pública.
 
 ### 1.2.1 Custo zero (premissa obrigatória)
 O projeto inteiro roda com **custo zero**. Nenhuma etapa obrigatória pode exigir chave de API paga.
