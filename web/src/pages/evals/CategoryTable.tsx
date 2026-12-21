@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Decimal, EvalReport, GroupSummary } from './types';
-import { asNumber, categoriesOf, categoryValue, groupsOf, pct } from './metrics';
+import { asNumber, categoriesOf, categoryLabel, categoryValue, groupsOf, pct } from './metrics';
 import styles from './CategoryTable.module.css';
 
 function columnLabel(group: GroupSummary): string {
@@ -13,10 +13,6 @@ function tint(value: Decimal): CSSProperties {
   const strength = Math.round((Math.min(Math.abs(number - 50), 50) / 50) * 40);
   const color = number >= 50 ? 'var(--positive)' : 'var(--negative)';
   return { backgroundColor: `color-mix(in srgb, ${color} ${strength}%, transparent)` };
-}
-
-function categoryLabel(category: string): string {
-  return category.replace(/_/g, ' ');
 }
 
 export function CategoryTable({ report }: { report: EvalReport }) {
