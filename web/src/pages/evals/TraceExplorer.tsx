@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router-dom';
 import type { EvalTrace } from '../../data/types';
-import { modeLabel } from './metrics';
+import { categoryLabel, modeLabel } from './metrics';
 import { TraceDetail } from './TraceDetail';
 import styles from './TraceExplorer.module.css';
 
@@ -55,6 +55,18 @@ export function TraceExplorer({ traces }: { traces: EvalTrace[] }) {
     setParams(next);
   }
 
+  if (traces.length === 0) {
+    return (
+      <section aria-labelledby="evals-traces">
+        <h2 id="evals-traces">Trace explorer</h2>
+        <p>
+          This data file has no traces, so there is nothing to open here. The report numbers above
+          do not depend on them.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="evals-traces">
       <h2 id="evals-traces">Trace explorer</h2>
@@ -69,7 +81,7 @@ export function TraceExplorer({ traces }: { traces: EvalTrace[] }) {
             <option value="">All categories</option>
             {categories.map((value) => (
               <option key={value} value={value}>
-                {value.replace(/_/g, ' ')}
+                {categoryLabel(value)}
               </option>
             ))}
           </select>
