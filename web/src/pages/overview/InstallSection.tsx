@@ -1,10 +1,12 @@
 import { CodeBlock } from '../../components/CodeBlock';
+import { NotPublishedNote } from '../../components/NotPublishedNote';
 import styles from './OverviewPage.module.css';
 
 export function InstallSection() {
   return (
     <section className={styles.section} aria-labelledby="install">
       <h2 id="install">Install</h2>
+      <NotPublishedNote />
       <div className={styles.installGrid}>
         <div className={styles.installItem}>
           <h3>Claude Code</h3>

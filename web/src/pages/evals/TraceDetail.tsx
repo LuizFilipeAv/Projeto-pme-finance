@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CodeBlock } from '../../components/CodeBlock';
 import type { EvalTrace } from '../../data/types';
-import { modeLabel } from './metrics';
+import { categoryLabel, modeLabel } from './metrics';
 import styles from './TraceDetail.module.css';
 
 interface AnswerPart {
@@ -74,7 +74,7 @@ export function TraceDetail({ trace }: { trace: EvalTrace }) {
         <h3 id={headingId}>{trace.question}</h3>
         <p className={styles.meta}>
           {trace.question_id} · {trace.model} · {modeLabel(trace.mode)} ·{' '}
-          {trace.category.replace(/_/g, ' ')}
+          {categoryLabel(trace.category)}
         </p>
       </header>
 

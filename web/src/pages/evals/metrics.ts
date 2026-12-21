@@ -66,6 +66,26 @@ export function modeLabel(mode: string): string {
   return mode !== '' ? mode : 'Unknown mode';
 }
 
+const CATEGORY_LABELS: Record<string, string> = {
+  anomalies: 'Anomalies',
+  cashflow: 'Cash flow',
+  clients: 'Clients',
+  dre: 'DRE',
+  expenses: 'Expenses',
+  fator_r: 'Fator R',
+  multi_step: 'Multi-step',
+  receivables: 'Receivables',
+  scenario: 'Scenario',
+};
+
+/** Display name of a question category. A map, not title case: acronyms stay as they are. */
+export function categoryLabel(category: string): string {
+  const known = CATEGORY_LABELS[category];
+  if (known !== undefined) return known;
+  const spaced = category.replace(/_/g, ' ').trim();
+  return spaced === '' ? category : spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 export function groupLabel(group: GroupSummary): string {
   return `${group.model} · ${modeLabel(group.mode)}`;
 }

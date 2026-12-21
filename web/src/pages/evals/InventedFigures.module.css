@@ -52,3 +52,9 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: var(--text-xs);
 }
+
+.counts {
+  margin: 0;
+  padding-left: var(--space-6);
+  color: var(--ink);
+}
