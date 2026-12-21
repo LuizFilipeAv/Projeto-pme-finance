@@ -24,35 +24,37 @@ export function HeadlineComparison({ report }: { report: EvalReport }) {
             comes from the report, including the change, which the report itself calculated.
           </p>
           <div className={styles.tableWrap}>
-            <table className={styles.table}>
+            <table className={styles.table} role="table">
               <caption className="sr-only">
                 Numeric accuracy and invented figures for each model, with raw data and with MCP
                 tools
               </caption>
-              <thead>
-                <tr>
-                  <th scope="col">Model</th>
-                  <th scope="col" className="numeric">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Model
+                  </th>
+                  <th scope="col" role="columnheader" className="numeric">
                     Accuracy, raw data
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" role="columnheader" className="numeric">
                     Accuracy, MCP tools
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" role="columnheader" className="numeric">
                     Invented, raw data
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" role="columnheader" className="numeric">
                     Invented, MCP tools
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" role="columnheader" className="numeric">
                     Accuracy change
                   </th>
-                  <th scope="col" className="numeric">
+                  <th scope="col" role="columnheader" className="numeric">
                     Invented rate change
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {models.map((model) => {
                   const baseline = groups.find(
                     (group) => group.model === model && group.mode === 'baseline',
@@ -64,16 +66,26 @@ export function HeadlineComparison({ report }: { report: EvalReport }) {
                     (item) => item.kind === 'tools_vs_baseline' && item.a.model === model,
                   );
                   return (
-                    <tr key={model}>
-                      <th scope="row">{model}</th>
-                      <td className="numeric tabular">{pct(baseline?.numeric_accuracy_pct)}</td>
-                      <td className="numeric tabular">{pct(tools?.numeric_accuracy_pct)}</td>
-                      <td className="numeric tabular">{invented(baseline)}</td>
-                      <td className="numeric tabular">{invented(tools)}</td>
-                      <td className="numeric tabular">
+                    <tr key={model} role="row">
+                      <th scope="row" role="rowheader">
+                        {model}
+                      </th>
+                      <td role="cell" data-label="Accuracy, raw data" className="numeric tabular">
+                        {pct(baseline?.numeric_accuracy_pct)}
+                      </td>
+                      <td role="cell" data-label="Accuracy, MCP tools" className="numeric tabular">
+                        {pct(tools?.numeric_accuracy_pct)}
+                      </td>
+                      <td role="cell" data-label="Invented, raw data" className="numeric tabular">
+                        {invented(baseline)}
+                      </td>
+                      <td role="cell" data-label="Invented, MCP tools" className="numeric tabular">
+                        {invented(tools)}
+                      </td>
+                      <td role="cell" data-label="Accuracy change" className="numeric tabular">
                         {points(comparison?.delta_numeric_accuracy_pp)}
                       </td>
-                      <td className="numeric tabular">
+                      <td role="cell" data-label="Invented rate change" className="numeric tabular">
                         {points(comparison?.delta_invented_rate_pp)}
                       </td>
                     </tr>

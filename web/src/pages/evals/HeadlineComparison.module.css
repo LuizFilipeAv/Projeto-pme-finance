@@ -23,3 +23,54 @@
 .table tbody tr:last-child td {
   border-bottom: 0;
 }
+
+/* Narrow screens: one block per model, each figure on its own labelled line. */
+@media (max-width: 600px) {
+  .table {
+    min-width: 0;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table th,
+  .table td {
+    display: block;
+  }
+
+  .table tr {
+    border-bottom: 1px solid var(--rule);
+    padding-block: var(--space-2);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table th[scope='row'],
+  .table td {
+    border-bottom: 0;
+    padding-block: var(--space-1);
+  }
+
+  .table td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+    text-align: left;
+  }
+}
